@@ -386,7 +386,7 @@ export default function ProfilePage() {
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={dailyLimitAmount ? Number(dailyLimitAmount).toLocaleString(locale === "vi" ? "vi-VN" : "en-US") : ""}
+                  value={dailyLimitAmount ? Number(dailyLimitAmount).toLocaleString("en-US") : ""}
                   onChange={handleDailyLimitAmountChange}
                   disabled={!dailyLimitEnabled || isSavingDailyLimit}
                   className="h-10 w-full rounded-lg border border-gray-200 bg-white px-4 py-2 pr-14 text-sm text-ink-black outline-none transition-colors focus:border-note-yellow focus:ring-2 focus:ring-note-yellow/30 disabled:cursor-not-allowed disabled:opacity-60"

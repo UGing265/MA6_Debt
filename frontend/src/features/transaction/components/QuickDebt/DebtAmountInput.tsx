@@ -12,7 +12,7 @@ interface DebtAmountInputProps {
 }
 
 export const DebtAmountInput: React.FC<DebtAmountInputProps> = ({ value, onChange, disabled, error }) => {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value.replace(/,/g, "").replace(/[^\d]/g, "");
@@ -29,7 +29,7 @@ export const DebtAmountInput: React.FC<DebtAmountInputProps> = ({ value, onChang
           inputMode="numeric"
           placeholder={t.quickDeduct.page.amountPlaceholder}
           type="text"
-          value={value ? value.toLocaleString(locale === "vi" ? "vi-VN" : "en-US") : ""}
+          value={value ? value.toLocaleString("en-US") : ""}
           onChange={handleChange}
           onKeyDown={handleNumericKeyDown}
           className="h-11 w-full rounded-xl border border-gray-200 hover:border-gray-300 bg-white px-3.5 py-2 pr-12 text-sm font-medium text-ink-black outline-none transition-all placeholder:text-pencil-gray/70 focus:border-amber-400 focus:ring-2 focus:ring-note-yellow/30 shadow-xs disabled:cursor-not-allowed disabled:opacity-50"
