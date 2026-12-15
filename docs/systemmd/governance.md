@@ -20,6 +20,8 @@ Backend:
 - OpenAPI/Scalar stays correct when an endpoint changes (`[ProducesResponseType]` on actions, see `backend/src/API/Controllers/PushController.cs`).
 - Schema change: one EF migration, snake_case names, checked per [persistence rules](backend/02-persistence-and-migrations.md).
 
+- An endpoint, entity, page or flow changes together with its catalog: update `backend/06-api-catalog.md`, `backend/07-data-model.md`, `frontend/06-page-and-feature-catalog.md` or `flows.md` in the same change, and recount `README.md` (commands are in that file).
+
 Frontend:
 - New UI copy exists in both languages in `frontend/src/lib/i18n.ts`.
 - `pnpm lint` and `pnpm build` run in `frontend/` for the touched code (scripts in `frontend/package.json`). Pre-existing failures are reported, not hidden.
@@ -38,7 +40,12 @@ Both:
 | Routes, validation, error shape, origins | `backend/03-api-and-errors.md` |
 | Payer modes, balances, spending, month lock | `backend/04-ledger-rules.md` |
 | Push payloads, reminders, subscriptions | `backend/05-push-and-reminders.md` |
-| Folder layout, routes, data fetching, PWA | matching `frontend/0x-*.md` |
+| Added, changed or removed endpoint | `backend/06-api-catalog.md`, counts in `README.md`, and `flows.md` if a flow changes |
+| Added, changed or removed entity, column, relation or migration | `backend/07-data-model.md` |
+| Added, changed or removed use case folder or layer rule | `backend/01-architecture-layers.md` |
+| Naming, pattern, async, logging or test conventions | `backend/08-coding-rules.md` |
+| Added, changed or removed page or feature module | `frontend/06-page-and-feature-catalog.md`, counts in `README.md`, and `flows.md` if a flow changes |
+| Folder layout, routes, data fetching, PWA, frontend conventions | [01](frontend/01-architecture-and-folders.md), [02](frontend/02-layout-and-navigation.md), [04](frontend/04-data-fetching-and-state.md), [05](frontend/05-pwa-and-service-worker.md), and `frontend/07-coding-rules.md` |
 | Tokens, typography, components | `docs/docs/frontend/design-system.md` |
 | Agent behavior, language, GitNexus | `AGENTS.md` (custom block only, never the GitNexus block) |
 
@@ -47,4 +54,4 @@ Both:
 Source: `docs/archived/RULES.md` (archived, do not follow the rest of it).
 - Ask before installing a package. Rule text: `AGENTS.md`.
 - Never delete configuration files. Rule text: `AGENTS.md`.
-- Database names are `snake_case`, C# names are `PascalCase`. Rule text: [persistence](backend/02-persistence-and-migrations.md).
+- Database and C# naming: see [persistence](backend/02-persistence-and-migrations.md) (that file owns the rule).
