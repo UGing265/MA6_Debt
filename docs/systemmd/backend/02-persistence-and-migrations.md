@@ -16,7 +16,7 @@ EF Core with Npgsql (PostgreSQL). Everything lives in `backend/src/Persistence`.
 ## Migrations and startup
 
 - Add: `dotnet ef migrations add <Name> -s src/API -p src/Persistence` from `backend/`. Apply: `dotnet ef database update -s src/API -p src/Persistence`. Source: `docs/docs/development.md`.
-- Development and Staging apply pending migrations at startup. Other environments skip it, so a production schema change is a deliberate step. Source: `API/Program.cs` ("Auto-migrate" block).
+- Every environment, Production included, applies pending migrations at startup. A failed migration stops the API from starting. Back up the production database before deploying a version that adds migrations. Source: `API/Program.cs` ("Apply pending migrations" block).
 - `has-pending-model-changes` must report no changes before a migration is handed over.
 - Generate and review migrations in a copy of the project when the real database, API process or `appsettings` must not be touched. Use dummy connection values, never real ones.
 

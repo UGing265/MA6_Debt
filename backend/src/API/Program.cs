@@ -121,30 +121,24 @@ namespace API
 
             var app = builder.Build();
 
-            // Auto-migrate database in Development and Staging environments
+            // Apply pending migrations at startup in every environment, Production included.
+            // Back up the Production database before deploying a version that adds migrations.
             using (var scope = app.Services.CreateScope())
             {
                 var env = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
                 var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
                 var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                if (env.IsDevelopment() || env.IsEnvironment("Staging"))
+                logger.LogInformation("{Environment} environment - applying pending migrations", env.EnvironmentName);
+                try
                 {
-                    logger.LogInformation("{Environment} environment detected - applying pending migrations", env.EnvironmentName);
-                    try
-                    {
-                        dbContext.Database.Migrate();
-                        logger.LogInformation("Database migrations applied successfully");
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogError(ex, "Failed to apply database migrations");
-                        throw;
-                    }
+                    dbContext.Database.Migrate();
+                    logger.LogInformation("Database migrations applied successfully");
                 }
-                else
+                catch (Exception ex)
                 {
-                    logger.LogInformation("{Environment} environment - skipping auto-migration", env.EnvironmentName);
+                    logger.LogError(ex, "Failed to apply database migrations");
+                    throw;
                 }
 
                 if (env.IsDevelopment()
