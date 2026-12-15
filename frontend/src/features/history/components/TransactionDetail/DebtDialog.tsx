@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { PayerMode } from "@/features/transaction/types/transaction";
 import { PartnerSelect } from "@/features/transaction/components/QuickDebt/PartnerSelect";
+import { PayerModeToggle } from "@/features/transaction/components/QuickDebt/PayerModeToggle";
 import { handleNumericKeyDown, parseNumericInput } from "@/lib/utils/numericInput";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -58,6 +59,11 @@ export const DebtDialog: React.FC<DebtDialogProps> = ({
 
   const displayAmount = debtAmount ? Number(debtAmount).toLocaleString("en-US") : "";
 
+  let debtAmountLabel = t.history.page.detail.youOwePartner;
+  if (debtPayerMode === PayerMode.ToiTra) {
+    debtAmountLabel = t.history.page.detail.partnerOwesYou;
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onCancel()}>
       <DialogContent>
@@ -82,38 +88,16 @@ export const DebtDialog: React.FC<DebtDialogProps> = ({
           />
 
           {/* Payer Mode */}
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium text-gray-700">{t.quickDeduct.page.whoPaid}</label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => onPayerModeChange(PayerMode.ToiTra)}
-                className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  debtPayerMode === PayerMode.ToiTra
-                    ? "bg-note-yellow text-ink-black"
-                    : "border border-gray-200 bg-white text-pencil-gray hover:bg-gray-50"
-                }`}
-              >
-                {t.quickDeduct.page.payerMode.toiTra}
-              </button>
-              <button
-                type="button"
-                onClick={() => onPayerModeChange(PayerMode.PartnerTra)}
-                className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  debtPayerMode === PayerMode.PartnerTra
-                    ? "bg-note-yellow text-ink-black"
-                    : "border border-gray-200 bg-white text-pencil-gray hover:bg-gray-50"
-                }`}
-              >
-                {t.quickDeduct.page.payerMode.partnerTra}
-              </button>
-            </div>
-          </div>
+          <PayerModeToggle
+            value={debtPayerMode}
+            onChange={onPayerModeChange}
+            disabled={isSaving}
+          />
 
           {/* Debt Amount */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700">
-              {debtPayerMode === PayerMode.ToiTra ? t.history.page.detail.partnerOwesYou : t.history.page.detail.youOwePartner}
+              {debtAmountLabel}
             </label>
             <div className="relative">
               <input

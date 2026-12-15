@@ -55,6 +55,9 @@ const formatDateForInput = (dateStr: string): string => {
   return `${year}-${month}-${day}T${hours}:${minutes}`;
 };
 
+const getTransactionTotal = (transaction: HistoryDto): number =>
+  transaction.totalAmount ?? Math.abs(transaction.amount) ?? 0;
+
 export const TransactionDetailPage: React.FC = () => {
   const { t } = useLanguage();
 
@@ -114,11 +117,11 @@ export const TransactionDetailPage: React.FC = () => {
     if (!transaction || transaction.isLocked) return;
     setIsSaving(true);
     try {
-      const total = transaction.totalAmount ?? Math.abs(transaction.amount) ?? 0;
+      const total = getTransactionTotal(transaction);
       await updateTransactionDebt(transaction.id, {
         partnerId: transaction.partnerId ?? undefined,
         payerMode: transaction.payerMode ?? PayerMode.ToiTra,
-        total: total,
+        total,
         debtAmount: transaction.debtAmount ?? undefined,
         note: isRepayNote(transaction.note) ? withRepayMarker(noteDraft) : noteDraft || undefined,
         transactionDate: transactionDateDraft ? new Date(transactionDateDraft).toISOString() : transaction.transactionDate,
@@ -143,7 +146,7 @@ export const TransactionDetailPage: React.FC = () => {
     if (!transaction || transaction.isLocked) return;
     setIsSavingDebt(true);
     try {
-      const total = transaction.totalAmount ?? Math.abs(transaction.amount) ?? 0;
+      const total = getTransactionTotal(transaction);
       const parsedDebtAmount = debtAmount ? Number(debtAmount.replace(/,/g, "")) : undefined;
 
       await updateTransactionDebt(transaction.id, {

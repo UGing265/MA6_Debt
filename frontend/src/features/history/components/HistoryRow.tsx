@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Lock, AlertCircle } from "lucide-react";
 import { HistoryDto, TransferDirection, PayerMode } from "../types/history";
 import { getHistoryKindTag, getHistoryKindTagClasses, stripRepayMarker } from "../utils/historyKind";
+import { getHistoryAmountDisplay } from "../utils/historyAmount";
 import { formatVnd, cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -25,13 +26,42 @@ const getPayerModeTag = (payerMode: PayerMode | null, t: ReturnType<typeof useLa
   return null;
 };
 
+const getAmountPresentation = (item: HistoryDto) => {
+  const rawAmount = item.amount ?? 0;
+  const { amount, isWalletUnchanged } = getHistoryAmountDisplay(item);
+
+  if (item.transferId != null) {
+    const incoming = item.transferDirection === TransferDirection.Incoming;
+    return {
+      amount,
+      sign: incoming ? "+" : "-",
+      colorClass: incoming ? "text-green-600 font-bold" : "text-red-600 font-bold",
+      isWalletUnchanged: false,
+    };
+  }
+
+  if (isWalletUnchanged) {
+    return {
+      amount,
+      sign: "",
+      colorClass: "text-pencil-gray font-bold",
+      isWalletUnchanged: true,
+    };
+  }
+
+  return {
+    amount,
+    sign: rawAmount >= 0 ? "+" : "-",
+    colorClass: rawAmount >= 0 ? "text-green-600 font-bold" : "text-red-600 font-bold",
+    isWalletUnchanged: false,
+  };
+};
+
 export const HistoryRow: React.FC<HistoryRowProps> = ({ item }) => {
   const router = useRouter();
   const { t, dateLocale } = useLanguage();
-  const amount = item.amount ?? 0;
   const isTransfer = item.transferId != null;
   const direction = item.transferDirection ?? null;
-  const absAmount = Math.abs(amount);
   const isLocked = Boolean(item.isLocked);
   const lockReason = t.history.page.row.locked;
 
@@ -45,21 +75,27 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({ item }) => {
   const historyKindLabel = historyKindTag ? t.history.page.kindTags[historyKindTag] : null;
   const title = stripRepayMarker(item.note) || t.history.page.row.transaction;
   const dateLabel = formatHistoryDate(item.transactionDate || item.createdAt, dateLocale);
+  const { amount: absAmount, sign, colorClass: amountColor, isWalletUnchanged } = getAmountPresentation(item);
 
-  const sign = isTransfer ? (direction === TransferDirection.Incoming ? "+" : "-") : amount >= 0 ? "+" : "-";
-  const transferLabel = isTransfer ? (direction === TransferDirection.Incoming ? t.history.page.row.transferIn : t.history.page.row.transferOut) : "";
-
-  const amountColor = isTransfer
-    ? direction === TransferDirection.Incoming
-      ? "text-green-600 font-bold"
-      : "text-red-600 font-bold"
-    : amount >= 0
-      ? "text-green-600 font-bold"
-      : "text-red-600 font-bold";
+  let transferLabel = "";
+  if (isTransfer) {
+    transferLabel = direction === TransferDirection.Incoming ? t.history.page.row.transferIn : t.history.page.row.transferOut;
+  }
 
   const handleRowClick = React.useCallback(() => {
     router.push(`/history/${item.id}`);
   }, [router, item.id]);
+
+  const amountBlock = (
+    <div className="text-right whitespace-nowrap">
+      <span className={`text-base font-bold ${amountColor}`} aria-label={t.history.page.detail.amount}>
+        {sign}{formatVnd(absAmount)}
+      </span>
+      {isWalletUnchanged ? (
+        <p className="text-[11px] font-medium text-pencil-gray">{t.history.page.walletUnchanged}</p>
+      ) : null}
+    </div>
+  );
 
   if (hasPartner && item.partnerName) {
     return (
@@ -91,11 +127,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({ item }) => {
             ) : null}
           </div>
 
-          <div className="text-right whitespace-nowrap">
-            <span className={`text-base font-bold ${amountColor}`} aria-label={t.history.page.detail.amount}>
-              {sign}{formatVnd(absAmount)}
-            </span>
-          </div>
+          {amountBlock}
         </div>
       </div>
     );
@@ -124,11 +156,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({ item }) => {
         </p>
       </div>
 
-      <div className="text-right whitespace-nowrap">
-        <span className={`text-base font-bold ${amountColor}`} aria-label={t.history.page.detail.amount}>
-          {sign}{formatVnd(absAmount)}
-        </span>
-      </div>
+      {amountBlock}
     </div>
   );
 };
