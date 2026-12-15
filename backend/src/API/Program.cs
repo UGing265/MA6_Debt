@@ -146,6 +146,12 @@ namespace API
                 {
                     logger.LogInformation("{Environment} environment - skipping auto-migration", env.EnvironmentName);
                 }
+
+                if (env.IsDevelopment()
+                    && DevelopmentTestAccount.EnsureCreated(dbContext, scope.ServiceProvider.GetRequiredService<IPasswordHasher>()))
+                {
+                    logger.LogInformation("Created the local test account {Username}", DevelopmentTestAccount.Username);
+                }
             }
 
             // Configure the HTTP request pipeline.

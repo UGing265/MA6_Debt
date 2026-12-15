@@ -51,7 +51,7 @@ Handlers depend on `IApplicationDbContext`, never on `ApplicationDbContext`. Sou
 
 Source: `backend/src/API/Program.cs`.
 1. Services: CORS policy `AllowReactApp`, controllers, OpenAPI, ProblemDetails, `GlobalExceptionHandler`, `AddPersistenceServices`, `AddApplicationServices`, `ReminderBackgroundService`, JWT Bearer.
-2. After `Build()`: apply pending migrations only in Development and Staging.
+2. After `Build()`: apply pending migrations only in Development and Staging. Then, in Development only, create the local test account if it is missing: `admin` / `Admin123`, with sample wallets and one partner. It is an ordinary account, not a role. Source: `API/DevelopmentTestAccount.cs`.
 3. Pipeline in this order: OpenAPI and Scalar (Development only), HSTS (non-Development), `UseHttpsRedirection`, `UseCors`, the trusted `Origin` check for POST, PUT, PATCH and DELETE, `UseExceptionHandler`, `UseAuthentication`, `UseAuthorization`, `MapControllers`.
 
 ## How one request travels
