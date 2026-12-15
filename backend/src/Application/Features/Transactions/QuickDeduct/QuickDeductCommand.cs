@@ -27,7 +27,7 @@ namespace Application.Features.Transactions.QuickDeduct
         public Guid? PartnerId { get; set; }
         
         /// <summary>
-        /// Payer mode: ToiTra (user pays) or PartnerTra (partner pays).
+        /// Payer mode: ToiTra (user pays) or PartnerTra (partner pays a bill or repays the user).
         /// </summary>
         public PayerMode PayerMode { get; set; }
         
@@ -37,7 +37,7 @@ namespace Application.Features.Transactions.QuickDeduct
         public decimal Total { get; set; }
         
         /// <summary>
-        /// Amount partner consumed (for ToiTra) or amount user consumed (for PartnerTra).
+        /// Amount partner consumed (ToiTra) or amount user consumed or repaid (PartnerTra).
         /// Must be less than or equal to Total.
         /// </summary>
         public decimal? DebtAmount { get; set; }

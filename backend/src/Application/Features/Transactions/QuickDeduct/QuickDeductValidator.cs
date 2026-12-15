@@ -46,10 +46,14 @@ namespace Application.Features.Transactions.QuickDeduct
                 .WithMessage("DebtAmount cannot exceed Total amount");
 
             // US-03 Constraint Hardening: Cross-field validation rules
+            // Rule: PayerMode must be a known value
+            RuleFor(x => x.PayerMode)
+                .IsInEnum().WithMessage("PayerMode must be ToiTra or PartnerTra");
+
             // Rule: PartnerTra requires PartnerId
             RuleFor(x => x)
                 .Must(cmd => cmd.PartnerId.HasValue || HasDefaultPartner(cmd))
-                .When(x => x.PayerMode == PayerMode.PartnerTra)
+                .When(x => TransactionLedger.RequiresPartner(x.PayerMode))
                 .WithMessage("PartnerId is required when PayerMode is PartnerTra");
 
             // Rule: If PartnerId is null, PayerMode must be ToiTra

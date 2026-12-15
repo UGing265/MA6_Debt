@@ -29,7 +29,7 @@ namespace Application.Features.Transactions.QuickDeduct
 
             // Resolve partner ID (use default if not provided and debt amount is specified OR PartnerTra mode)
             Guid? partnerId = request.PartnerId;
-            bool needsPartner = (request.DebtAmount.HasValue && request.DebtAmount.Value > 0) || request.PayerMode == PayerMode.PartnerTra;
+            bool needsPartner = (request.DebtAmount.HasValue && request.DebtAmount.Value > 0) || TransactionLedger.RequiresPartner(request.PayerMode);
             if (needsPartner && !partnerId.HasValue)
             {
                 partnerId = await GetDefaultPartnerId(request.UserId, cancellationToken);
@@ -64,7 +64,7 @@ namespace Application.Features.Transactions.QuickDeduct
 
             // US-03 Constraint Hardening: Defensive invariants (anti-bypass)
             // Invariant 1: PartnerTra requires a partner
-            if (request.PayerMode == PayerMode.PartnerTra && !partnerId.HasValue)
+            if (TransactionLedger.RequiresPartner(request.PayerMode) && !partnerId.HasValue)
             {
                 throw new InvalidOperationException("PartnerTra mode requires a partner. This should have been caught by validation.");
             }
@@ -82,28 +82,8 @@ namespace Application.Features.Transactions.QuickDeduct
             }
 
             // Calculate amounts based on payer mode (US-03.3 formulas)
-            decimal walletDelta;
-            decimal partnerDelta;
-            decimal? debtAmount = request.DebtAmount ?? 0;
-
-            switch (request.PayerMode)
-            {
-                case PayerMode.ToiTra:
-                    // User pays: wallet decreases by Total, partner owes user by DebtAmount
-                    walletDelta = -request.Total;
-                    partnerDelta = debtAmount.Value;
-                    break;
-
-                case PayerMode.PartnerTra:
-                    // Partner pays: wallet increases by Total (partner gives money to wallet),
-                    // user owes partner by DebtAmount
-                    walletDelta = request.Total;
-                    partnerDelta = -debtAmount.Value;
-                    break;
-
-                default:
-                    throw new InvalidOperationException($"Invalid PayerMode: {request.PayerMode}");
-            }
+            var walletDelta = TransactionLedger.WalletDelta(request.PayerMode, request.Total);
+            var partnerDelta = TransactionLedger.PartnerDelta(request.PayerMode, request.DebtAmount);
 
             // Create transaction
             var transaction = new Transaction

@@ -36,8 +36,6 @@ namespace Application.Features.Transactions.UpdateTransaction
             var originalPayerMode = transaction.PayerMode;
             var originalTotalAmount = transaction.TotalAmount;
             var originalDebtAmount = transaction.DebtAmount;
-            var originalPartnerBalanceBefore = transaction.PartnerBalanceBefore;
-            var originalPartnerBalanceAfter = transaction.PartnerBalanceAfter;
             var originalPartnerId = transaction.PartnerId;
 
             // Determine the effective partner ID (new or existing)
@@ -49,12 +47,7 @@ namespace Application.Features.Transactions.UpdateTransaction
             if (isRemovingPartner && originalPartnerId.HasValue)
             {
                 // Rollback original partner balance
-                var originalPartnerDelta = DeriveOriginalPartnerDelta(
-                    payerMode: originalPayerMode,
-                    totalAmount: originalTotalAmount,
-                    debtAmount: originalDebtAmount,
-                    partnerBalanceBefore: originalPartnerBalanceBefore,
-                    partnerBalanceAfter: originalPartnerBalanceAfter);
+                var originalPartnerDelta = TransactionLedger.OriginalPartnerDelta(transaction);
 
                 var originalPartner = await _context.DebtPartners
                     .IgnoreQueryFilters()
@@ -75,7 +68,8 @@ namespace Application.Features.Transactions.UpdateTransaction
             {
                 var shouldRecomputePartnerBalance = isAddingNewPartner
                     || (originalPartnerId.HasValue &&
-                        (originalPayerMode != (int)request.PayerMode
+                        (originalPartnerId != effectivePartnerId
+                         || originalPayerMode != (int)request.PayerMode
                          || originalTotalAmount != request.Total
                          || originalDebtAmount != request.DebtAmount));
 
@@ -84,12 +78,7 @@ namespace Application.Features.Transactions.UpdateTransaction
                     // Rollback original partner balance if exists
                     if (originalPartnerId.HasValue && !isAddingNewPartner)
                     {
-                        var originalPartnerDelta = DeriveOriginalPartnerDelta(
-                            payerMode: originalPayerMode,
-                            totalAmount: originalTotalAmount,
-                            debtAmount: originalDebtAmount,
-                            partnerBalanceBefore: originalPartnerBalanceBefore,
-                            partnerBalanceAfter: originalPartnerBalanceAfter);
+                        var originalPartnerDelta = TransactionLedger.OriginalPartnerDelta(transaction);
 
                         var originalPartner = await _context.DebtPartners
                             .IgnoreQueryFilters()
@@ -111,7 +100,7 @@ namespace Application.Features.Transactions.UpdateTransaction
                         throw new NotFoundException("DebtPartner", effectivePartnerId.Value);
                     }
 
-                    var newPartnerDelta = ComputePartnerDelta(request.PayerMode, request.Total, request.DebtAmount);
+                    var newPartnerDelta = TransactionLedger.PartnerDelta(request.PayerMode, request.DebtAmount);
                     var partnerBalanceBefore = partner.Balance;
 
                     transaction.PartnerId = effectivePartnerId;
@@ -128,7 +117,13 @@ namespace Application.Features.Transactions.UpdateTransaction
             transaction.PayerMode = (int)request.PayerMode;
             transaction.TotalAmount = request.Total;
             transaction.DebtAmount = request.DebtAmount;
-            transaction.Amount = ComputeWalletDelta(request.PayerMode, request.Total);
+
+            // Keep the stored Amount unless mode or total really changes: old PartnerTra rows were saved
+            // with a positive Amount, and editing a note, date or partner must not move the wallet.
+            if (originalPayerMode != (int)request.PayerMode || originalTotalAmount != request.Total)
+            {
+                transaction.Amount = TransactionLedger.WalletDelta(request.PayerMode, request.Total);
+            }
 
             var trimmedNote = request.Note?.Trim();
             transaction.Note = string.IsNullOrEmpty(trimmedNote) ? null : trimmedNote;
@@ -171,81 +166,6 @@ namespace Application.Features.Transactions.UpdateTransaction
 
             dto.IsLocked = MonthLockPolicy.IsLocked(dto.TransactionDate, nowUtc);
             return dto;
-        }
-
-        private static decimal ComputeWalletDelta(PayerMode payerMode, decimal total)
-        {
-            return payerMode switch
-            {
-                PayerMode.ToiTra => -total,
-                PayerMode.PartnerTra => 0m,
-                _ => throw new InvalidOperationException($"Invalid PayerMode: {payerMode}")
-            };
-        }
-
-        private static decimal ComputePartnerDelta(PayerMode payerMode, decimal total, decimal? debtAmount)
-        {
-            switch (payerMode)
-            {
-                case PayerMode.ToiTra:
-                    return debtAmount ?? 0m;
-
-                case PayerMode.PartnerTra:
-                    if (!debtAmount.HasValue)
-                    {
-                        throw new InvalidOperationException("DebtAmount is missing. This should have been caught by validation.");
-                    }
-
-                    // DebtAmount = what user consumed, so user owes that to partner
-                    return -debtAmount.Value;
-
-                default:
-                    throw new InvalidOperationException($"Invalid PayerMode: {payerMode}");
-            }
-        }
-
-        private static decimal DeriveOriginalPartnerDelta(
-            int? payerMode,
-            decimal? totalAmount,
-            decimal? debtAmount,
-            decimal? partnerBalanceBefore,
-            decimal? partnerBalanceAfter)
-        {
-            if (partnerBalanceAfter.HasValue && partnerBalanceBefore.HasValue)
-            {
-                return partnerBalanceAfter.Value - partnerBalanceBefore.Value;
-            }
-
-            if (!payerMode.HasValue || !totalAmount.HasValue)
-            {
-                throw new InvalidOperationException("Cannot rollback partner balance: original partner delta is not derivable");
-            }
-
-            var originalPayerMode = (PayerMode)payerMode.Value;
-            var total = totalAmount.Value;
-
-            if (total < 0)
-            {
-                throw new InvalidOperationException("Cannot rollback partner balance: total amount is invalid");
-            }
-
-            switch (originalPayerMode)
-            {
-                case PayerMode.ToiTra:
-                    return debtAmount ?? 0m;
-
-                case PayerMode.PartnerTra:
-                    if (!debtAmount.HasValue)
-                    {
-                        throw new InvalidOperationException("Cannot rollback partner balance: debt amount is missing");
-                    }
-
-                    // DebtAmount = what user consumed, so user owed that to partner
-                    return -debtAmount.Value;
-
-                default:
-                    throw new InvalidOperationException($"Cannot rollback partner balance: invalid payer mode '{payerMode}'");
-            }
         }
     }
 }
