@@ -43,3 +43,9 @@ This project is indexed by GitNexus as **MA6_Debt** (10979 symbols, 20053 relati
 | Index, status, clean, wiki CLI commands | `.claude/skills/gitnexus/gitnexus-cli/SKILL.md` |
 
 <!-- gitnexus:end -->
+
+<!-- custom:start -->
+# Custom Project Instructions
+
+Project rules live in `AGENTS.md` (custom block) and `docs/systemmd/`. Read `AGENTS.md` and `docs/systemmd/README.md` before planning or coding, then the `docs/systemmd/` files for the area you touch. Do not duplicate rules here.
+<!-- custom:end -->

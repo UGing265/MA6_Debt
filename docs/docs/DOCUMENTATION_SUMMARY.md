@@ -117,7 +117,7 @@ Only 1 file modified in this final session:
 - Workspace integration reports
 
 **Configuration Files**:
-- RULES.md - Project standards and conventions
+- `docs/systemmd/README.md` - Project standards and conventions
 - Development guides and READMEs
 
 ---
@@ -156,7 +156,7 @@ Only 1 file modified in this final session:
 
 ### 7. **Database Naming Convention**
 - **Decision**: PostgreSQL snake_case, C# PascalCase
-- **File Reference**: `RULES.md` (Section 5)
+- **File Reference**: `docs/systemmd/backend/02-persistence-and-migrations.md`
 - **Tool**: EFCore.NamingConventions package
 
 ---
@@ -298,7 +298,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 - Next.js 14 with TypeScript strict mode
 
 ✅ **Naming Conventions**:
-- Database: snake_case (RULES.md compliant)
+- Database: snake_case (see `docs/systemmd/backend/02-persistence-and-migrations.md`)
 - C#: PascalCase (idiomatic)
 - Frontend: camelCase for functions/variables
 
@@ -306,7 +306,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 - Plan document: `docs/plan/Parent_Wallet_Focused_Dashboard.md`
 - Done document: `docs/done/Parent_Wallet_Focused_Dashboard.md`
 - API endpoints: Documented in done document
-- Project rules: `RULES.md`
+- Project rules: `docs/systemmd/README.md`
 
 ✅ **Security**:
 - Password hashing: bcrypt
@@ -397,7 +397,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 - Key decisions
 - Deployment notes
 
-**Project Rules**: `RULES.md`
+**Project Rules**: `docs/systemmd/README.md`
 - Naming conventions
 - Code standards
 - Documentation workflow

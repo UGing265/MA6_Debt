@@ -52,8 +52,23 @@ These instructions are maintained manually for MA6 Debt. Keep them outside the G
 ## Always Do
 
 - **MUST prioritize GitNexus before other code discovery tools.** For codebase scanning, locating files/symbols, tracing flows, finding callers/usages, dependency checks, debugging paths, refactoring research, or impact questions, start with GitNexus (`query`, `context`, `impact`, `trace`, `cypher`, or resources). Use direct file reads, terminal search, or other tools only after GitNexus identifies targets, when GitNexus lacks coverage for the artifact type, or to verify exact source/test/build behavior.
-- **MUST read and follow the split canonical design-system files before planning or coding.** For frontend/UI/UX work, read `docs/docs/frontend/design-system.md`. For backend/API/domain/persistence work, read `docs/docs/backend/design-system.md`. For full-stack work, read both files. `docs/docs/design-system.md` is legacy/general context only and must not override the split canonical files. If a requested change conflicts with the relevant design system, call it out and ask for explicit approval or update the design system in the same docs-scoped change.
-- **MUST always write code, UI labels, descriptions, and comments in English.**
-- **MUST route user-facing UI copy through the i18n dictionaries.** When adding or changing labels, descriptions, placeholders, button text, toasts, or validation messages in the frontend, update the typed dictionaries in `frontend/src/lib/i18n.ts` and consume them through `useLanguage()` instead of hard-coding component strings.
+- **MUST read `AGENTS.md` and `docs/systemmd/README.md` before planning or coding, then the `docs/systemmd/` files for the area you touch.** Pass this requirement on to every subagent and worker. `docs/systemmd/README.md` is the entry point and links to both canonical design-system files: `docs/docs/frontend/design-system.md` (tokens, typography, components) and `docs/docs/backend/design-system.md` (backend rulebook). `docs/docs/design-system.md` is legacy/general context only and must not override them. If a requested change conflicts with a rule, call it out and ask for explicit approval, or update the rule in the same change.
+- **Keep `docs/systemmd/` lean and current.** Rules and conventions only, each with its source file; no feature logs, plans or test results. When a shared standard changes, update the owning file in the same change.
+- **Plans and reports go in `docs/plans/<timestamp>-<name>/`.** `docs/done/` and `docs/plan/` are history, never edit them. `docs/archived/RULES.md` is archived, do not follow it.
+
+## Language and UI copy
+
+- **MUST write code, identifiers, commit messages and code comments in English.**
+- **The app ships in Vietnamese and English.** Route all user-facing UI copy (labels, descriptions, placeholders, button text, toasts, validation messages) through the typed dictionaries in `frontend/src/lib/i18n.ts` and consume them with `useLanguage()`. Add both languages. Never hard-code component strings.
+- **No em dashes and no en dashes in UI copy.**
+- **Keep the Vietnamese word "đối tác"** as the Vietnamese label for partner.
+- **UI is for people:** no raw IDs, hashes or technical strings. Use a clear fallback when data is missing.
+
+## Engineering and safety
+
+- **Ask before installing a package.** Never delete configuration files.
+- **Keep OpenAPI/Scalar correct** when endpoints change. Small focused commits. Build and test before claiming completion.
+- **Before a change to a database with data:** back it up, show the SQL, and get approval. Never touch a real database or `.env*` and `appsettings*.json` secrets without being asked.
+- **Never put secrets, tokens, VAPID values, connection strings, emails or tunnel hosts** in code, docs, tests or logs.
 
 <!-- custom:end -->

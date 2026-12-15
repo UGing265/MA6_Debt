@@ -22,7 +22,8 @@
 
 | File | Purpose | Status |
 |------|---------|--------|
-| `RULES.md` | Project conventions, naming standards, documentation workflow | ✅ Active |
+| `docs/systemmd/README.md` | Current project rules and standards (entry point), with `AGENTS.md` | ✅ Active |
+| `docs/archived/RULES.md` | Old agent rulebook, kept for history only | 🗄️ Archived |
 
 ### System Documentation
 
@@ -38,7 +39,7 @@
 
 ### For Understanding the Implementation
 1. Start with `docs/plan/Parent_Wallet_Focused_Dashboard.md` for overview
-2. Check `RULES.md` for naming conventions and standards
+2. Check `docs/systemmd/README.md` for conventions and standards
 3. Review `docs/done/Parent_Wallet_Focused_Dashboard.md` for implementation details
 
 ### For Deployment
@@ -54,7 +55,7 @@
 ### For Future Development
 1. Review architecture in plan document
 2. Check "Future Enhancements" in QA report
-3. Reference RULES.md for coding standards
+3. Reference `docs/systemmd/README.md` for coding standards
 
 ---
 
@@ -148,7 +149,7 @@ For issues, questions, or clarifications:
 
 1. **API Contract Questions**: See `docs/done/Parent_Wallet_Focused_Dashboard.md` (API Response Examples section)
 2. **Architecture Questions**: See `docs/plan/Parent_Wallet_Focused_Dashboard.md` (Architecture Overview section)
-3. **Naming Conventions**: See `RULES.md` (Section 5: Naming Conventions)
+3. **Naming Conventions**: See `docs/systemmd/backend/02-persistence-and-migrations.md`
 4. **Security Concerns**: See `docs/QA_VERIFICATION_REPORT.md` (Security Verification section)
 5. **Deployment Issues**: See `docs/DOCUMENTATION_SUMMARY.md` (Deployment Configuration section)
 
@@ -170,7 +171,7 @@ docs/
 └── main/
     └── SRS_v1.1.pdf                             [Requirements]
 
-RULES.md                                          [Standards]
+docs/systemmd/README.md                           [Standards]
 ```
 
 ---
@@ -217,7 +218,7 @@ For developers working with this codebase:
 **Backend Architecture**:
 - `docs/plan/Parent_Wallet_Focused_Dashboard.md` - Architecture Overview
 - `backend/src/Application/DependencyInjection.cs` - Service setup
-- `RULES.md` - Naming conventions
+- `docs/systemmd/backend/02-persistence-and-migrations.md` - Naming conventions
 
 **Frontend Architecture**:
 - `frontend/src/features/README.md` - Feature structure guide
@@ -237,7 +238,7 @@ Key security implementations documented in:
 - `docs/QA_VERIFICATION_REPORT.md` - Security Verification section
 - `docs/done/Parent_Wallet_Focused_Dashboard.md` - Security Implementation section
 - `docs/DOCUMENTATION_SUMMARY.md` - Security Implementation section
-- `RULES.md` - Project rules section
+- `docs/systemmd/README.md` - Project rules
 
 ---
 

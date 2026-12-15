@@ -1,0 +1,43 @@
+# Frontend: design system and i18n
+
+## Canonical rules
+
+- Tokens, typography, palette and component rules live in [design-system.md](../../docs/frontend/design-system.md). Do not restate them elsewhere.
+- Language and UI copy rule: see [AGENTS.md](../../../AGENTS.md), section "Language and UI copy".
+
+## Shared primitives
+
+- Use primitives from `frontend/src/components/ui` before writing new markup: `accordion`, `button`, `card`, `dialog`, `form`, `input`, `label`, `page-header`, `sonner`, `tabs`.
+  Source: `frontend/src/components/ui/button.tsx`, `frontend/src/components/ui/page-header.tsx`
+- Primitives are added with the shadcn CLI. Config: style `new-york`, Tailwind v4 (empty `tailwind.config`), CSS file `src/app/globals.css`, icons `lucide`, aliases `@/components`, `@/components/ui`, `@/lib`, `@/hooks`.
+  Source: `frontend/components.json`
+- Class merging helper is `cn` in `frontend/src/lib/utils.ts`.
+- Money always uses a comma as thousands separator in both languages, with `formatVnd` in `frontend/src/lib/utils.ts` as the source for display.
+- Toasts use `sonner` (`Toaster` is mounted in the dashboard and auth layouts).
+  Source: `frontend/src/components/ui/sonner.tsx`, `frontend/src/app/(auth)/layout.tsx`
+- Fonts (Patrick Hand, Quicksand) are loaded as CSS variables in the root layout.
+  Source: `frontend/src/app/layout.tsx`
+
+## i18n mechanism
+
+- Supported locales are `vi` and `en`; default is `vi`. Typed dictionaries `vi` and `en` plus `dictionaries`, `isLocale`, `localeStorageKey` (`ma6-debt.locale`) are in one file. `en` is typed from `vi`, so a missing key fails type checking.
+  Source: `frontend/src/lib/i18n.ts`
+- `LanguageProvider` and `useLanguage()` expose `locale`, `setLocale`, `t` (current dictionary) and `dateLocale`. The choice is persisted in `localStorage`. `useLanguage()` throws outside the provider.
+  Source: `frontend/src/context/LanguageContext.tsx`
+- Components read copy as `t.<area>.<key>`; never hard-code user-facing strings. New copy needs both `vi` and `en` entries.
+  Source: `frontend/src/app/(auth)/layout.tsx` (`t.auth.layout.tagline`)
+- The Vietnamese label for "partner" stays "đối tác" (for example `setDefaultPartner`, `failedToSavePartner`).
+  Source: `frontend/src/lib/i18n.ts`
+- Locale is also sent to the backend on push subscribe, see [05-pwa-and-service-worker.md](05-pwa-and-service-worker.md).
+
+## Adding UI
+
+- Reuse a `ui` primitive first; if none fits, add it with the shadcn CLI rather than hand-copying.
+- Page titles use `PageHeader`.
+  Source: `frontend/src/components/ui/page-header.tsx`, `frontend/src/app/(dashboard)/history/page.tsx`
+- Interactive copy comes from `useLanguage()`, never from literals in JSX.
+
+## Known gaps
+
+- Several pages still hold English or inline literals: `frontend/src/app/(dashboard)/workspace/page.tsx` uses a hard-coded `tabMap`, and `frontend/src/features/auth/utils/errorParser.ts` has English `FIELD_NAME_MAP` labels.
+- Auth layout and landing use inline hex colours (`#FFFBEB`) instead of tokens.
