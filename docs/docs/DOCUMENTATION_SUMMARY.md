@@ -1,7 +1,7 @@
 # Documentation Summary: Parent Wallet Focused Dashboard
 
 ## Project Status
-- **Plan Document**: `docs/plan/Parent_Wallet_Focused_Dashboard.md` ✅
+- **Plan Document**: `docs/plans/plan/Parent_Wallet_Focused_Dashboard.md` ✅
 - **Completion Document**: `docs/done/Parent_Wallet_Focused_Dashboard.md` ✅
 - **Implementation Status**: ✅ COMPLETE
 - **Date**: February 15, 2026
@@ -103,7 +103,7 @@ Only 1 file modified in this final session:
 
 #### Documentation Files
 
-**Plan Documents** (10 files in docs/plan/):
+**Plan Documents** (10 files in docs/plans/plan/):
 - Parent_Wallet_Focused_Dashboard.md
 - US00_Auth_Frontend.md
 - US01_Wallets_Backend.md
@@ -303,7 +303,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 - Frontend: camelCase for functions/variables
 
 ✅ **Documentation**:
-- Plan document: `docs/plan/Parent_Wallet_Focused_Dashboard.md`
+- Plan document: `docs/plans/plan/Parent_Wallet_Focused_Dashboard.md`
 - Done document: `docs/done/Parent_Wallet_Focused_Dashboard.md`
 - API endpoints: Documented in done document
 - Project rules: `docs/systemmd/README.md`
@@ -385,7 +385,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000/api
 
 ## Reference Documents
 
-**Primary Plan**: `docs/plan/Parent_Wallet_Focused_Dashboard.md` (309 lines)
+**Primary Plan**: `docs/plans/plan/Parent_Wallet_Focused_Dashboard.md` (309 lines)
 - Feature overview
 - Architecture details
 - Implementation roadmap

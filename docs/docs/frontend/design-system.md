@@ -16,7 +16,7 @@ Folder layout, routes, data fetching, state and PWA rules are in [`docs/systemmd
 - `frontend/package.json`: verified current frontend stack and package versions.
 - `docs/docs/frontend/structure.md`: existing frontend architecture intent and feature-module rules.
 - `docs/docs/design-system.md`: legacy design intent for financial dashboard, palette, accessibility, touch, interaction, and checklist rules.
-- `docs/plan/Frontend_Design.md` and `docs/done/Frontend_Design.md`: historical Digital Paper Note direction and typography intent.
+- `docs/plans/plan/Frontend_Design.md` and `docs/done/Frontend_Design.md`: historical Digital Paper Note direction and typography intent.
 - `frontend/components.json`: verified shadcn settings, CSS variables, aliases, and Lucide icon library.
 - `frontend/src/app/layout.tsx`: verified implemented font loading through `next/font/google` for Patrick Hand and Quicksand.
 - `frontend/src/app/globals.css`: verified current CSS variables, paper cream background, focus outlines, animation durations, and theme token surface.
