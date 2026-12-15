@@ -1,5 +1,6 @@
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
+using Application.Common.Security;
 using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
@@ -38,6 +39,7 @@ namespace Application.Features.Users.ChangePassword
 
             // Hash and update password
             user.PasswordHash = _passwordHasher.HashPassword(request.NewPassword);
+            await _context.RevokeAllRefreshTokensAsync(user.Id, cancellationToken);
             await _context.SaveChangesAsync(cancellationToken);
         }
     }

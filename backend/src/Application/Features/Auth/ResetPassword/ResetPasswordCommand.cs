@@ -1,4 +1,5 @@
 using Application.Common.Interfaces;
+using Application.Common.Security;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -69,6 +70,7 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
         // Hash new password and update user
         resetToken.User.PasswordHash = _passwordHasher.HashPassword(request.NewPassword);
         resetToken.IsUsed = true;
+        await _dbContext.RevokeAllRefreshTokensAsync(resetToken.UserId, cancellationToken);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 

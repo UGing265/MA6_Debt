@@ -68,7 +68,7 @@ Purpose: let a user set a new password through an emailed link.
 8. It checks the new password has at least 6 characters, hashes it (`IPasswordHasher.HashPassword`), sets `IsUsed = true` and saves once. A too-short password does not consume the token.
 9. The page shows success and goes to `/login` after 2.5 seconds.
 
-Known gaps: with no SMTP sender or app password configured, `GmailEmailService` writes the full reset link to the warning log and sends nothing. A reset does not revoke refresh tokens, and older unused reset tokens of the same user stay valid until they expire.
+Known gaps: with no SMTP sender or app password configured, `GmailEmailService` writes the full reset link to the warning log and sends nothing. A reset or a password change revokes every refresh token of that user (`RefreshTokenRevocation`), but an access token already issued works until it expires (15 minutes by default). Older unused reset tokens of the same user stay valid until they expire.
 
 ```mermaid
 sequenceDiagram
