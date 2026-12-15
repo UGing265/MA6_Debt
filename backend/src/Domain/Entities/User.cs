@@ -24,6 +24,26 @@ namespace Domain.Entities
 
         public decimal? DailySpendingLimitAmount { get; set; }
 
+        // Push reminders. All times are wall clock times in fixed UTC+7.
+
+        /// <summary>Opt-in reminder to log a transaction when none was created today.</summary>
+        public bool LogReminderEnabled { get; set; }
+
+        public TimeOnly LogReminderTime { get; set; } = new(21, 0);
+
+        /// <summary>UTC+7 date of the last log reminder claim. Also the cross-instance claim token.</summary>
+        public DateOnly? LogReminderLastSentOn { get; set; }
+
+        /// <summary>Opt-in weekly reminder while any active partner has a non-zero balance.</summary>
+        public bool DebtReminderEnabled { get; set; }
+
+        public DayOfWeek DebtReminderDay { get; set; } = DayOfWeek.Sunday;
+
+        public TimeOnly DebtReminderTime { get; set; } = new(9, 0);
+
+        /// <summary>UTC+7 date of the last debt reminder claim. Also the cross-instance claim token.</summary>
+        public DateOnly? DebtReminderLastSentOn { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         // Navigation Properties

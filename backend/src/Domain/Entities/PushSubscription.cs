@@ -21,6 +21,9 @@ namespace Domain.Entities
 
         public DateTime LastSeenAt { get; set; } = DateTime.UtcNow;
 
+        /// <summary>Language of notification text for this device: "vi" or "en".</summary>
+        public string Language { get; set; } = "vi";
+
         public User User { get; set; } = null!;
     }
 }

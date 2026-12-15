@@ -116,6 +116,24 @@ namespace Persistence.Data
             modelBuilder.Entity<PushSubscription>()
                 .HasIndex(ps => ps.UserId);
 
+            modelBuilder.Entity<PushSubscription>()
+                .Property(ps => ps.Language)
+                .HasMaxLength(2)
+                .HasDefaultValue("vi");
+
+            // Database defaults give existing users the reminder defaults.
+            // The LastSentOn columns are concurrency tokens: they let two API instances claim a day safely.
+            modelBuilder.Entity<User>(user =>
+            {
+                user.Property(u => u.LogReminderEnabled).HasDefaultValue(false);
+                user.Property(u => u.LogReminderTime).HasDefaultValue(new TimeOnly(21, 0));
+                user.Property(u => u.LogReminderLastSentOn).IsConcurrencyToken();
+                user.Property(u => u.DebtReminderEnabled).HasDefaultValue(false);
+                user.Property(u => u.DebtReminderDay).HasDefaultValue(DayOfWeek.Sunday);
+                user.Property(u => u.DebtReminderTime).HasDefaultValue(new TimeOnly(9, 0));
+                user.Property(u => u.DebtReminderLastSentOn).IsConcurrencyToken();
+            });
+
             modelBuilder.Entity<DebtPartner>().HasQueryFilter(dp => !dp.IsDeleted);
         }
     }
