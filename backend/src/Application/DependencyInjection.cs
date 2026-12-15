@@ -17,6 +17,7 @@ public static class DependencyInjection
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<ITokenGenerator, TokenGenerator>();
         services.AddScoped<IEmailService, Application.Common.Email.GmailEmailService>();
+        services.AddSingleton<WebPush.IWebPushClient, WebPush.WebPushClient>();
         services.AddScoped<IPushNotificationService, PushNotificationService>();
 
         services.AddMediatR(cfg => {
