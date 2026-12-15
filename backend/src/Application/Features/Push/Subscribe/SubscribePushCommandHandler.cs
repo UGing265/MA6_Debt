@@ -28,6 +28,7 @@ public class SubscribePushCommandHandler : IRequestHandler<SubscribePushCommand>
                 Endpoint = request.Endpoint,
                 P256dh = request.P256dh,
                 Auth = request.Auth,
+                Language = request.Language ?? "vi",
                 CreatedAt = now,
                 LastSeenAt = now
             };
@@ -39,6 +40,10 @@ public class SubscribePushCommandHandler : IRequestHandler<SubscribePushCommand>
             subscription.P256dh = request.P256dh;
             subscription.Auth = request.Auth;
             subscription.LastSeenAt = now;
+            if (request.Language is not null)
+            {
+                subscription.Language = request.Language;
+            }
         }
 
         await _context.SaveChangesAsync(cancellationToken);

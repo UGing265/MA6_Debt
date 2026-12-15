@@ -41,7 +41,8 @@ public class PushController : ControllerBase
             UserId = GetCurrentUserId(),
             Endpoint = request.Endpoint,
             P256dh = request.Keys.P256dh,
-            Auth = request.Keys.Auth
+            Auth = request.Keys.Auth,
+            Language = request.Language
         });
 
         return NoContent();
@@ -88,7 +89,7 @@ public class PushController : ControllerBase
 
 public record PushPublicKeyResponse(string PublicKey);
 
-public record PushSubscriptionRequest(string Endpoint, PushSubscriptionKeysRequest Keys);
+public record PushSubscriptionRequest(string Endpoint, PushSubscriptionKeysRequest Keys, string? Language = null);
 
 public record PushSubscriptionKeysRequest(string P256dh, string Auth);
 

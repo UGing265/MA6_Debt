@@ -4,6 +4,8 @@ using Application.Features.Users.GetUserPreferences;
 using Application.Features.Users.UpdateDefaultWallet;
 using Application.Features.Users.UpdateDefaultPartner;
 using Application.Features.Users.UpdateDailySpendingLimit;
+using Application.Features.Users.GetReminderSettings;
+using Application.Features.Users.UpdateReminderSettings;
 using Application.Features.Users.UpdateProfile;
 using Application.Features.Users.ChangePassword;
 using MediatR;
@@ -127,6 +129,35 @@ public class UsersController : ControllerBase
         return NoContent();
     }
 
+    [HttpGet("reminder-settings")]
+    [ProducesResponseType(typeof(ReminderSettingsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ReminderSettingsDto>> GetReminderSettings()
+    {
+        var result = await _mediator.Send(new GetReminderSettingsQuery { UserId = GetCurrentUserId() });
+        return Ok(result);
+    }
+
+    [HttpPut("reminder-settings")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateReminderSettings([FromBody] UpdateReminderSettingsRequest request)
+    {
+        await _mediator.Send(new UpdateReminderSettingsCommand
+        {
+            UserId = GetCurrentUserId(),
+            LogReminderEnabled = request.LogReminderEnabled,
+            LogReminderTime = request.LogReminderTime,
+            DebtReminderEnabled = request.DebtReminderEnabled,
+            DebtReminderDay = request.DebtReminderDay,
+            DebtReminderTime = request.DebtReminderTime
+        });
+        return NoContent();
+    }
+
     private Guid GetCurrentUserId()
     {
         var value = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
@@ -141,5 +172,6 @@ public class UsersController : ControllerBase
 public record UpdateDefaultWalletRequest(Guid? WalletId);
 public record UpdateDefaultPartnerRequest(Guid? PartnerId);
 public record UpdateDailySpendingLimitRequest(bool Enabled, decimal? Amount);
+public record UpdateReminderSettingsRequest(bool LogReminderEnabled, string LogReminderTime, bool DebtReminderEnabled, DayOfWeek DebtReminderDay, string DebtReminderTime);
 public record UpdateProfileRequest(string Username, string? Email);
 public record ChangePasswordRequest(string CurrentPassword, string NewPassword);

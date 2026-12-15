@@ -68,6 +68,7 @@ namespace API
 
             // Add Application services (MediatR, validators, etc.)
             builder.Services.AddApplicationServices();
+            builder.Services.AddHostedService<API.BackgroundServices.ReminderBackgroundService>();
 
             // Configure JWT Authentication
             var jwtSettings = builder.Configuration.GetSection("Jwt");

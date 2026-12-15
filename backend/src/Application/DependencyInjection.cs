@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddScoped<IEmailService, Application.Common.Email.GmailEmailService>();
         services.AddSingleton<WebPush.IWebPushClient, WebPush.WebPushClient>();
         services.AddScoped<IPushNotificationService, PushNotificationService>();
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<Application.Features.Reminders.ReminderService>();
 
         services.AddMediatR(cfg => {
             cfg.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly);
