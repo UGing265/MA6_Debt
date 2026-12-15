@@ -17,6 +17,10 @@ const quicksand = Quicksand({
 export const metadata: Metadata = {
   title: "MA6 Debt - Quản lý tài chính cá nhân",
   description: "Công cụ đơn giản giúp bạn theo dõi thu chi, quản lý nợ và xây dựng thói quen tài chính vững chắc.",
+  appleWebApp: {
+    capable: true,
+    title: "MA6 Debt",
+  },
   icons: {
     icon: "/MA6.png",
     shortcut: "/MA6.png",
