@@ -1,4 +1,5 @@
 import { apiFetch, handleApiError } from "@/lib/apiClient";
+import type { Locale } from "@/lib/i18n";
 
 export interface PushPublicKeyResponse {
   publicKey: string;
@@ -15,10 +16,15 @@ export const getPushPublicKey = async (): Promise<string> => {
   return data.publicKey;
 };
 
-export const subscribeToPush = async (subscription: PushSubscription): Promise<void> => {
+export const subscribeToPush = async (
+  subscription: PushSubscription,
+  language?: Locale
+): Promise<void> => {
+  const subscriptionJson =
+    typeof subscription.toJSON === "function" ? subscription.toJSON() : subscription;
   const response = await apiFetch("/api/push/subscribe", {
     method: "POST",
-    body: JSON.stringify(subscription),
+    body: JSON.stringify({ ...subscriptionJson, language }),
   });
 
   if (!response.ok) {

@@ -1,4 +1,14 @@
-import { apiFetch } from "@/lib/apiClient";
+import { apiFetch, handleApiError } from "@/lib/apiClient";
+
+export type ReminderDay = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export interface ReminderSettings {
+  logReminderEnabled: boolean;
+  logReminderTime: string;
+  debtReminderEnabled: boolean;
+  debtReminderDay: ReminderDay;
+  debtReminderTime: string;
+}
 
 export interface UserPreferences {
   defaultWalletId: string | null;
@@ -89,5 +99,26 @@ export const updateDailySpendingLimit = async (data: { enabled: boolean; amount:
   if (!response.ok) {
     const error = await response.json();
     throw error;
+  }
+};
+
+export const getReminderSettings = async (): Promise<ReminderSettings> => {
+  const response = await apiFetch("/api/users/reminder-settings");
+
+  if (!response.ok) {
+    await handleApiError(response);
+  }
+
+  return response.json() as Promise<ReminderSettings>;
+};
+
+export const updateReminderSettings = async (data: ReminderSettings): Promise<void> => {
+  const response = await apiFetch("/api/users/reminder-settings", {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+
+  if (!response.ok) {
+    await handleApiError(response);
   }
 };

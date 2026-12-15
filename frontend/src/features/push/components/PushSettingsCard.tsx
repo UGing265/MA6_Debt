@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/context/LanguageContext";
 import { parseErrorResponse } from "@/features/auth/utils/errorParser";
 import { usePushNotifications } from "../hooks/usePushNotifications";
+import { ReminderSettingsSection } from "./ReminderSettingsSection";
 
 export function PushSettingsCard() {
   const { t } = useLanguage();
@@ -91,6 +92,8 @@ export function PushSettingsCard() {
             </Button>
           </div>
         </div>
+
+        <ReminderSettingsSection hasActivePush={isSubscribed} />
       </CardContent>
     </Card>
   );
