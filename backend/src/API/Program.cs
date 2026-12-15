@@ -36,9 +36,21 @@ namespace API
                     policy => policy
                         .SetIsOriginAllowed(origin =>
                         {
-                            if (string.IsNullOrWhiteSpace(origin)) return true;
+                            // [DEV ONLY]: Môi trường Dev/Test trên di động cho phép origin rỗng. Khi Production tự động siết chặt (false).
+                            if (string.IsNullOrWhiteSpace(origin))
+                            {
+                                return builder.Environment.IsDevelopment();
+                            }
+
                             var clean = origin.TrimEnd('/');
-                            return trustedOrigins.Contains(clean) || clean.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase);
+
+                            // [GIỮ NGUYÊN - DÙNG CHO CẢ DEV VÀ PRODUCTION]: Kiểm tra domain chuẩn trong appsettings.json
+                            var isTrustedDomain = trustedOrigins.Contains(clean);
+
+                            // [DEV ONLY]: Dùng riêng khi test Cloudflare Tunnel (*.trycloudflare.com). Tự động tắt khi Deploy Production.
+                            var isTunnelDomain = builder.Environment.IsDevelopment() && clean.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase);
+
+                            return isTrustedDomain || isTunnelDomain;
                         })
                         .AllowAnyMethod()
                         .AllowAnyHeader()
@@ -161,7 +173,7 @@ namespace API
                     var origin = context.Request.Headers.Origin.ToString();
                     var referer = context.Request.Headers.Referer.ToString();
 
-                    if (!IsTrustedRequestOrigin(origin, referer, trustedOrigins))
+                    if (!IsTrustedRequestOrigin(origin, referer, trustedOrigins, app.Environment.IsDevelopment()))
                     {
                         context.Response.StatusCode = StatusCodes.Status403Forbidden;
                         return;
@@ -183,26 +195,30 @@ namespace API
             app.Run();
         }
 
-        private static bool IsTrustedRequestOrigin(string origin, string referer, IReadOnlySet<string> trustedOrigins)
+        private static bool IsTrustedRequestOrigin(string origin, string referer, IReadOnlySet<string> trustedOrigins, bool isDevelopment)
         {
+            // [DEV ONLY]: Nếu cả Origin và Referer đều trống (do browser di động ẩn), cho qua khi ở Dev.
+            // [PRODUCTION]: Khi Deploy Production, yêu cầu request phải có Origin/Referer hợp lệ từ domain chính chủ.
             if (string.IsNullOrWhiteSpace(origin) && string.IsNullOrWhiteSpace(referer))
             {
-                return true;
+                return isDevelopment;
             }
 
             if (!string.IsNullOrWhiteSpace(origin))
             {
                 var clean = origin.TrimEnd('/');
-                return trustedOrigins.Contains(clean) || clean.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase);
+                // [GIỮ NGUYÊN FOR PRODUCTION]: trustedOrigins.Contains(clean) kiểm tra theo appsettings.json.
+                // [DEV ONLY]: isDevelopment && clean.EndsWith(".trycloudflare.com") dành riêng cho Dev Tunnel.
+                return trustedOrigins.Contains(clean) || (isDevelopment && clean.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase));
             }
 
             if (Uri.TryCreate(referer, UriKind.Absolute, out var refererUri))
             {
                 var cleanReferer = refererUri.GetLeftPart(UriPartial.Authority).TrimEnd('/');
-                return trustedOrigins.Contains(cleanReferer) || refererUri.Host.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase);
+                return trustedOrigins.Contains(cleanReferer) || (isDevelopment && refererUri.Host.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase));
             }
 
-            return true;
+            return isDevelopment;
         }
     }
 }
