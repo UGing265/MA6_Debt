@@ -1,0 +1,192 @@
+# Frontend: page and feature catalog
+
+This file maps every `page.tsx` under `frontend/src/app`, every folder under `frontend/src/features`, and the shared frontend modules. Follow the architecture rules in [01-architecture-and-folders.md](01-architecture-and-folders.md), route behavior in [02-layout-and-navigation.md](02-layout-and-navigation.md), API conventions in [04-data-fetching-and-state.md](04-data-fetching-and-state.md), and push behavior in [05-pwa-and-service-worker.md](05-pwa-and-service-worker.md).
+
+Total: 19 `page.tsx` files, counted on 2026-12-16.
+
+## Page catalog
+
+Every `page.tsx` has one row. "Login" describes the route group guard: `(auth)` and `/` are public, and `(dashboard)` pages sit under the client-side dashboard layout. The dashboard layout also calls `GET /api/users/profile` on mount, repeats that check every 60 seconds, calls `POST /api/auth/logout` on sign out, and redirects to `/login` on failure. `apiFetch` retries one `POST /api/auth/refresh` on a 401 response. There is no Next.js middleware or proxy file.
+
+| Page file | Route | Purpose | Main component | Feature folders | API endpoints used | Login |
+|---|---|---|---|---|---|---|
+| `frontend/src/app/page.tsx` | `/` | Public landing page with marketing sections; `RootAuthGate` checks an existing session and redirects signed-in users to `/dashboard`. | Landing sections in `Home`; `RootAuthGate` | `home`, `auth` | `POST /api/auth/refresh` | No |
+| `frontend/src/app/(auth)/login/page.tsx` | `/login` | Login form, links to registration and password recovery. | `LoginPage` with `LoginForm` | `auth` | `POST /api/auth/login` | No |
+| `frontend/src/app/(auth)/register/page.tsx` | `/register` | Registration form with password requirements. | `RegisterPage` with `RegisterForm` | `auth` | `POST /api/auth/register` | No |
+| `frontend/src/app/(auth)/forgot-password/page.tsx` | `/forgot-password` | Request a password reset email by username or email. | `ForgotPasswordPage` | `auth` | `POST /api/auth/forgot-password` | No |
+| `frontend/src/app/(auth)/reset-password/page.tsx` | `/reset-password` | Reset password using the `token` query parameter. | `ResetPasswordPage` with `ResetPasswordForm` | `auth` | `POST /api/auth/reset-password` | No |
+| `frontend/src/app/(dashboard)/page.tsx` | `/` inside `(dashboard)` route group | Redirect-only page to `/dashboard`; no visible UI. | `DashboardPage` calling `redirect("/dashboard")` | none | none | No, redirect only; target requires login |
+| `frontend/src/app/(dashboard)/dashboard/page.tsx` | `/dashboard` | Thin wrapper that re-exports the wallet dashboard page component. | `WalletDashboardPage` from `wallets/dashboard/page` | `wallet`, `debt`, `history` | `GET /api/wallets`, `GET /api/debtpartners`, `GET /api/transactions` (`page=1&pageSize=5` via `getHistory`), `GET /api/transactions/daily-spending-limit`, `GET /api/transactions/spending-stats` | Yes |
+| `frontend/src/app/(dashboard)/quick-deduct/page.tsx` | `/quick-deduct` | Tabbed entry forms for quick debt recording and wallet cash adjustment. | `QuickDeductPage` with `QuickDebtForm` and `AdjustmentForm` | `transaction`, `wallet`, `debt` | `GET /api/wallets`, `GET /api/debtpartners`, `POST /api/transactions/quick-deduct`, `POST /api/transactions/adjustment` | Yes |
+| `frontend/src/app/(dashboard)/wallets/page.tsx` | `/wallets` | Parent wallet list with stats, search, sort, create/edit/delete dialogs, and default-child marker. | `WalletsPage` | `wallet`, `user` | `GET /api/wallets`, `POST /api/wallets`, `PUT /api/wallets/{id}`, `DELETE /api/wallets/{id}`, `GET /api/users/preferences` | Yes |
+| `frontend/src/app/(dashboard)/wallets/dashboard/page.tsx` | `/wallets/dashboard` | Wallet and debt dashboard with summary cards, stats, charts, daily limit, wallet panel, and recent history panel. | `WalletDashboardPage` with route-private `wallets/dashboard/components` | `wallet`, `debt`, `history` | `GET /api/wallets`, `GET /api/debtpartners`, `GET /api/transactions` (`page=1&pageSize=5`), `GET /api/transactions/daily-spending-limit`, `GET /api/transactions/spending-stats` | Yes |
+| `frontend/src/app/(dashboard)/wallets/[id]/page.tsx` | `/wallets/[id]` | Parent wallet detail with child wallets, default-wallet controls, edit/create/detach dialogs. | `WalletDetailPage` | `wallet`, `user` | `GET /api/wallets`, `GET /api/users/preferences`, `PUT /api/users/default-wallet`, `POST /api/wallets`, `PUT /api/wallets/{id}` | Yes |
+| `frontend/src/app/(dashboard)/wallet/page.tsx` | `/wallet` | Legacy compatibility wallet list page; renders `WalletList` from the wallet feature. | `WalletPage` | `wallet` | `GET /api/wallets`, `DELETE /api/wallets/{id}` | Yes |
+| `frontend/src/app/(dashboard)/workspace/page.tsx` | `/workspace` | Legacy placeholder workspace; `?tab=quick-deduct` redirects to `/quick-deduct`, `?tab=history` redirects to `/history`, otherwise placeholder cards. | `WorkspacePage` with page-local `tabMap` | none | none | Yes |
+| `frontend/src/app/(dashboard)/history/page.tsx` | `/history` | History list with search, wallet filter, kind filters with help dialog, sort, and pagination. | `HistoryPage` with `HistoryPageContainer` | `history`, `wallet` | `GET /api/transactions` (query `search`, `walletId`, `partnerId`, `page`, `pageSize`), `GET /api/wallets` | Yes |
+| `frontend/src/app/(dashboard)/history/[id]/page.tsx` | `/history/[id]` | Thin wrapper for transaction detail, note/date edit, debt edit, and delete. | `HistoryDetailPage` with `TransactionDetailPage` | `history`, `debt` | `GET /api/transactions/{id}`, `PUT /api/transactions/{id}`, `DELETE /api/transactions/{id}`, `GET /api/debtpartners` | Yes |
+| `frontend/src/app/(dashboard)/partners/page.tsx` | `/partners` | Debt partner cards, search, create/edit/delete, default partner, and repayment dialog. | `PartnersPage` | `debt`, `user`, `wallet`, `transaction` | `GET /api/debtpartners`, `POST /api/debtpartners`, `PUT /api/debtpartners/{id}`, `DELETE /api/debtpartners/{id}`, `GET /api/users/preferences`, `PUT /api/users/default-partner`, `GET /api/wallets`, `POST /api/transactions/quick-deduct` | Yes |
+| `frontend/src/app/(dashboard)/transfer/page.tsx` | `/transfer` | Internal transfer form with wallet balance panel and validation. | `TransferPage` with `TransferForm` | `transfers` | `GET /api/wallets` (`getTransferWallets`), `POST /api/transfers` | Yes |
+| `frontend/src/app/(dashboard)/help/page.tsx` | `/help` | Static bilingual help guide using accordions; no server data. | `HelpPage` | none | none | Yes |
+| `frontend/src/app/(dashboard)/profile/page.tsx` | `/profile` | Account info, password dialog, language and privacy controls, daily spending limit, push settings, and reminder settings. | `ProfilePage`, `PushSettingsCard`, `ReminderSettingsSection` | `user`, `push` | `GET /api/users/profile`, `GET /api/users/preferences`, `PUT /api/users/profile`, `PUT /api/users/password`, `PUT /api/users/daily-spending-limit`, `GET /api/users/reminder-settings`, `PUT /api/users/reminder-settings`, `GET /api/push/public-key`, `POST /api/push/subscribe`, `DELETE /api/push/subscribe`, `POST /api/push/test` | Yes |
+
+Route-private components under `frontend/src/app/(dashboard)/wallets/dashboard/components`: `SummaryCards`, `StatsCards`, `SpendingChart`, `MonthlyChart` (exported but not imported by the current page tree), `DailyLimitCard`, `WalletsPanel`, `RecentHistoryPanel`, and `index.ts`. `SpendingChart` calls `getSpendingStats`; `RecentHistoryPanel` uses history display helpers and `PayerMode`.
+
+## Feature folders
+
+Counts are files under each feature folder and exclude `frontend/src/features/README.md`. Empty folders are called out explicitly.
+
+### `frontend/src/features/auth` (6 files)
+
+- Purpose: login, registration, password recovery, and the public landing session gate.
+- Subfolders: `api/`, `components/`, `hooks/` (empty), `types/`, `utils/`.
+- Main components and hooks: `LoginForm`, `RegisterForm`, `RootAuthGate`; no hooks. `utils/errorParser.ts` maps backend error bodies to general and field messages.
+- API functions: `login` `POST /api/auth/login`; `register` `POST /api/auth/register`; `refreshSession` `POST /api/auth/refresh`; `logout` `POST /api/auth/logout`; `forgotPassword` `POST /api/auth/forgot-password`; `resetPassword` `POST /api/auth/reset-password`. These use raw `fetch`, not `apiFetch`.
+
+### `frontend/src/features/debt` (9 files)
+
+- Purpose: debt partners, balances, and repayment flows.
+- Subfolders: `api/`, `components/`, `hooks/`, `types/`.
+- Main components and hooks: hook `useDebtPartners`; components `DebtPartnerForm`, `HybridBalanceInput`, `PartnerMoneyDialog`, `PartnerNameDialog`, `PartnerRepaymentDialog`; `DebtPartnerList` exists but is referenced only by the unused `features/workspace` folder.
+- API functions: `createDebtPartner` `POST /api/debtpartners`; `getDebtPartners` `GET /api/debtpartners`; `getDebtPartnerById` `GET /api/debtpartners/{id}` (exported, not called by current UI); `updateDebtPartner` `PUT /api/debtpartners/{id}`; `deleteDebtPartner` `DELETE /api/debtpartners/{id}`.
+
+### `frontend/src/features/history` (20 files)
+
+- Purpose: transaction history list, filters, transaction detail, debt display/edit dialogs, amount and kind helpers.
+- Subfolders: `api/`, `components/` (nested `TransactionDetail/`), `hooks/`, `types/`, `utils/`.
+- Main components and hooks: hook `useHistoryQueryState` (URL query state for search, filters, sort, page size); components `HistoryPageContainer`, `HistoryFilters`, `HistoryList`, `HistoryRow`, `TransactionDetailPage`; `TransactionDetail/` contains `AmountCard`, `DebtDialog`, `DebtInfoCard`, `DeleteTransactionDialog`, `EditTransactionDialog`, `NoteCard`, `TransactionHeader`, `TransferDetailsCard`, `WalletInfoCard`, and `index.ts`. Utilities: `utils/historyKind.ts`, `utils/historyAmount.ts`. Types: `types/history.ts` re-exports the shared `PayerMode`.
+- API functions: `getMonthlyStats` `GET /api/transactions/monthly-stats` (with `months` query; exported, no current UI caller); `getSpendingStats` `GET /api/transactions/spending-stats` (with `period` and `limit` query); `getDailySpendingLimit` `GET /api/transactions/daily-spending-limit`; `getHistory` `GET /api/transactions` (query `search`, `walletId`, `partnerId`, `page`, `pageSize`); `getHistoryItem` `GET /api/transactions/{id}`; `updateHistoryNote` `GET` then `PUT /api/transactions/{id}` (exported, not called by current UI); `deleteHistoryItem` `DELETE /api/transactions/{id}`; `updateTransactionDebt` `PUT /api/transactions/{id}`; `getHistoryByPartner` `GET /api/transactions` (with `partnerId`, `page`, `pageSize` query; exported, not called by current UI). The module also exports frontend-only refresh listeners `subscribeToHistoryRefresh` and `triggerHistoryRefresh`.
+
+### `frontend/src/features/home` (12 files)
+
+- Purpose: public landing page sections and animated workflow mock panels.
+- Subfolders: `components/`, containing `workflow-mocks/`.
+- Main components and hooks: `HeroSection`, `ValuePropsSection`, `UseCaseCardsSection`, `WorkflowSection`, `TrustAndTestimonials`, `CTAFooterSection`, `ContactForm`; `workflow-mocks` contains `SetupUI`, `TransactionUI`, `ProcessingUI`, `ReviewUI`, `index.ts`. No hooks and no API folder.
+- API functions: none. `ContactForm` currently prevents submit and logs to console without a backend call.
+
+### `frontend/src/features/push` (5 files)
+
+- Purpose: Web Push permission, subscription, test notification, and reminder settings UI inside the profile push card.
+- Subfolders: `api/`, `components/`, `hooks/`.
+- Main components and hooks: hook `usePushNotifications` (service worker registration, subscribe, unsubscribe, test, language sync using `localStorage` key `ma6-debt.push-language`); components `PushSettingsCard`, `ReminderSettingsSection`, `ReminderToggle`.
+- API functions: `getPushPublicKey` `GET /api/push/public-key`; `subscribeToPush` `POST /api/push/subscribe` (includes current `language`); `unsubscribeFromPush` `DELETE /api/push/subscribe`; `sendTestPush` `POST /api/push/test`.
+
+### `frontend/src/features/transaction` (18 files)
+
+- Purpose: quick debt recording and wallet cash adjustment forms, models, validation, and submit hooks.
+- Subfolders: `api/`, `components/` (nested `QuickDebt/`), `hooks/`, `model/`, `types/`.
+- Main components and hooks: hook `useTransactionSubmit` exporting `useQuickDeductSubmit` and `useCashAdjustmentSubmit` plus cross-feature refresh trigger `notifyTransactionSubmitSuccess`; components `QuickDebtForm`, `AdjustmentForm`; `QuickDebt/` contains `AmountInput`, `DebtAmountInput`, `FormSubmitButton`, `NoteInput`, `PartnerSelect`, `PayerModeToggle`, `WalletSelect`, `index.ts`. Models: `quickDeduct.ts`, `adjustment.ts`, `index.ts`. Types: `transaction.ts` defines the single shared `PayerMode` enum (`ToiTra = 0`, `PartnerTra = 1`), `AdjustmentDirection`, and request/response DTOs.
+- API functions: `quickDeductTransaction` `POST /api/transactions/quick-deduct`; `createCashAdjustment` `POST /api/transactions/adjustment`.
+
+### `frontend/src/features/transactions` (0 files)
+
+- Purpose: empty legacy folder from an older naming scheme. Its `components/`, `hooks/`, and `types/` subfolders are all empty, and nothing imports it.
+- API functions: none. Do not confuse it with the active singular `features/transaction`.
+
+### `frontend/src/features/transfers` (10 files)
+
+- Purpose: internal transfer form, wallet balance panel, fields, actions, and Zod form types.
+- Subfolders: `api/`, `components/`, `types/`.
+- Main components and hooks: `TransferForm` with `AmountInputField`, `NoteInputField`, `SelectedWalletBalance`, `TransferFormActions`, `WalletBalancePanel`, `WalletSelectField`; no hooks.
+- API functions: `getTransferWallets` `GET /api/wallets`; `createTransfer` `POST /api/transfers`.
+
+### `frontend/src/features/user` (2 files)
+
+- Purpose: account, preferences, defaults, daily limit, and reminder settings API plus the reminder settings hook.
+- Subfolders: `api/`, `hooks/`.
+- Main components and hooks: hook `useReminderSettings` (load, draft, dirty check, save, retry); no components.
+- API functions: `getUserPreferences` `GET /api/users/preferences`; `getProfile` `GET /api/users/profile`; `updateProfile` `PUT /api/users/profile`; `changePassword` `PUT /api/users/password`; `updateDefaultWallet` `PUT /api/users/default-wallet`; `updateDefaultPartner` `PUT /api/users/default-partner`; `updateDailySpendingLimit` `PUT /api/users/daily-spending-limit`; `getReminderSettings` `GET /api/users/reminder-settings`; `updateReminderSettings` `PUT /api/users/reminder-settings`.
+
+### `frontend/src/features/wallet` (18 files)
+
+- Purpose: wallet list, parent/child wallet detail, default-wallet controls, and wallet CRUD.
+- Subfolders: `api/`, `components/` (nested `WalletDetail/` and `WalletsPage/`), `hooks/`, `types/`.
+- Main components and hooks: hook `useWallets` plus `useCreateWallet`, `useUpdateWallet`, `useDeleteWallet`, and refresh trigger `triggerWalletsRefresh`; components `WalletsPage/` contains `WalletsStats`, `WalletSearchSort`, `ParentWalletCard`, `WalletsDialogs`, `EmptyState`, `index.ts`; `WalletDetail/` contains `WalletHeader`, `WalletOverviewCard`, `ChildWalletList`, `WalletDialogs`, `index.ts`; shared feature components `WalletForm`, `WalletList`, `DetachWalletModal`; `AttachWalletModal` exists but is not imported anywhere.
+- API functions: `createWallet` `POST /api/wallets`; `getWallets` `GET /api/wallets`; `getWalletById` `GET /api/wallets/{id}` (exported, not called by current UI); `updateWallet` `PUT /api/wallets/{id}`; `deleteWallet` `DELETE /api/wallets/{id}`.
+
+### `frontend/src/features/workspace` (3 files)
+
+- Purpose: legacy workspace tab content for wallets and debt partners.
+- Subfolders: `components/`.
+- Main components and hooks: `WalletsTabContent`, `DebtPartnersTabContent`, and `index.ts`; no hooks.
+- API functions: none of its own; its components call wallet and debt hooks if rendered. This folder is not imported by any current route or module, and `/workspace` renders its own placeholder instead.
+
+## Shared components, contexts, hooks, and lib
+
+### Components
+
+- `frontend/src/components/Providers.tsx`: root client wrapper, renders `LanguageProvider` around children. Use it only from the root layout.
+- `frontend/src/components/ui/accordion.tsx`: `Accordion`, `AccordionItem`, `AccordionTrigger`, `AccordionContent`; use for collapsible help or FAQ sections.
+- `frontend/src/components/ui/button.tsx`: `Button`, `buttonVariants`; use for actions and links styled as buttons.
+- `frontend/src/components/ui/card.tsx`: `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`; use for grouped dashboard and form surfaces.
+- `frontend/src/components/ui/dialog.tsx`: `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogFooter`, `DialogClose`; use for focused confirmations and forms.
+- `frontend/src/components/ui/form.tsx`: `Form`, `FormField`, `FormItem`, `FormLabel`, `FormControl`, `FormMessage`; use with React Hook Form fields.
+- `frontend/src/components/ui/input.tsx`: `Input`; base text input primitive.
+- `frontend/src/components/ui/label.tsx`: `Label`; accessible form label primitive.
+- `frontend/src/components/ui/page-header.tsx`: `PageHeader`; standard page title, description, and optional action children.
+- `frontend/src/components/ui/sonner.tsx`: `Toaster`; mounted by auth and dashboard layouts for toast output.
+- `frontend/src/components/ui/tabs.tsx`: `Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`; use for sibling views.
+- Component tokens, palette, and usage rules live in [03-design-system.md](03-design-system.md) and the canonical [design-system.md](../../docs/frontend/design-system.md).
+
+### Contexts
+
+- `frontend/src/context/LanguageContext.tsx`: `LanguageProvider` and `useLanguage()` returning `locale`, `setLocale`, `t`, and `dateLocale`; persists to `localStorage` key `ma6-debt.locale`; use in client components for copy, date locale, and language switching.
+- `frontend/src/context/PrivacyContext.tsx`: `PrivacyProvider`, `usePrivacy()`, and `PRIVACY_STORAGE_KEY` (`ma6_hide_amount`); exposes `hideAmount`, `tempShow`, `formatAmount`, `setHideAmount`, `toggleHideAmount`, `setTempShow`; mounted by the dashboard layout and used by amount displays and settings.
+
+### Hooks and types
+
+- `frontend/src/hooks`: empty. Shared cross-feature hooks do not exist yet; feature hooks live in each feature's `hooks/` folder.
+- `frontend/src/types`: empty. Shared cross-feature types do not exist yet; feature types and `lib` types live with their owners.
+
+### Lib modules
+
+- `frontend/src/lib/apiClient.ts`: `apiFetch` (base URL, JSON content type, bearer header, credentials, one refresh retry), `handleApiError`, `getStoredAccessToken`, `getStoredRefreshToken`, `setStoredTokens`, `clearStoredTokens`; `getAuthHeaders` is exported but deprecated and unused.
+- `frontend/src/lib/i18n.ts`: `vi`, `en`, `dictionaries`, `supportedLocales`, `defaultLocale`, `localeStorageKey`, `localeDateTags`, `isLocale`; `en` is typed from `vi`. Use through `useLanguage()`.
+- `frontend/src/lib/utils.ts`: `cn` class merging helper and `formatVnd` money display formatter. Use `formatVnd` for displayed money and `cn` for conditional Tailwind classes.
+- `frontend/src/lib/utils/numericInput.ts`: `handleNumericKeyDown`, `formatNumericValue` (exported but currently unused), and `parseNumericInput`; use for numeric text inputs.
+
+## API endpoint index
+
+All `/api/...` paths referenced by frontend source. Dynamic segments use `{id}` and `{...}` notation here; the request code uses template literals or query strings.
+
+| Method | Path | Frontend owner |
+|---|---|---|
+| `POST` | `/api/auth/login` | `features/auth/api/auth.ts` |
+| `POST` | `/api/auth/register` | `features/auth/api/auth.ts` |
+| `POST` | `/api/auth/refresh` | `features/auth/api/auth.ts`, `lib/apiClient.ts` |
+| `POST` | `/api/auth/logout` | `features/auth/api/auth.ts` |
+| `POST` | `/api/auth/forgot-password` | `features/auth/api/auth.ts` |
+| `POST` | `/api/auth/reset-password` | `features/auth/api/auth.ts` |
+| `GET` | `/api/debtpartners` | `features/debt/api/debtPartners.ts` |
+| `POST` | `/api/debtpartners` | `features/debt/api/debtPartners.ts` |
+| `GET` | `/api/debtpartners/{id}` | `features/debt/api/debtPartners.ts` |
+| `PUT` | `/api/debtpartners/{id}` | `features/debt/api/debtPartners.ts` |
+| `DELETE` | `/api/debtpartners/{id}` | `features/debt/api/debtPartners.ts` |
+| `GET` | `/api/push/public-key` | `features/push/api/pushApi.ts` |
+| `POST` | `/api/push/subscribe` | `features/push/api/pushApi.ts` |
+| `DELETE` | `/api/push/subscribe` | `features/push/api/pushApi.ts` |
+| `POST` | `/api/push/test` | `features/push/api/pushApi.ts` |
+| `GET` | `/api/transactions` | `features/history/api/history.ts` |
+| `GET` | `/api/transactions/{id}` | `features/history/api/history.ts` |
+| `PUT` | `/api/transactions/{id}` | `features/history/api/history.ts` |
+| `DELETE` | `/api/transactions/{id}` | `features/history/api/history.ts` |
+| `POST` | `/api/transactions/quick-deduct` | `features/transaction/api/transactions.ts` |
+| `POST` | `/api/transactions/adjustment` | `features/transaction/api/transactions.ts` |
+| `GET` | `/api/transactions/monthly-stats` | `features/history/api/history.ts` |
+| `GET` | `/api/transactions/spending-stats` | `features/history/api/history.ts` |
+| `GET` | `/api/transactions/daily-spending-limit` | `features/history/api/history.ts` |
+| `POST` | `/api/transfers` | `features/transfers/api/transfers.ts` |
+| `GET` | `/api/users/preferences` | `features/user/api/userApi.ts` |
+| `GET` | `/api/users/profile` | `features/user/api/userApi.ts` |
+| `PUT` | `/api/users/profile` | `features/user/api/userApi.ts` |
+| `PUT` | `/api/users/password` | `features/user/api/userApi.ts` |
+| `PUT` | `/api/users/default-wallet` | `features/user/api/userApi.ts` |
+| `PUT` | `/api/users/default-partner` | `features/user/api/userApi.ts` |
+| `PUT` | `/api/users/daily-spending-limit` | `features/user/api/userApi.ts` |
+| `GET` | `/api/users/reminder-settings` | `features/user/api/userApi.ts` |
+| `PUT` | `/api/users/reminder-settings` | `features/user/api/userApi.ts` |
+| `GET` | `/api/wallets` | `features/wallet/api/wallets.ts`, `features/transfers/api/transfers.ts` |
+| `POST` | `/api/wallets` | `features/wallet/api/wallets.ts` |
+| `GET` | `/api/wallets/{id}` | `features/wallet/api/wallets.ts` |
+| `PUT` | `/api/wallets/{id}` | `features/wallet/api/wallets.ts` |
+| `DELETE` | `/api/wallets/{id}` | `features/wallet/api/wallets.ts` |
