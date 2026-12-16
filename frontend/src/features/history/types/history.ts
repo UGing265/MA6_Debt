@@ -1,11 +1,10 @@
+import { PayerMode } from "@/features/transaction/types/transaction";
+
+export { PayerMode };
+
 export enum TransferDirection {
   Outgoing = 0,
   Incoming = 1
-}
-
-export enum PayerMode {
-  ToiTra = 0,
-  PartnerTra = 1
 }
 
 export interface HistoryDto {

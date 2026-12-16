@@ -17,6 +17,7 @@ namespace Persistence.Data
         public DbSet<Transfer> Transfers { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+        public DbSet<PushSubscription> PushSubscriptions { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -41,6 +42,12 @@ namespace Persistence.Data
                 .HasMany(u => u.DebtPartners)
                 .WithOne(dp => dp.User)
                 .HasForeignKey(dp => dp.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<User>()
+                .HasMany(u => u.PushSubscriptions)
+                .WithOne(ps => ps.User)
+                .HasForeignKey(ps => ps.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Wallet>()
@@ -101,6 +108,31 @@ namespace Persistence.Data
 
             modelBuilder.Entity<PasswordResetToken>()
                 .HasIndex(prt => prt.UserId);
+
+            modelBuilder.Entity<PushSubscription>()
+                .HasIndex(ps => ps.Endpoint)
+                .IsUnique();
+
+            modelBuilder.Entity<PushSubscription>()
+                .HasIndex(ps => ps.UserId);
+
+            modelBuilder.Entity<PushSubscription>()
+                .Property(ps => ps.Language)
+                .HasMaxLength(2)
+                .HasDefaultValue("vi");
+
+            // Database defaults give existing users the reminder defaults.
+            // The LastSentOn columns are concurrency tokens: they let two API instances claim a day safely.
+            modelBuilder.Entity<User>(user =>
+            {
+                user.Property(u => u.LogReminderEnabled).HasDefaultValue(false);
+                user.Property(u => u.LogReminderTime).HasDefaultValue(new TimeOnly(21, 0));
+                user.Property(u => u.LogReminderLastSentOn).IsConcurrencyToken();
+                user.Property(u => u.DebtReminderEnabled).HasDefaultValue(false);
+                user.Property(u => u.DebtReminderDay).HasDefaultValue(DayOfWeek.Sunday);
+                user.Property(u => u.DebtReminderTime).HasDefaultValue(new TimeOnly(9, 0));
+                user.Property(u => u.DebtReminderLastSentOn).IsConcurrencyToken();
+            });
 
             modelBuilder.Entity<DebtPartner>().HasQueryFilter(dp => !dp.IsDeleted);
         }

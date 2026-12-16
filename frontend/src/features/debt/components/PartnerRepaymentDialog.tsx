@@ -46,8 +46,14 @@ const getDefaultPayerMode = (partner: DebtPartner | null): PayerMode => {
 };
 
 const getProjectedBalance = (currentBalance: number, amount: number, payerMode: PayerMode): number => {
-  const delta = payerMode === PayerMode.ToiTra ? amount : -amount;
-  return currentBalance + delta;
+  switch (payerMode) {
+    case PayerMode.ToiTra:
+      return currentBalance + amount;
+    case PayerMode.PartnerTra:
+      return currentBalance - amount;
+    default:
+      return currentBalance;
+  }
 };
 
 export function PartnerRepaymentDialog({ open, partner, onOpenChange }: PartnerRepaymentDialogProps) {

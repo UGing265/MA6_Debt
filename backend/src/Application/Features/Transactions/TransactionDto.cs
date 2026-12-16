@@ -39,13 +39,13 @@ namespace Application.Features.Transactions
     {
         /// <summary>
         /// User pays the bill (Toi tra).
-        /// Wallet: -Total, Partner: +DebtAmount
+        /// Wallet: -Total, Partner balance: +DebtAmount. Counts as expense.
         /// </summary>
         ToiTra = 0,
         
         /// <summary>
-        /// Partner pays the bill (Partner tra).
-        /// Wallet: 0, Partner: -(Total - DebtAmount)
+        /// Partner pays a bill or repays the user (Partner tra).
+        /// Wallet: 0, Partner balance: -DebtAmount. Not expense, not income.
         /// </summary>
         PartnerTra = 1
     }

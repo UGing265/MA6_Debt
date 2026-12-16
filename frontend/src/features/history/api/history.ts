@@ -157,9 +157,10 @@ export const updateHistoryNote = async (id: string, note: string): Promise<Histo
     TransactionDate?: string;
   }
 
+  const total = existing.totalAmount ?? Math.abs(existing.amount) ?? 0;
   const payload: UpdatePayload = {
     PayerMode: existing.payerMode ?? 0,
-    Total: existing.totalAmount ?? Math.abs(existing.amount) ?? 0,
+    Total: total,
     DebtAmount: existing.debtAmount ?? undefined,
     Note: note,
     TransactionDate: existing.transactionDate,

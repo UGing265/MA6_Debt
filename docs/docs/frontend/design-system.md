@@ -2,6 +2,8 @@
 
 This is the canonical frontend UI/UX/design-system reference for MA6 Debt. It supersedes older combined frontend design notes for frontend work, while those older files remain historical source evidence.
 
+Folder layout, routes, data fetching, state and PWA rules are in [`docs/systemmd/`](../../systemmd/README.md). Start there, then use this file for tokens, typography, palette and components.
+
 ## Agents must follow this before FE work
 
 - Read this file before planning, documenting, or coding any frontend, UI, UX, component, chart, interaction, responsive, or visual change.
@@ -14,7 +16,7 @@ This is the canonical frontend UI/UX/design-system reference for MA6 Debt. It su
 - `frontend/package.json`: verified current frontend stack and package versions.
 - `docs/docs/frontend/structure.md`: existing frontend architecture intent and feature-module rules.
 - `docs/docs/design-system.md`: legacy design intent for financial dashboard, palette, accessibility, touch, interaction, and checklist rules.
-- `docs/plan/Frontend_Design.md` and `docs/done/Frontend_Design.md`: historical Digital Paper Note direction and typography intent.
+- `docs/plans/plan/Frontend_Design.md` and `docs/done/Frontend_Design.md`: historical Digital Paper Note direction and typography intent.
 - `frontend/components.json`: verified shadcn settings, CSS variables, aliases, and Lucide icon library.
 - `frontend/src/app/layout.tsx`: verified implemented font loading through `next/font/google` for Patrick Hand and Quicksand.
 - `frontend/src/app/globals.css`: verified current CSS variables, paper cream background, focus outlines, animation durations, and theme token surface.
@@ -100,14 +102,14 @@ Palette rules:
 
 ## Frontend architecture rules
 
-- App Router: routes live under `frontend/src/app`, using route groups such as `(auth)` and `(dashboard)` where appropriate.
-- Feature modules: feature-specific code lives under `frontend/src/features/{feature-name}`.
-- Feature folder standard: each feature may own `api`, `components`, `hooks`, `types`, and `utils` folders.
-- Shared UI: reusable primitives and shadcn components live under `frontend/src/components/ui`.
-- Shared hooks, utilities, and types: use `frontend/src/hooks`, `frontend/src/lib`, and `frontend/src/types` for truly shared code.
-- API pattern: components should not scatter raw fetch logic. Use feature-owned `api` modules and a centralized API client/error parsing pattern for base URL, auth headers, `parseErrorResponse`, JSON parsing, and consistent toast or error feedback.
-- State: do not introduce Redux or Zustand unless this design system is updated; current documented architecture uses React hooks, feature hooks, listener-based coordination, and on-demand server data.
-- Forms: use React Hook Form plus Zod for user input validation and typed form contracts.
+Folder layout, routes, data fetching, state, forms and PWA rules live in [`docs/systemmd/frontend/`](../../systemmd/README.md), one home per rule:
+
+- App Router, feature modules, shared folders: [`01-architecture-and-folders`](../../systemmd/frontend/01-architecture-and-folders.md).
+- API client, error parsing, state (no Redux or Zustand without updating the docs), React Hook Form plus Zod: [`04-data-fetching-and-state`](../../systemmd/frontend/04-data-fetching-and-state.md).
+- Language and UI copy: `AGENTS.md`, section "Language and UI copy", and the i18n mechanism in [`03-design-system`](../../systemmd/frontend/03-design-system.md).
+
+Kept here because they are visual rules:
+
 - Styling: use Tailwind CSS, shadcn conventions, CSS variables, and `cn`/class composition. Prefer semantic tokens over hard-coded one-off colors.
 - Client/server boundary: keep interactive components marked appropriately with `"use client"`; avoid browser-only APIs in server components.
 

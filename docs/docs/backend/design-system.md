@@ -1,107 +1,48 @@
 # MA6 Debt Backend Design System
 
-This is the canonical backend rulebook for MA6 Debt. Read it before planning or coding backend/API/domain/persistence work. Keep backend changes consistent with this file unless the user explicitly approves a design-system update.
+Backend rulebook for MA6 Debt. Read it before planning or coding backend/API/domain/persistence work. Most rules now live in [`docs/systemmd/`](../../systemmd/README.md), one home per rule. This file keeps the stack summary, security, testing and the agent checklist, and links to the rest. Keep backend changes consistent with these files unless the user explicitly approves a rule change.
 
-## Source evidence
+## Where the rules live
 
-- `docs/docs/backend/structure.md`: Clean Architecture, feature layout, documented API routes, EF/PostgreSQL intent.
-- `backend/src/API/Program.cs`: middleware order, auth, CORS, OpenAPI/Scalar, ProblemDetails, exception handler, DI, migration behavior.
-- `backend/src/API/API.csproj`: ASP.NET Core `net9.0`, JWT Bearer, OpenAPI, Scalar, EF design packages.
-- `backend/src/Application/Application.csproj`: MediatR, FluentValidation, BCrypt, token/security packages.
-- `backend/src/Persistence/Persistence.csproj`: EF Core, Npgsql PostgreSQL, snake_case naming conventions.
-- `backend/src/Domain/Domain.csproj`: domain project boundary.
-- `backend/src/Application/DependencyInjection.cs`: MediatR and validation pipeline registration.
-- `backend/src/Persistence/DependencyInjection.cs`: `IApplicationDbContext`, Npgsql, snake_case setup.
-- `backend/src/Persistence/Data/ApplicationDbContext.cs`: DbSets, relationships, query filters.
-- `backend/src/API/Middleware/GlobalExceptionHandler.cs`: public error response shape.
-
-## Non-negotiable architecture
-
-Use Clean Architecture. Do not blur these boundaries.
-
-| Layer | Owns | Must not own |
-|---|---|---|
-| `API` | Controllers, request contracts, auth/middleware setup, HTTP response metadata | Business rules, EF queries, balance/debt calculations |
-| `Application` | Commands, queries, handlers, validators, use-case orchestration, interfaces | ASP.NET controller concerns, concrete EF infrastructure |
-| `Domain` | Entities, enums, domain meaning, core invariants | API contracts, DbContext, persistence setup |
-| `Persistence` | EF Core, `ApplicationDbContext`, migrations, entity configuration, PostgreSQL naming | HTTP contracts, controller logic, use-case decisions |
-
-Dependency direction: `API -> Application -> Domain`; `Persistence` implements Application abstractions. Domain stays independent.
+| Topic | File |
+|---|---|
+| Layers, dependency direction, feature layout, background work | [`01-architecture-layers`](../../systemmd/backend/01-architecture-layers.md) |
+| EF Core, naming, migrations, safe data changes | [`02-persistence-and-migrations`](../../systemmd/backend/02-persistence-and-migrations.md) |
+| Routes, thin controllers, validation, error shape, user scope, origins | [`03-api-and-errors`](../../systemmd/backend/03-api-and-errors.md) |
+| Payer modes, balances, spending, month lock, money safety | [`04-ledger-rules`](../../systemmd/backend/04-ledger-rules.md) |
+| Push payloads, dead subscriptions, reminders | [`05-push-and-reminders`](../../systemmd/backend/05-push-and-reminders.md) |
+| Definition of done | [`governance`](../../systemmd/governance.md) |
 
 ## Canonical backend stack
 
-- Target framework: `.NET 9` / `net9.0`.
-- HTTP: ASP.NET Core controllers.
-- Use cases: CQRS with MediatR.
-- Validation: FluentValidation through the MediatR validation pipeline.
-- Auth: JWT Bearer.
-- Persistence: EF Core + Npgsql PostgreSQL.
-- Database naming: snake_case via EFCore.NamingConventions.
-- Errors: ProblemDetails registration plus `GlobalExceptionHandler` shaped JSON responses.
-- API docs: OpenAPI + Scalar in Development.
-
-## API rules
-
-- Controllers are thin adapters: bind input, resolve authenticated user scope, map request to command/query, call `_mediator.Send(...)`, return HTTP result.
-- No business logic in controllers. No debt math, wallet balance mutation, ownership decisions, or EF queries in controllers.
-- Routes stay resource-oriented and consistent with `/api/auth`, `/api/users`, `/api/wallets`, `/api/debt-partners`, `/api/transactions`, and `/api/transfers`.
-- Request contracts live under `API.Contracts` when the pattern exists.
-- Commands/queries live under Application feature folders.
-- Validators live next to their command/query or in the same Application feature area.
-- Responses expose DTOs/result shapes, not tracked EF entities or infrastructure types.
-
-## Validation and errors
-
-- Validate all external input before business logic: ids, enums, pagination, date ranges, amounts, required fields, and debt-specific invariants.
-- Use FluentValidation for request/use-case validation where possible.
-- Keep public errors stable and client-safe: validation, unauthorized, not found, business rule, and generic internal error.
-- Never leak stack traces, connection strings, JWT internals, or raw exception details to clients.
+- Target framework: `.NET 9` / `net9.0`. Source: `backend/src/API/API.csproj`.
+- HTTP: ASP.NET Core controllers. Use cases: CQRS with MediatR. Validation: FluentValidation through the MediatR pipeline. Source: `backend/src/Application/DependencyInjection.cs`.
+- Auth: JWT Bearer. Persistence: EF Core with Npgsql PostgreSQL, snake_case via EFCore.NamingConventions. Source: `backend/src/Persistence/DependencyInjection.cs`.
+- Errors: `GlobalExceptionHandler` shaped JSON. API docs: OpenAPI and Scalar in Development. Source: `backend/src/API/Program.cs`.
 
 ## Security rules
 
-- Every user-owned resource must be scoped to the authenticated user.
-- Authorization must be explicit before returning or mutating wallets, partners, transactions, transfers, profile data, or preferences.
-- Do not place real secrets in docs, examples, tests, logs, source comments, seed data, or config snippets.
-- Raw SQL is exceptional. If used, it must be parameterized, justified, and reviewed.
-- Logs must help debugging without exposing passwords, tokens, full connection strings, or sensitive financial details.
-
-## Persistence rules
-
-- DbContext and migrations stay in `Persistence`.
-- Application code depends on `IApplicationDbContext` or narrower abstractions, not concrete Persistence types.
-- Controllers never access DbContext directly.
-- Keep PostgreSQL names snake_case.
-- Use EF relationships/configuration consistently with `ApplicationDbContext`.
-- Run migrations only for schema changes, never for docs-only work.
-
-## Money and debt safety
-
-- Use `decimal` for money, debt, balances, totals, and transfers. Never use floating-point money.
-- Preserve debt semantics: payer mode, total amount, debt amount, partner balance before/after.
-- No silent balance mutation. Every balance-affecting change needs validation, transaction/history reasoning, and an audit/client-visible trail.
-- Balance, transaction, transfer, and debt-partner changes must preserve consistency if part of the operation fails.
-- Locked or historical periods must not be bypassed silently. If a lock policy is missing, document it before changing behavior.
+- Every user-owned resource is scoped to the authenticated user ([user scope](../../systemmd/backend/03-api-and-errors.md)).
+- Authorization is explicit before returning or mutating wallets, partners, transactions, transfers, profile data or preferences.
+- No real secrets in docs, examples, tests, logs, source comments, seed data or config snippets.
+- Raw SQL is exceptional. If used, it is parameterized, justified and reviewed.
+- Logs help debugging without exposing passwords, tokens, full connection strings, push endpoints or sensitive financial details.
 
 ## Testing and verification
 
-- Business logic changes need unit, handler-level, or integration tests.
-- Validation changes need accepted and rejected input tests.
-- Auth/ownership changes need tests proving one user cannot access another user's data.
-- Money/debt changes need tests for decimal precision, before/after audit values, success paths, and failure paths.
-- Persistence changes need migration/schema verification and snake_case confirmation.
-- Docs-only changes use readback, path checks, targeted grep, and diff validation.
+- Business logic changes need unit, handler-level or integration tests. Validation changes need accepted and rejected input tests.
+- Auth and ownership changes need tests proving one user cannot access another user's data.
+- Money and debt changes need tests for decimal precision, before/after audit values, success paths and failure paths.
+- Persistence changes need migration verification and snake_case confirmation.
+- Docs-only changes use readback, path checks, targeted grep and diff validation.
 
 ## Agent pre-work checklist
 
-Before backend work:
-
-- Read this file.
-- Use GitNexus first to find related routes, handlers, commands, queries, entities, and callers.
-- Run impact analysis before editing any function, method, class, or route handler.
+- Read `AGENTS.md` and `docs/systemmd/README.md`, then the backend files above that match the change.
+- Use GitNexus first to find related routes, handlers, entities and callers. Run impact analysis before editing a symbol.
 - Identify which layer owns the change before editing.
-- Keep controllers thin, Application use-case focused, Domain infrastructure-free, and Persistence HTTP-free.
-- Reject designs that introduce controller business logic, direct controller DbContext access, unscoped user data, leaked secrets, unparameterized SQL, or silent money mutation.
+- Reject designs that put business logic in a controller, access DbContext from a controller, skip user scope, leak secrets, use unparameterized SQL or mutate money silently.
 
 ## Quick rule
 
-If a backend change cannot answer “which layer owns this, how is user scope enforced, how are errors shaped, how is money/debt consistency preserved, and how is it tested,” it is not ready to code.
+If a backend change cannot answer "which layer owns this, how is user scope enforced, how are errors shaped, how is money and debt consistency preserved, and how is it tested", it is not ready to code.

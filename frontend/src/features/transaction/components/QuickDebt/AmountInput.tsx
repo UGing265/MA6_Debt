@@ -12,7 +12,7 @@ interface AmountInputProps {
 }
 
 export const AmountInput: React.FC<AmountInputProps> = ({ value, onChange, disabled, error }) => {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value.replace(/,/g, "").replace(/[^\d]/g, "");
@@ -29,7 +29,7 @@ export const AmountInput: React.FC<AmountInputProps> = ({ value, onChange, disab
           inputMode="numeric"
           placeholder={t.quickDeduct.page.amountPlaceholder}
           type="text"
-          value={value ? Number(value).toLocaleString(locale === "vi" ? "vi-VN" : "en-US") : ""}
+          value={value ? Number(value).toLocaleString("en-US") : ""}
           onChange={handleChange}
           onKeyDown={handleNumericKeyDown}
           className="h-14 w-full rounded-xl border-2 border-note-yellow bg-white px-4 py-3 text-center text-2xl font-bold text-ink-black outline-none transition-all placeholder:text-pencil-gray/60 focus:border-amber-400 focus:ring-2 focus:ring-note-yellow/30 shadow-xs disabled:cursor-not-allowed disabled:opacity-50"

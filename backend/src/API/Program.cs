@@ -33,8 +33,25 @@ namespace API
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowReactApp",
-                    builder => builder
-                        .WithOrigins(allowedOrigins)
+                    policy => policy
+                        .SetIsOriginAllowed(origin =>
+                        {
+                            // [DEV ONLY]: Môi trường Dev/Test trên di động cho phép origin rỗng. Khi Production tự động siết chặt (false).
+                            if (string.IsNullOrWhiteSpace(origin))
+                            {
+                                return builder.Environment.IsDevelopment();
+                            }
+
+                            var clean = origin.TrimEnd('/');
+
+                            // [GIỮ NGUYÊN - DÙNG CHO CẢ DEV VÀ PRODUCTION]: Kiểm tra domain chuẩn trong appsettings.json
+                            var isTrustedDomain = trustedOrigins.Contains(clean);
+
+                            // [DEV ONLY]: Dùng riêng khi test Cloudflare Tunnel (*.trycloudflare.com). Tự động tắt khi Deploy Production.
+                            var isTunnelDomain = builder.Environment.IsDevelopment() && clean.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase);
+
+                            return isTrustedDomain || isTunnelDomain;
+                        })
                         .AllowAnyMethod()
                         .AllowAnyHeader()
                         .AllowCredentials());
@@ -51,6 +68,7 @@ namespace API
 
             // Add Application services (MediatR, validators, etc.)
             builder.Services.AddApplicationServices();
+            builder.Services.AddHostedService<API.BackgroundServices.ReminderBackgroundService>();
 
             // Configure JWT Authentication
             var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -103,30 +121,30 @@ namespace API
 
             var app = builder.Build();
 
-            // Auto-migrate database in Development and Staging environments
+            // Apply pending migrations at startup in every environment, Production included.
+            // Back up the Production database before deploying a version that adds migrations.
             using (var scope = app.Services.CreateScope())
             {
                 var env = scope.ServiceProvider.GetRequiredService<IHostEnvironment>();
                 var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
                 var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-                if (env.IsDevelopment() || env.IsEnvironment("Staging"))
+                logger.LogInformation("{Environment} environment - applying pending migrations", env.EnvironmentName);
+                try
                 {
-                    logger.LogInformation("{Environment} environment detected - applying pending migrations", env.EnvironmentName);
-                    try
-                    {
-                        dbContext.Database.Migrate();
-                        logger.LogInformation("Database migrations applied successfully");
-                    }
-                    catch (Exception ex)
-                    {
-                        logger.LogError(ex, "Failed to apply database migrations");
-                        throw;
-                    }
+                    dbContext.Database.Migrate();
+                    logger.LogInformation("Database migrations applied successfully");
                 }
-                else
+                catch (Exception ex)
                 {
-                    logger.LogInformation("{Environment} environment - skipping auto-migration", env.EnvironmentName);
+                    logger.LogError(ex, "Failed to apply database migrations");
+                    throw;
+                }
+
+                if (env.IsDevelopment()
+                    && DevelopmentTestAccount.EnsureCreated(dbContext, scope.ServiceProvider.GetRequiredService<IPasswordHasher>()))
+                {
+                    logger.LogInformation("Created the local test account {Username}", DevelopmentTestAccount.Username);
                 }
             }
 
@@ -156,7 +174,7 @@ namespace API
                     var origin = context.Request.Headers.Origin.ToString();
                     var referer = context.Request.Headers.Referer.ToString();
 
-                    if (!IsTrustedRequestOrigin(origin, referer, trustedOrigins))
+                    if (!IsTrustedRequestOrigin(origin, referer, trustedOrigins, app.Environment.IsDevelopment()))
                     {
                         context.Response.StatusCode = StatusCodes.Status403Forbidden;
                         return;
@@ -178,19 +196,30 @@ namespace API
             app.Run();
         }
 
-        private static bool IsTrustedRequestOrigin(string origin, string referer, IReadOnlySet<string> trustedOrigins)
+        private static bool IsTrustedRequestOrigin(string origin, string referer, IReadOnlySet<string> trustedOrigins, bool isDevelopment)
         {
+            // [DEV ONLY]: Nếu cả Origin và Referer đều trống (do browser di động ẩn), cho qua khi ở Dev.
+            // [PRODUCTION]: Khi Deploy Production, yêu cầu request phải có Origin/Referer hợp lệ từ domain chính chủ.
+            if (string.IsNullOrWhiteSpace(origin) && string.IsNullOrWhiteSpace(referer))
+            {
+                return isDevelopment;
+            }
+
             if (!string.IsNullOrWhiteSpace(origin))
             {
-                return trustedOrigins.Contains(origin.TrimEnd('/'));
+                var clean = origin.TrimEnd('/');
+                // [GIỮ NGUYÊN FOR PRODUCTION]: trustedOrigins.Contains(clean) kiểm tra theo appsettings.json.
+                // [DEV ONLY]: isDevelopment && clean.EndsWith(".trycloudflare.com") dành riêng cho Dev Tunnel.
+                return trustedOrigins.Contains(clean) || (isDevelopment && clean.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase));
             }
 
             if (Uri.TryCreate(referer, UriKind.Absolute, out var refererUri))
             {
-                return trustedOrigins.Contains(refererUri.GetLeftPart(UriPartial.Authority).TrimEnd('/'));
+                var cleanReferer = refererUri.GetLeftPart(UriPartial.Authority).TrimEnd('/');
+                return trustedOrigins.Contains(cleanReferer) || (isDevelopment && refererUri.Host.EndsWith(".trycloudflare.com", StringComparison.OrdinalIgnoreCase));
             }
 
-            return false;
+            return isDevelopment;
         }
     }
 }

@@ -34,7 +34,7 @@ namespace Application.Features.Transactions.DeleteTransaction
 
             if (transaction.PartnerId.HasValue)
             {
-                var originalPartnerDelta = DeriveOriginalPartnerDelta(transaction);
+                var originalPartnerDelta = TransactionLedger.OriginalPartnerDelta(transaction);
 
                 var partner = await _context.DebtPartners
                     .IgnoreQueryFilters()
@@ -55,44 +55,6 @@ namespace Application.Features.Transactions.DeleteTransaction
             await _context.SaveChangesAsync(cancellationToken);
 
             return Unit.Value;
-        }
-
-        private static decimal DeriveOriginalPartnerDelta(Transaction transaction)
-        {
-            if (transaction.PartnerBalanceAfter.HasValue && transaction.PartnerBalanceBefore.HasValue)
-            {
-                return transaction.PartnerBalanceAfter.Value - transaction.PartnerBalanceBefore.Value;
-            }
-
-            if (!transaction.PayerMode.HasValue || !transaction.TotalAmount.HasValue)
-            {
-                throw new InvalidOperationException("Cannot rollback partner balance: original partner delta is not derivable");
-            }
-
-            var payerMode = (Application.Features.Transactions.PayerMode)transaction.PayerMode.Value;
-            var total = transaction.TotalAmount.Value;
-
-            if (total < 0)
-            {
-                throw new InvalidOperationException("Cannot rollback partner balance: total amount is invalid");
-            }
-
-            switch (payerMode)
-            {
-                case Application.Features.Transactions.PayerMode.ToiTra:
-                    return transaction.DebtAmount ?? 0m;
-
-                case Application.Features.Transactions.PayerMode.PartnerTra:
-                    if (!transaction.DebtAmount.HasValue)
-                    {
-                        throw new InvalidOperationException("Cannot rollback partner balance: debt amount is missing");
-                    }
-
-                    return -(total - transaction.DebtAmount.Value);
-
-                default:
-                    throw new InvalidOperationException($"Cannot rollback partner balance: invalid payer mode '{transaction.PayerMode}'");
-            }
         }
     }
 }

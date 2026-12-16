@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Clock3, ArrowRight } from "lucide-react";
 import { HistoryDto, PayerMode } from "@/features/history/types/history";
 import { getHistoryKindTag, getHistoryKindTagClasses, stripRepayMarker } from "@/features/history/utils/historyKind";
+import { getHistoryAmountDisplay } from "@/features/history/utils/historyAmount";
 import { formatVnd } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -31,6 +32,20 @@ const getPayerModeTag = (item: HistoryDto, t: ReturnType<typeof useLanguage>["t"
   if (item.payerMode === PayerMode.ToiTra) return t.dashboard.page.recentPayerMode.iPaid;
   if (item.payerMode === PayerMode.PartnerTra) return t.dashboard.page.recentPayerMode.partnerPaid;
   return null;
+};
+
+const getRecentAmountDisplay = (item: HistoryDto) => {
+  const { amount, isWalletUnchanged } = getHistoryAmountDisplay(item);
+  if (isWalletUnchanged) {
+    return { amount, colorClass: "text-pencil-gray", prefix: "", isWalletUnchanged: true };
+  }
+  if (item.amount > 0) {
+    return { amount, colorClass: "text-green-600", prefix: "+", isWalletUnchanged: false };
+  }
+  if (item.amount < 0) {
+    return { amount, colorClass: "text-red-600", prefix: "-", isWalletUnchanged: false };
+  }
+  return { amount, colorClass: "text-red-600", prefix: "", isWalletUnchanged: false };
 };
 
 interface RecentHistoryPanelProps {
@@ -74,7 +89,12 @@ export const RecentHistoryPanel: React.FC<RecentHistoryPanelProps> = ({
     return (
       <div className="space-y-3">
         {history.map((item) => {
-          const positive = item.amount > 0;
+          const {
+            amount: displayAmount,
+            colorClass: amountColor,
+            prefix: amountPrefix,
+            isWalletUnchanged,
+          } = getRecentAmountDisplay(item);
           const title = getHistoryTitle(item, t);
           const walletLabel = item.parentWalletName
             ? `${item.walletName ?? t.history.page.detail.unknown} (${item.parentWalletName})`
@@ -93,10 +113,13 @@ export const RecentHistoryPanel: React.FC<RecentHistoryPanelProps> = ({
                 </p>
               </div>
               <div className="text-right">
-                <p className={`font-semibold ${positive ? "text-green-600" : "text-red-600"}`}>
-                  {positive ? "+" : ""}
-                  {formatVnd(item.amount)}
+                <p className={`font-semibold ${amountColor}`}>
+                  {amountPrefix}
+                  {formatVnd(displayAmount)}
                 </p>
+                {isWalletUnchanged ? (
+                  <p className="text-[11px] font-medium text-pencil-gray">{t.history.page.walletUnchanged}</p>
+                ) : null}
                 {item.partnerName || historyKindTag || payerModeTag ? (
                   <div className="mt-0.5 flex items-center justify-end gap-1">
                     {item.partnerName ? (

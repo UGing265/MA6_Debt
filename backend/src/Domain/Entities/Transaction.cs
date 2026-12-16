@@ -29,7 +29,8 @@ namespace Domain.Entities
         // US-03 specific fields for auditability and reconstructing debt impact
 
         /// <summary>
-        /// Payer mode: 0 = ToiTra (user pays), 1 = PartnerTra (partner pays).
+        /// Payer mode: 0 = ToiTra (user pays), 1 = PartnerTra (partner pays a bill or repays the user).
+        /// Rows saved before the ledger rules changed may have mode 1 with a positive Amount; they are never income.
         /// Nullable for backward compatibility with existing transactions.
         /// </summary>
         public int? PayerMode { get; set; }

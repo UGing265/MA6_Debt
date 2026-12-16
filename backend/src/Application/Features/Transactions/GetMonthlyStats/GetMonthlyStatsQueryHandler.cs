@@ -48,7 +48,8 @@ namespace Application.Features.Transactions.GetMonthlyStats
                     MonthLabel = monthStart.ToString("MM/yy"),  // Format: 01/26, 02/26...
                     // Return absolute values for display
                     Expense = Math.Abs(monthTransactions.Where(t => t.Amount < 0).Sum(t => t.Amount)),
-                    Income = monthTransactions.Where(t => t.Amount > 0).Sum(t => t.Amount),
+                    // A partner paying or repaying is never income, including old PartnerTra rows saved with a positive amount.
+                    Income = monthTransactions.Where(t => t.Amount > 0 && t.PayerMode != (int)PayerMode.PartnerTra).Sum(t => t.Amount),
                     DebtIncrease = CalculateDebtIncrease(monthTransactions),
                     DebtDecrease = CalculateDebtDecrease(monthTransactions)
                 };
@@ -85,20 +86,15 @@ namespace Application.Features.Transactions.GetMonthlyStats
 
         private decimal CalculateDebtDecrease(List<Domain.Entities.Transaction> transactions)
         {
-            // Debt decrease = when debt is being repaid
+            // Debt decrease = PartnerTra rows that lowered what the partner owed me.
             decimal total = 0;
 
             foreach (var t in transactions)
             {
-                if (t.PartnerBalanceBefore.HasValue && t.PartnerBalanceAfter.HasValue)
+                if (t.PayerMode == (int)PayerMode.PartnerTra
+                    && t.PartnerBalanceBefore.HasValue && t.PartnerBalanceAfter.HasValue)
                 {
-                    var delta = t.PartnerBalanceAfter.Value - t.PartnerBalanceBefore.Value;
-                    // Negative delta when partner owed me = debt repaid
-                    // Positive delta when I owed partner = debt repaid (balance goes toward 0)
-                    if (delta < 0)
-                    {
-                        total += Math.Abs(delta);  // Debt reduced
-                    }
+                    total += Math.Max(0m, Math.Max(0m, t.PartnerBalanceBefore.Value) - Math.Max(0m, t.PartnerBalanceAfter.Value));
                 }
             }
 

@@ -5,6 +5,7 @@ import { Edit2, Trash2, ArrowLeftRight, Banknote } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { HistoryDto, TransferDirection } from "../../types/history";
+import { getHistoryAmountDisplay } from "../../utils/historyAmount";
 import { formatVnd } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -29,29 +30,30 @@ export const AmountCard: React.FC<AmountCardProps> = ({
   const amount = transaction.amount ?? 0;
   const isTransfer = transaction.transferId != null;
   const direction = transaction.transferDirection ?? null;
-  const absAmount = Math.abs(amount);
+  const { amount: absAmount, isWalletUnchanged } = getHistoryAmountDisplay(transaction);
 
-  const sign = isTransfer
-    ? direction === TransferDirection.Incoming
-      ? "+"
-      : "-"
-    : amount >= 0
-    ? "+"
-    : "-";
+  const incomingTransfer = isTransfer && direction === TransferDirection.Incoming;
+  const outgoingTransfer = isTransfer && direction !== TransferDirection.Incoming;
 
-  const transferLabel = isTransfer
-    ? direction === TransferDirection.Incoming
-      ? t.history.page.row.transferIn
-      : t.history.page.row.transferOut
-    : "";
+  let sign = amount >= 0 ? "+" : "-";
+  let amountColor = amount >= 0 ? "text-green-600" : "text-red-600";
+  if (incomingTransfer) {
+    sign = "+";
+    amountColor = "text-green-600";
+  } else if (outgoingTransfer) {
+    sign = "-";
+    amountColor = "text-red-600";
+  } else if (isWalletUnchanged) {
+    sign = "";
+    amountColor = "text-pencil-gray";
+  }
 
-  const amountColor = isTransfer
-    ? direction === TransferDirection.Incoming
-      ? "text-green-600"
-      : "text-red-600"
-    : amount >= 0
-    ? "text-green-600"
-    : "text-red-600";
+  let transferLabel = "";
+  if (incomingTransfer) {
+    transferLabel = t.history.page.row.transferIn;
+  } else if (outgoingTransfer) {
+    transferLabel = t.history.page.row.transferOut;
+  }
 
   return (
     <Card className="border-note-yellow/30">
@@ -63,6 +65,11 @@ export const AmountCard: React.FC<AmountCardProps> = ({
               {sign}
               {formatVnd(absAmount)}
             </p>
+            {isWalletUnchanged && (
+              <span className="inline-flex items-center mt-2 px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-700">
+                {t.history.page.walletUnchanged}
+              </span>
+            )}
             {isTransfer && (
               <span
                 className={`inline-flex items-center mt-2 px-3 py-1 rounded-full text-sm ${
