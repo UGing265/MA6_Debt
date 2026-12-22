@@ -30,6 +30,11 @@ namespace API.Contracts.Transactions
         public decimal? DebtAmount { get; set; }
 
         /// <summary>
+        /// True when the partner repays the user in cash (PartnerTra only): the wallet gains Total.
+        /// </summary>
+        public bool IsRepayment { get; set; }
+
+        /// <summary>
         /// Optional quick note for the transaction.
         /// </summary>
         public string? Note { get; set; }

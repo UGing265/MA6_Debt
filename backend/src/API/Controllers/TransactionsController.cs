@@ -54,6 +54,7 @@ namespace API.Controllers
                 PayerMode = request.PayerMode,
                 Total = request.Total,
                 DebtAmount = request.DebtAmount,
+                IsRepayment = request.IsRepayment,
                 Note = request.Note,
                 TransactionDate = request.TransactionDate
             };

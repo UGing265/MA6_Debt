@@ -42,7 +42,7 @@ internal sealed class LedgerWorld : IDisposable
     public decimal PartnerBalance(Guid? partnerId = null) =>
         Db.DebtPartners.AsNoTracking().Single(p => p.Id == (partnerId ?? Partner.Id)).Balance;
 
-    public async Task<Guid> Create(PayerMode mode, decimal total, decimal? debt, Guid? userId = null)
+    public async Task<Guid> Create(PayerMode mode, decimal total, decimal? debt, Guid? userId = null, bool isRepayment = false)
     {
         var user = userId ?? User.Id;
         var result = await new QuickDeductCommandHandler(Db).Handle(new QuickDeductCommand
@@ -53,6 +53,7 @@ internal sealed class LedgerWorld : IDisposable
             PayerMode = mode,
             Total = total,
             DebtAmount = debt,
+            IsRepayment = isRepayment,
         }, CancellationToken.None);
         return result.Transaction.Id;
     }

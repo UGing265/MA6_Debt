@@ -9,16 +9,17 @@ There are exactly two. Source: `enum PayerMode` in `backend/src/Application/Feat
 | Value | Name | UI label (vi / en) | Wallet `Amount` | Partner balance |
 |---|---|---|---|---|
 | 0 | `ToiTra` | Tôi trả / I paid | `-Total` | `+DebtAmount` (partner owes me more) |
-| 1 | `PartnerTra` | Họ trả / They paid | `0` | `-DebtAmount` (partner owes me less) |
+| 1 | `PartnerTra` | Họ trả / They paid | `0`, or `+Total` when `IsRepayment` | `-DebtAmount` (partner owes me less) |
 
 - Positive partner balance means the partner owes the user. Negative means the user owes the partner.
-- `PartnerTra` covers both cases: a partner paid a bill for me, or a partner paid me back. Both lower what they owe me, or raise what I owe them. It never touches the wallet and is never income.
+- `PartnerTra` covers both cases: a partner paid a bill for me, or a partner paid me back. Both lower what they owe me, or raise what I owe them. Neither is income.
+- A bill the partner paid leaves the wallet unchanged. A repayment (`IsRepayment: true` on `POST /api/transactions/quick-deduct`, sent by the repay dialog and the mobile repay sheet) puts the money into the wallet: `Amount = +Total`. The flag is ignored for `ToiTra`, which already takes the total out of the wallet. Changed 2026-12-22: before, a repayment left the wallet unchanged.
 - `PartnerTra` needs a partner, explicit or the user's default. A `DebtAmount` above 0 needs one too. `ToiTra` without debt may have none. Source: `QuickDeductValidator.cs`.
 - Other values are rejected by validators, so a payer mode of 2 or higher is invalid. Source: `IsInEnum()` in `QuickDeductValidator.cs`, `UpdateTransactionValidator.cs`.
 
 ## One place for balance math
 
-- `TransactionLedger` is the only code that decides the wallet delta and the partner delta of a mode: `WalletDelta`, `PartnerDelta`, `OriginalPartnerDelta`. Create, update and delete all call it. Never repeat a `switch` on `PayerMode` elsewhere. Source: `backend/src/Application/Features/Transactions/TransactionLedger.cs`.
+- `TransactionLedger` is the only code that decides the wallet delta and the partner delta of a mode: `WalletDelta`, `PartnerDelta`, `OriginalPartnerDelta`, `ReceivedCash`. Create, update and delete all call it. Never repeat a `switch` on `PayerMode` elsewhere. Source: `backend/src/Application/Features/Transactions/TransactionLedger.cs`.
 - Every balance-changing transaction stores `TotalAmount`, `DebtAmount`, `PartnerBalanceBefore` and `PartnerBalanceAfter`. Undo uses the stored before/after difference, and recomputes from the mode only when they are missing.
 - Update and delete reverse the old effect and apply the new one in the same save. A partner change moves the debt from the old partner to the new one, independent of the wallet. Source: `UpdateTransactionCommandHandler.cs`, `DeleteTransactionCommandHandler.cs`.
 - No silent balance mutation. A balance-changing operation changes the transaction row, the partner balance and its audit fields in one `SaveChangesAsync`, so a failure leaves nothing half-applied. Source: `QuickDeductCommandHandler.cs`, `CreateTransferCommandHandler.cs`.
@@ -29,7 +30,7 @@ There are exactly two. Source: `enum PayerMode` in `backend/src/Application/Feat
 Rows saved before 2026-12-16 with `PayerMode = 1` can have a positive `Amount` (the old "partner hands money to me" semantics). They are kept as they are, never migrated, and code reads both forms.
 - Stats never count a mode 1 row as income, whatever its amount. Source: `GetMonthlyStatsQueryHandler.cs`.
 - Delete reverses the stored partner before/after, so old and new rows undo the same way.
-- Update keeps the stored `Amount` unless mode or total changes. Editing a note, date or partner does not move the wallet. Source: `UpdateTransactionCommandHandler.cs`.
+- Update keeps the stored `Amount` unless mode or total changes. Editing a note, date or partner does not move the wallet. When the total changes on a mode 1 row with a positive `Amount` (a repayment, or an old row), the new `Amount` is `+Total`, so the money stays in the wallet (`TransactionLedger.ReceivedCash`). Source: `UpdateTransactionCommandHandler.cs`.
 
 ## What counts as spending and income
 
@@ -45,7 +46,7 @@ Rows saved before 2026-12-16 with `PayerMode = 1` can have a positive `Amount` (
 
 ## Tests
 
-Source: `backend/tests/Application.Tests/DebtLedgerTests.cs`, `LedgerWorld.cs`. Every change here keeps tests for: create, update and delete of both modes, an old mode 1 row with a positive amount, partner change, month lock, another user's data, and the monthly stats.
+Source: `backend/tests/Application.Tests/DebtLedgerTests.cs`, `LedgerWorld.cs`. Every change here keeps tests for: create, update and delete of both modes, a repayment that adds cash, an old mode 1 row with a positive amount, partner change, month lock, another user's data, and the monthly stats.
 
 ## Known gaps
 

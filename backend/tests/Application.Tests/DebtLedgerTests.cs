@@ -114,7 +114,8 @@ public class DebtLedgerTests
     }
 
     [Theory]
-    [InlineData(PayerMode.PartnerTra, 50000, 0)]
+    // An old mode 1 row with a positive Amount put cash in, so a new total keeps it in the wallet.
+    [InlineData(PayerMode.PartnerTra, 50000, 50000)]
     [InlineData(PayerMode.ToiTra, 100000, -100000)]
     public async Task ChangingTotalOrModeRecomputesTheAmountOfAnOldRow(PayerMode mode, int total, int expectedWallet)
     {
@@ -322,5 +323,66 @@ public class DebtLedgerTests
         Assert.False(validator.Validate(Cmd((PayerMode)7)).IsValid);
         Assert.True(validator.Validate(Cmd(PayerMode.PartnerTra)).IsValid);
         Assert.True(validator.Validate(Cmd(PayerMode.ToiTra)).IsValid);
+    }
+
+    [Fact]
+    public async Task RepaymentFromPartnerAddsTheTotalToTheWalletAndLowersTheDebt()
+    {
+        using var w = new LedgerWorld(partnerBalance: 300000m);
+
+        await w.Create(PayerMode.PartnerTra, Total, Total, isRepayment: true);
+
+        Assert.Equal(Total, w.WalletBalance());
+        Assert.Equal(200000m, w.PartnerBalance());
+    }
+
+    [Fact]
+    public async Task PartnerPayingABillStillLeavesTheWalletUnchanged()
+    {
+        using var w = new LedgerWorld(partnerBalance: 300000m);
+
+        await w.Create(PayerMode.PartnerTra, Total, Debt);
+
+        Assert.Equal(0m, w.WalletBalance());
+    }
+
+    [Fact]
+    public async Task RepaymentFlagIsIgnoredWhenTheUserPays()
+    {
+        using var w = new LedgerWorld(partnerBalance: -300000m);
+
+        await w.Create(PayerMode.ToiTra, Total, Total, isRepayment: true);
+
+        Assert.Equal(-Total, w.WalletBalance());
+        Assert.Equal(-200000m, w.PartnerBalance());
+    }
+
+    [Fact]
+    public async Task EditingARepaymentKeepsTheCashInTheWallet()
+    {
+        using var w = new LedgerWorld(partnerBalance: 300000m);
+        var id = await w.Create(PayerMode.PartnerTra, Total, Total, isRepayment: true);
+
+        await w.Update(id, PayerMode.PartnerTra, Total, Total, note: "edited");
+        Assert.Equal(Total, w.WalletBalance());
+
+        await w.Update(id, PayerMode.PartnerTra, 80000m, 80000m);
+        Assert.Equal(80000m, w.WalletBalance());
+        Assert.Equal(220000m, w.PartnerBalance());
+
+        await w.Update(id, PayerMode.ToiTra, 80000m, 80000m);
+        Assert.Equal(-80000m, w.WalletBalance());
+    }
+
+    [Fact]
+    public async Task DeletingARepaymentRestoresWalletAndDebt()
+    {
+        using var w = new LedgerWorld(partnerBalance: 300000m);
+        var id = await w.Create(PayerMode.PartnerTra, Total, Total, isRepayment: true);
+
+        await w.Delete(id);
+
+        Assert.Equal(0m, w.WalletBalance());
+        Assert.Equal(300000m, w.PartnerBalance());
     }
 }

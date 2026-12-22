@@ -151,6 +151,7 @@ export function PartnerRepaymentDialog({ open, partner, onOpenChange }: PartnerR
         payerMode,
         total: amount,
         debtAmount: amount,
+        isRepayment: true,
         note: withRepayMarker(note),
       });
       onOpenChange(false);

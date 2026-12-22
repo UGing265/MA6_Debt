@@ -99,7 +99,7 @@ Purpose: record one spending row and, when a partner is involved, move their bal
 8. `QuickDeductCommandHandler` resolves the default wallet and partner when missing, loads both scoped to the user (otherwise `NotFoundException`, 404), asks `TransactionLedger` for the wallet and partner deltas, adds one `Transaction` row (with `PayerMode`, `TotalAmount`, `DebtAmount`, `PartnerBalanceBefore`, `PartnerBalanceAfter`), updates `DebtPartner.Balance` when the partner delta is not 0, and saves once.
 9. The reply is 201 with the transaction and a `notification` text (partner owes you, you owe the partner, or settled). The form shows it under the button and resets.
 
-Effect by mode, link only: mode 0 changes the wallet (through the new row) and the partner balance; mode 1 changes only the partner balance and never the wallet. Numbers: [04-ledger-rules](backend/04-ledger-rules.md).
+Effect by mode, link only: mode 0 changes the wallet (through the new row) and the partner balance; mode 1 changes only the partner balance, and also adds the total to the wallet when the request sets `isRepayment`. Numbers: [04-ledger-rules](backend/04-ledger-rules.md).
 
 ```mermaid
 sequenceDiagram
@@ -155,8 +155,8 @@ Purpose: pay a debt off or receive a repayment. There is no separate repayment e
 1. `frontend/src/app/(dashboard)/partners/page.tsx` shows a repay button per partner (disabled when the balance is 0) that opens `PartnerRepaymentDialog` (`frontend/src/features/debt/components/PartnerRepaymentDialog.tsx`).
 2. The dialog picks a child wallet (the `defaultWalletId` from localStorage, else the first), an amount and a note. The default payer mode is 1 (`PartnerTra`) when the partner balance is above 0, otherwise 0 (`ToiTra`). The user can switch.
 3. Client checks: wallet required, amount above 0, a balance to repay, amount not above the outstanding absolute balance, and the chosen mode must lower the outstanding amount (`payerModeDoesNotReduce` message).
-4. It calls `useQuickDeductSubmit().mutateAsync` with `walletId`, `partnerId`, `payerMode`, `total: amount`, `debtAmount: amount` and `note: withRepayMarker(note)`. `withRepayMarker` (`features/history/utils/historyKind.ts`) prefixes `[repay]`, which history uses to show the row as a repayment.
-5. The request is `POST /api/transactions/quick-deduct`, so steps 6 to 9 of flow 3 apply unchanged. It ends in payer mode 0 or 1 as chosen: mode 1 moves only the partner balance, mode 0 also moves the wallet. Numbers: [04-ledger-rules](backend/04-ledger-rules.md).
+4. It calls `useQuickDeductSubmit().mutateAsync` with `walletId`, `partnerId`, `payerMode`, `total: amount`, `debtAmount: amount`, `isRepayment: true` and `note: withRepayMarker(note)`. `withRepayMarker` (`features/history/utils/historyKind.ts`) prefixes `[repay]`, which history uses to show the row as a repayment.
+5. The request is `POST /api/transactions/quick-deduct`, so steps 6 to 9 of flow 3 apply unchanged. It ends in payer mode 0 or 1 as chosen. Mode 1 with `isRepayment` lowers the partner balance and adds the amount to the wallet. Mode 0 lowers what the user owes and takes the amount out of the wallet. Numbers: [04-ledger-rules](backend/04-ledger-rules.md).
 6. On success the hook refreshes wallets, partners and history, and the dialog closes. On error the message shows inside the dialog.
 
 ## 6. Wallet transfer

@@ -43,6 +43,11 @@ namespace Application.Features.Transactions.QuickDeduct
         public decimal? DebtAmount { get; set; }
         
         /// <summary>
+        /// True when the partner repays the user in cash (PartnerTra only): the wallet gains Total.
+        /// </summary>
+        public bool IsRepayment { get; set; }
+
+        /// <summary>
         /// Optional note/description.
         /// </summary>
         public string? Note { get; set; }

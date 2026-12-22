@@ -29,6 +29,8 @@ export interface QuickDeductRequest {
   payerMode: PayerMode;
   total: number;
   debtAmount?: number;
+  /** Partner repays the user in cash (PartnerTra only): the wallet gains the total. */
+  isRepayment?: boolean;
   note?: string;
   transactionDate?: string;
 }

@@ -11,10 +11,14 @@ namespace Application.Features.Transactions
         /// <summary>PartnerTra only makes sense with a partner.</summary>
         public static bool RequiresPartner(PayerMode mode) => mode != PayerMode.ToiTra;
 
-        public static decimal WalletDelta(PayerMode mode, decimal total) => mode switch
+        /// <summary>
+        /// Wallet change for a row. PartnerTra moves no money unless it is a repayment in cash:
+        /// the partner hands the money back, so the wallet gains the total.
+        /// </summary>
+        public static decimal WalletDelta(PayerMode mode, decimal total, bool isRepayment = false) => mode switch
         {
             PayerMode.ToiTra => -total,
-            PayerMode.PartnerTra => 0m,
+            PayerMode.PartnerTra => isRepayment ? total : 0m,
             _ => throw new InvalidOperationException($"Invalid PayerMode: {mode}")
         };
 
@@ -28,6 +32,13 @@ namespace Application.Features.Transactions
                 _ => throw new InvalidOperationException($"Invalid PayerMode: {mode}")
             };
         }
+
+        /// <summary>
+        /// True when a saved PartnerTra row put money into the wallet (a repayment, or an older row
+        /// saved with a positive amount), so edits keep that money in the wallet.
+        /// </summary>
+        public static bool ReceivedCash(Transaction transaction) =>
+            transaction.PayerMode == (int)PayerMode.PartnerTra && transaction.Amount > 0;
 
         /// <summary>
         /// Partner delta that was applied when the transaction was saved. Prefers the stored
