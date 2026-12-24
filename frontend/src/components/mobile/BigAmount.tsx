@@ -59,7 +59,7 @@ export function BigAmount({
         key={bump}
         className={cn(
           "relative text-[length:var(--amt)] leading-[1.1] tracking-[-0.5px] tabular-nums",
-          size === "lg" && "[@media(max-height:780px)]:text-4xl",
+          size === "lg" && "[@media(max-height:700px)]:text-4xl",
           bump ? "motion-safe:animate-mobile-bump" : undefined,
           zero && "text-ink-black/35",
           active &&

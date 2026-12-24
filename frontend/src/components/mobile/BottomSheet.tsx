@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const CLOSE_MS = 300;
 const DRAG_CLOSE_PX = 90;
+const MAX_PULL_UP_PX = 24;
 const SAFE_BOTTOM = "env(safe-area-inset-bottom,0px)";
 
 interface BottomSheetProps {
@@ -16,6 +17,8 @@ interface BottomSheetProps {
   hideTitle?: boolean;
   children: ReactNode;
   footer?: ReactNode;
+  /** Fixed near-full height (footer pinned to the bottom) instead of fitting the content. */
+  tall?: boolean;
   className?: string;
 }
 
@@ -26,6 +29,7 @@ export function BottomSheet({
   hideTitle,
   children,
   footer,
+  tall,
   className,
 }: BottomSheetProps) {
   // Radix has no exit transition for transforms: keep it mounted until the slide-out ends.
@@ -54,7 +58,9 @@ export function BottomSheet({
 
   const move = (e: PointerEvent<HTMLDivElement>) => {
     if (startY.current === null || !panelRef.current) return;
-    const dy = Math.max(0, e.clientY - startY.current);
+    const raw = e.clientY - startY.current;
+    // Down follows the finger; up only gives a small rubber-band so the drag feels alive.
+    const dy = raw >= 0 ? raw : -Math.min(MAX_PULL_UP_PX, -raw / 4);
     panelRef.current.style.transition = "none";
     panelRef.current.style.transform = `translateY(${dy}px)`;
   };
@@ -79,15 +85,22 @@ export function BottomSheet({
         <Dialog.Content
           ref={panelRef}
           aria-describedby={undefined}
+          // Focus the panel, not its first field: focusing an input pops the phone keyboard on open.
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            panelRef.current?.focus();
+          }}
           className={cn(
-            "fixed inset-x-0 bottom-0 z-50 flex max-h-[94dvh] flex-col rounded-t-[28px] bg-paper-cream outline-none",
+            "fixed inset-x-0 bottom-0 z-50 flex flex-col rounded-t-[28px] bg-paper-cream outline-none",
+            // Tall sheets take 90% of the screen on every phone, short or tall.
+            tall ? "h-[90dvh]" : "max-h-[94dvh]",
             "transition-transform duration-300 ease-sheet motion-reduce:transition-none",
             entered ? "translate-y-0" : "translate-y-[102%]",
             className
           )}
         >
           <div
-            className="flex-none cursor-grab touch-none pt-2.5 pb-1"
+            className="flex-none cursor-grab touch-none pt-3 pb-2.5 active:cursor-grabbing"
             onPointerDown={(e) => {
               startY.current = e.clientY;
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -96,7 +109,7 @@ export function BottomSheet({
             onPointerUp={end}
             onPointerCancel={end}
           >
-            <div className="mx-auto h-[5px] w-10 rounded-full bg-ink-black/20" />
+            <div className="mx-auto h-1.5 w-16 rounded-full bg-ink-black/25" />
           </div>
           <Dialog.Title
             className={cn(
