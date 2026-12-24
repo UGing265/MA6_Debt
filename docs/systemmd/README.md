@@ -13,8 +13,8 @@ MA6 Debt tracks personal spending and the money partners owe each other. A Next.
 | Domain entities / tables | 8 | [07-data-model](backend/07-data-model.md) |
 | EF migrations | 11 | [07-data-model](backend/07-data-model.md) |
 | Payer modes | 2 (`ToiTra`, `PartnerTra`) | [04-ledger-rules](backend/04-ledger-rules.md) |
-| Frontend pages (`page.tsx`) | 19 | [06-page-and-feature-catalog](frontend/06-page-and-feature-catalog.md) |
-| End-to-end flows | 10 | [flows](flows.md) |
+| Frontend pages (`page.tsx`) | 20 | [06-page-and-feature-catalog](frontend/06-page-and-feature-catalog.md) |
+| End-to-end flows | 11 | [flows](flows.md) |
 
 Recount endpoints with this exact command from the repo root:
 

@@ -12,35 +12,59 @@ frontend/src/
 │  ├─ layout.tsx, page.tsx, manifest.ts, globals.css, favicon.ico, icon.png
 │  ├─ (auth)/
 │  │  ├─ layout.tsx
-│  │  ├─ login/page.tsx
-│  │  ├─ register/page.tsx
-│  │  ├─ forgot-password/page.tsx
-│  │  └─ reset-password/page.tsx
+│  │  ├─ _mobile/ (MobileAuthFrame, useMobileAuthForm)
+│  │  ├─ login/
+│  │  │  ├─ page.tsx
+│  │  │  └─ _mobile/ (MobileLoginScreen)
+│  │  ├─ register/
+│  │  │  ├─ page.tsx
+│  │  │  └─ _mobile/ (MobileRegisterScreen)
+│  │  ├─ forgot-password/
+│  │  │  ├─ page.tsx
+│  │  │  └─ _mobile/ (MobileForgotScreen)
+│  │  └─ reset-password/
+│  │     ├─ page.tsx
+│  │     └─ _mobile/ (MobileResetScreen)
 │  └─ (dashboard)/
 │     ├─ layout.tsx
 │     ├─ page.tsx
+│     ├─ _mobile/
+│     │  ├─ MobileTopBar, MobileBottomNav, MobileMoreSheet
+│     │  └─ quick-entry/ (MobileQuickRouteRedirect, QuickEntrySheet, QuickEntryForm, QuickEntryModeCells, QuickEntryPicker, QuickEntryRows, QuickEntrySplitPanel, QuickEntryViewHeader, entryTitle, quickEntryDefaults, useQuickEntrySave)
 │     ├─ dashboard/page.tsx
 │     ├─ quick-deduct/page.tsx
 │     ├─ wallets/
 │     │  ├─ page.tsx
 │     │  ├─ [id]/page.tsx
+│     │  ├─ _mobile/ (MobileWalletsScreen, MobileWalletDetailScreen, MobileWalletFormSheet, MobileWalletActionSheet, MobileWalletDeleteConfirm, MobileWalletGroupPicker, useMobileWalletsData)
 │     │  └─ dashboard/
 │     │     ├─ page.tsx
-│     │     └─ components/ (DailyLimitCard, MonthlyChart, RecentHistoryPanel, SpendingChart, StatsCards, SummaryCards, WalletsPanel, index.ts)
+│     │     ├─ components/ (DailyLimitCard, MonthlyChart, PeriodSummaryCard, RecentHistoryPanel, SpendingChart, DebtsPanel, index.ts)
+│     │     └─ _mobile/ (MobileHomeScreen, MobilePeriodSummary (yellow hero), MobileHomeDebts, MobileDailyLimitGroup, MobileSpendingChart, MobileSpendingPlot, spendingChartLabels, useMobileHomeData)
 │     ├─ wallet/page.tsx
 │     ├─ workspace/page.tsx
 │     ├─ history/
 │     │  ├─ page.tsx
-│     │  └─ [id]/page.tsx
-│     ├─ partners/page.tsx
+│     │  ├─ [id]/page.tsx
+│     │  └─ _mobile/ (MobileHistoryScreen, MobileHistoryFilters, MobileTransactionDetailScreen, MobileEditTransactionSheet, MobileDebtInfoSheet, useMobileHistoryList, useMobileTransaction)
+│     ├─ partners/
+│     │  ├─ page.tsx
+│     │  ├─ [id]/page.tsx
+│     │  └─ _mobile/ (MobilePartnersScreen, MobilePartnerDetailScreen, MobilePartnerFormSheet, MobilePartnerDeleteConfirm, partnerState, useMobilePartnerDetail, usePartnerFormState)
 │     ├─ transfer/page.tsx
-│     ├─ help/page.tsx
-│     └─ profile/page.tsx
+│     ├─ help/
+│     │  ├─ page.tsx
+│     │  └─ _mobile/ (MobileHelpScreen, MobileHelpGuide, MobileHelpDetails, MobileHelpScenarios)
+│     └─ profile/
+│        ├─ page.tsx
+│        └─ _mobile/ (MobileSettingsScreen, MobileAccountGroup, MobilePrivacyGroup, MobileNotificationsGroup, MobileFieldSheet, MobileLimitSheet, MobilePasswordSheet, MobileTimeRow)
 ├─ components/
+│  ├─ mobile/ (ActionSheet, BigAmount, BottomSheet, Keypad, MobileChips, MobileGroup, MobileHeaderBar, MobileHero, MobileListRow, MobileSearchField, MobileSwitchRow, MobileTextField, MobileValueRow, ResponsiveSwitch)
 │  ├─ Providers.tsx
 │  └─ ui/ (accordion.tsx, button.tsx, card.tsx, dialog.tsx, form.tsx, input.tsx, label.tsx, page-header.tsx, sonner.tsx, tabs.tsx)
 ├─ context/
 │  ├─ LanguageContext.tsx
+│  ├─ MobileChromeContext.tsx
 │  └─ PrivacyContext.tsx
 ├─ features/
 │  ├─ README.md
@@ -57,10 +81,10 @@ frontend/src/
 │  │  └─ types/debtPartner.ts
 │  ├─ history/
 │  │  ├─ api/history.ts
-│  │  ├─ components/ (HistoryPageContainer, HistoryFilters, HistoryList, HistoryRow, TransactionDetailPage, TransactionDetail/ with 10 files)
+│  │  ├─ components/ (HistoryPageContainer, HistoryFilters, HistoryList, HistoryRow, TransactionDetailPage, TransactionDetail/ with 10 files, mobile/ with MobileHistoryDayGroups, MobileHistoryRow)
 │  │  ├─ hooks/useHistoryQueryState.ts
 │  │  ├─ types/history.ts
-│  │  └─ utils/ (historyAmount.ts, historyKind.ts)
+│  │  └─ utils/ (historyAmount.ts, historyKind.ts, mobileHistoryKind.ts)
 │  ├─ home/
 │  │  └─ components/ (HeroSection, ValuePropsSection, UseCaseCardsSection, WorkflowSection, TrustAndTestimonials, CTAFooterSection, ContactForm, workflow-mocks/ with 5 files)
 │  ├─ push/
@@ -69,9 +93,9 @@ frontend/src/
 │  │  └─ hooks/usePushNotifications.ts
 │  ├─ transaction/
 │  │  ├─ api/transactions.ts
-│  │  ├─ components/ (QuickDebtForm, AdjustmentForm, QuickDebt/ with 8 files)
-│  │  ├─ hooks/useTransactionSubmit.ts, index.ts
-│  │  ├─ model/ (quickDeduct.ts, adjustment.ts, index.ts)
+│  │  ├─ components/ (index.ts, QuickDebtForm, AdjustmentForm, QuickDebt/ with 8 files)
+│  │  ├─ hooks/ (index.ts, useTransactionSubmit.ts)
+│  │  ├─ model/ (quickDeduct.ts, adjustment.ts, quickEntry.ts, index.ts)
 │  │  └─ types/transaction.ts
 │  ├─ transactions/
 │  │  ├─ components/ (empty)
@@ -92,23 +116,23 @@ frontend/src/
 │  └─ workspace/
 │     ├─ components/ (DebtPartnersTabContent, WalletsTabContent)
 │     └─ index.ts
-├─ hooks/ (empty)
+├─ hooks/ (useIsMobile.ts, useMobileAmount.ts, usePhysicalKeypad.ts)
 ├─ lib/
 │  ├─ apiClient.ts
 │  ├─ i18n.ts
 │  ├─ utils.ts
-│  └─ utils/numericInput.ts
+│  └─ utils/ (foldText.ts, keypadValue.ts, numericInput.ts)
 └─ types/ (empty)
 ```
 
 ## What belongs in each folder
 
-- `app/`: Next.js route files, layouts, metadata routes (`manifest.ts`), route groups, and route-private components such as `app/(dashboard)/wallets/dashboard/components`. Pages compose feature components and route-private pieces. Do not put feature API modules, shared primitives, or domain stores here. Route-private components must not be imported by feature modules.
+- `app/`: Next.js route files, layouts, metadata routes (`manifest.ts`), route groups, and route-private components such as `app/(dashboard)/wallets/dashboard/components`. Pages compose feature components and route-private pieces. Mobile screens are route-private `_mobile/` folders; mobile presentational blocks are shared in `components/mobile`; `ResponsiveSwitch` is the only way to split page bodies. Do not put feature API modules, shared primitives, or domain stores here. Route-private components must not be imported by feature modules.
 - Each feature folder under `frontend/src/features` holds feature UI, hooks, API wrappers, models, types, and utilities. Every feature keeps its own pieces in `api/`, `components/`, `hooks/`, `types/`, plus `model/` and `utils/` where used. Do not define routes here, do not call `fetch` directly in components, and do not put code used by two or more features here without moving it to shared code.
-- `components/`: shared UI used across features. `components/ui` contains shadcn-style primitives; `components/Providers.tsx` composes app-level providers. Do not put feature-specific data fetching, domain logic, or route behavior here.
-- `context/`: app-wide React contexts (`LanguageContext`, `PrivacyContext`) and their hooks. Use for cross-route client state that every feature needs; do not put API clients or feature-specific forms here.
-- `hooks/`: shared cross-feature hooks. It is empty now; feature hooks live in each feature's `hooks/` folder.
-- `lib/`: framework-level shared modules: `apiClient.ts`, `i18n.ts`, `utils.ts`, and `utils/numericInput.ts`. Use for clients, formatters, dictionaries, and helpers; must not contain JSX or import features or route files.
+- `components/`: shared UI used across features. `components/ui` contains shadcn-style primitives; `components/mobile` contains the mobile presentational primitives used by the mobile shell and route-private `_mobile/` screens; `components/Providers.tsx` composes app-level providers. Do not put feature-specific data fetching, domain logic, or route behavior here.
+- `context/`: app-wide React contexts (`LanguageContext`, `PrivacyContext`, `MobileChromeContext`) and their hooks. Use for cross-route client state that every feature needs; do not put API clients or feature-specific forms here.
+- `hooks/`: shared cross-feature hooks (`useIsMobile`, `useMobileAmount`, `usePhysicalKeypad`); feature hooks live in each feature's `hooks/` folder.
+- `lib/`: framework-level shared modules: `apiClient.ts`, `i18n.ts`, `utils.ts`, `utils/numericInput.ts`, `utils/foldText.ts`, and `utils/keypadValue.ts`. Use for clients, formatters, dictionaries, and helpers; must not contain JSX or import features or route files.
 - `types/`: shared cross-feature TypeScript declarations. It is empty now; feature DTOs and enums live in feature `types` files, with one shared `PayerMode` enum re-exported by `history/types/history.ts`.
 
 ## Allowed import direction
@@ -140,18 +164,18 @@ Some pages call a feature API function directly for page-owned settings or reads
 
 1. `frontend/src/app/layout.tsx` is the root server layout. It loads Patrick Hand and Quicksand through `next/font/google`, imports `globals.css`, keeps the metadata and manifest metadata, and renders `<Providers>{children}</Providers>`.
 2. `frontend/src/components/Providers.tsx` is a client component that wraps children in `LanguageProvider` from `frontend/src/context/LanguageContext.tsx`. That is the outermost provider.
-3. `frontend/src/app/(dashboard)/layout.tsx` adds `PrivacyProvider` from `frontend/src/context/PrivacyContext.tsx` around `DashboardLayoutContent`, which renders the sidebar, mobile navigation, and a `Toaster` from `components/ui/sonner.tsx`. It also runs the profile load, 60-second profile check, and sign-out flow.
+3. `frontend/src/app/(dashboard)/layout.tsx` adds `PrivacyProvider` from `frontend/src/context/PrivacyContext.tsx` and `MobileChromeProvider` from `frontend/src/context/MobileChromeContext.tsx` around `DashboardLayoutContent`, which renders the desktop sidebar, the mobile shell (`MobileTopBar`, `MobileBottomNav`, `MobileMoreSheet`, `QuickEntrySheet`), and a `Toaster` from `components/ui/sonner.tsx`. It also runs the profile load, 60-second profile check, and sign-out flow.
 4. `frontend/src/app/(auth)/layout.tsx` renders the auth shell and its own `Toaster`. The landing page `frontend/src/app/page.tsx` uses only the root layout.
 
-Effective order for a dashboard page: root layout -> `Providers` -> `LanguageProvider` -> dashboard layout -> `PrivacyProvider` -> `DashboardLayoutContent` -> page. For an auth page: root layout -> `Providers` -> `LanguageProvider` -> auth layout -> page.
+Effective order for a dashboard page: root layout -> `Providers` -> `LanguageProvider` -> dashboard layout -> `PrivacyProvider` -> `MobileChromeProvider` -> `DashboardLayoutContent` -> page. For an auth page: root layout -> `Providers` -> `LanguageProvider` -> auth layout -> page.
 
 ## Client components and why
 
-At this snapshot, 93 of 151 `.ts` and `.tsx` files under `frontend/src` start with `"use client"`, and 58 do not.
+At this snapshot, 160 of 236 `.ts` and `.tsx` files under `frontend/src` start with `"use client"`, and 76 do not.
 
-- Client files are required when a module uses React hooks, state, effects, refs, event handlers, browser APIs (`localStorage`, `navigator.serviceWorker`, `PushManager`, `Notification`, `window`), Next navigation hooks (`useRouter`, `usePathname`, `useSearchParams`, `useParams`), context hooks (`useLanguage`, `usePrivacy`), or client-only toast calls. That covers both route-group layouts, `Providers`, both contexts, the interactive route pages, feature components that hold state or handlers, hooks such as `useWallets`, `useDebtPartners`, `usePushNotifications`, `useHistoryQueryState`, `useReminderSettings`, and `useTransactionSubmit`, client UI primitives (`accordion`, `dialog`, `form`, `label`, `sonner`, `tabs`), and interactive feature components such as `LoginForm`, `QuickDebtForm`, `TransferForm`, `ReminderSettingsSection`.
+- Client files are required when a module uses React hooks, state, effects, refs, event handlers, browser APIs (`localStorage`, `navigator.serviceWorker`, `PushManager`, `Notification`, `window`), Next navigation hooks (`useRouter`, `usePathname`, `useSearchParams`, `useParams`), context hooks (`useLanguage`, `usePrivacy`, `useMobileHeader`, `useMobileChrome`), or client-only toast calls. That covers both route-group layouts, `Providers`, all three contexts (`LanguageContext`, `PrivacyContext`, `MobileChromeContext`), the interactive route pages and `_mobile` screens, feature components that hold state or handlers, hooks such as `useWallets`, `useDebtPartners`, `usePushNotifications`, `useHistoryQueryState`, `useReminderSettings`, `useTransactionSubmit`, `useIsMobile`, `useMobileAmount`, and `usePhysicalKeypad`, client UI primitives (`accordion`, `dialog`, `form`, `label`, `sonner`, `tabs`) and mobile primitives, and interactive feature components such as `LoginForm`, `QuickDebtForm`, `TransferForm`, `ReminderSettingsSection`.
 - Files imported only by a client component inherit the client boundary and may omit the directive. Examples are `DebtDialog`, `NoteCard`, `DeleteTransactionDialog`, `PayerModeToggle`, `FormSubmitButton`, `WalletSelectField`, and route-private dashboard components such as `SpendingChart` and `RecentHistoryPanel`. They can use hooks and handlers because a client parent imports them.
-- Non-client files are server-capable or pure: `app/layout.tsx`, `app/page.tsx`, `app/manifest.ts`, the redirect `app/(dashboard)/page.tsx`, API modules, types, models, utils, barrel `index.ts` files, presentational UI primitives (`button`, `card`, `input`, `page-header`), and route-private presentational components such as `DailyLimitCard` and `WalletsPanel`. Keep new pure modules free of client directives unless they use browser or React client APIs.
+- Non-client files are server-capable or pure: `app/layout.tsx`, `app/page.tsx`, `app/manifest.ts`, the redirect `app/(dashboard)/page.tsx`, API modules, types, models, utils, barrel `index.ts` files, presentational UI primitives (`button`, `card`, `input`, `page-header`), and route-private presentational components such as `DailyLimitCard`. Keep new pure modules free of client directives unless they use browser or React client APIs.
 
 ## Conventions
 
@@ -164,7 +188,7 @@ At this snapshot, 93 of 151 `.ts` and `.tsx` files under `frontend/src` start wi
 
 ## Known gaps
 
-- Very large files: `frontend/src/lib/i18n.ts` (about 2470 lines, both dictionaries), `frontend/src/app/(dashboard)/layout.tsx` (about 600), `frontend/src/app/(dashboard)/profile/page.tsx` (about 480).
-- `frontend/src/features/transactions` and `frontend/src/features/transaction` coexist; `transactions` is empty and unused. `features/workspace` is unused, `features/auth/hooks` is empty, and `frontend/src/hooks` and `frontend/src/types` are empty.
+- Very large files: `frontend/src/lib/i18n.ts` (about 3070 lines, both dictionaries), `frontend/src/app/(dashboard)/profile/page.tsx` (about 455), and `frontend/src/app/(dashboard)/layout.tsx` (about 390).
+- `frontend/src/features/transactions` and `frontend/src/features/transaction` coexist; `transactions` is empty and unused. `features/workspace` is unused, `features/auth/hooks` is empty, and `frontend/src/types` is empty.
 - The unused or legacy modules are listed with the features in [06-page-and-feature-catalog.md](06-page-and-feature-catalog.md); `DebtPartnerList.tsx`, `AttachWalletModal.tsx`, and `MonthlyChart.tsx` are not imported by active routes.
 - There are no test files and no test runner dependency under `frontend/src` or `frontend/package.json`.

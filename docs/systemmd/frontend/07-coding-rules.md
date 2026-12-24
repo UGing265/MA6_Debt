@@ -15,7 +15,7 @@ These are the rules the current frontend follows. Tokens, palette, typography, c
 - Keep new files focused. Split a section and its control into separate components when a file grows, as with `frontend/src/features/push/components/ReminderSettingsSection.tsx` and `ReminderToggle.tsx`; new component files in this area stay under 200 lines.
 - Reuse `frontend/src/components/ui` primitives before writing markup: button, card, dialog, form, input, label, accordion, tabs, page-header, and sonner. Add a primitive with the shadcn CLI as described in `frontend/components.json`.
 - Use `PageHeader` for page titles and descriptions, and put actions in its children slot (`frontend/src/app/(dashboard)/wallets/page.tsx`).
-- Keep presentational route-private components small and data-free when possible; `DailyLimitCard`, `SummaryCards`, and `StatsCards` receive their data as props.
+- Keep presentational route-private components small and data-free when possible; `DailyLimitCard` and `DebtsPanel` receive their data as props.
 - Do not add a state library or a data-fetching library. React hooks, contexts, feature hooks, and refresh listeners are the pattern; see [04-data-fetching-and-state.md](04-data-fetching-and-state.md).
 
 ## Hooks and state
@@ -25,6 +25,8 @@ These are the rules the current frontend follows. Tokens, palette, typography, c
 - Cross-feature refresh uses exported listeners and events instead of shared mutable stores: `triggerWalletsRefresh`, `triggerDebtPartnersRefresh`, `triggerHistoryRefresh`, and the window events `profileUpdated` and `privacy-change`. See [04-data-fetching-and-state.md](04-data-fetching-and-state.md).
 - Keep URL-driven UI state in a dedicated hook, as with `useHistoryQueryState` in `frontend/src/features/history/hooks/useHistoryQueryState.ts`.
 - Add `"use client"` to hook and component files when they use React state, effects, browser APIs, event handlers, Next navigation hooks, or context hooks.
+- On a phone hard load `ResponsiveSwitch` mounts the desktop tree first during hydration. Effects in desktop bodies with side effects (redirects, writes, toasts) must check `window.matchMedia('(min-width: 768px)').matches` first.
+  Source: `frontend/src/app/(dashboard)/partners/[id]/page.tsx`
 
 ## Forms and validation
 
@@ -33,6 +35,7 @@ These are the rules the current frontend follows. Tokens, palette, typography, c
 - Disable submit controls while submitting, show progress wording from i18n, and use Sonner toasts for success and general failures. Keep the draft values after a failed save, as `ReminderSettingsSection` does through `useReminderSettings`.
 - Use `parseErrorResponse` from `frontend/src/features/auth/utils/errorParser.ts` for structured API errors and field mapping.
 - Numeric money inputs accept digits only, strip commas on change, and format with `toLocaleString("en-US")`; use `handleNumericKeyDown` from `frontend/src/lib/utils/numericInput.ts`.
+- Mobile login and register screens reuse the desktop Zod schemas (`createLoginSchema`, `createRegisterSchema`) and error mapping through `useMobileAuthForm` in `frontend/src/app/(auth)/_mobile/useMobileAuthForm.ts`. The register screen shows the same four requirement chips as the desktop form; the length chip says 6+ and requires 6 characters, matching `createRegisterSchema` in `frontend/src/features/auth/types/auth.ts`.
 
 ## Loading, empty, and error states
 
@@ -43,8 +46,10 @@ These are the rules the current frontend follows. Tokens, palette, typography, c
 ## Copy, money, and dates
 
 - All user-facing copy comes from `frontend/src/lib/i18n.ts` through `useLanguage()` in both `vi` and `en`; never leave a JSX literal for user copy. New strings must be added to both dictionaries and must use correct Vietnamese accents with no em or en dashes. See [03-design-system.md](03-design-system.md) and [AGENTS.md](../../../AGENTS.md).
-- Money always uses a comma as the thousands separator in both languages. Use `formatVnd` from `frontend/src/lib/utils.ts` for displayed amounts, and `toLocaleString("en-US")` for formatted input values. This rule is recorded in [03-design-system.md](03-design-system.md).
+- Money always uses a comma as the thousands separator in both languages. Desktop uses `formatVnd` from `frontend/src/lib/utils.ts` for displayed amounts, and `toLocaleString("en-US")` for formatted input values. This rule is recorded in [03-design-system.md](03-design-system.md).
+- Mobile money exception: lists use bare comma numbers from `useMobileAmount().plain`, while heroes, detail totals and big entry amounts (`BigAmount`) use comma numbers plus `đ` from `useMobileAmount().withCurrency` or `t.mobile.common.currency`. See [03-design-system.md](03-design-system.md).
 - Dates use `dateLocale` from `useLanguage()` (`localeDateTags` maps `vi` to `vi-VN` and `en` to `en-US` in `frontend/src/lib/i18n.ts`). Do not use `vi-VN` for money formatting; the date locale is the only remaining `vi-VN` tag.
+- Mobile transaction editing (`frontend/src/app/(dashboard)/history/_mobile/MobileEditTransactionSheet.tsx`) uses a native `datetime-local` input to keep the time of day, matching desktop `EditTransactionDialog`; `useMobileTransaction` sends the local value as an ISO timestamp.
 - Money inputs format with `toLocaleString("en-US")`; `AmountInput`, `DebtAmountInput`, and the daily limit input in `frontend/src/app/(dashboard)/profile/page.tsx` are the current examples.
 
 ## Accessibility
@@ -82,7 +87,7 @@ These are the rules the current frontend follows. Tokens, palette, typography, c
 
 ## Known gaps
 
-- Large legacy files do not follow the size guidance: `frontend/src/lib/i18n.ts` (about 2470 lines), `frontend/src/app/(dashboard)/layout.tsx` (about 600), and `frontend/src/app/(dashboard)/profile/page.tsx` (about 480).
+- Large legacy files do not follow the size guidance: `frontend/src/lib/i18n.ts` (about 3070 lines), `frontend/src/app/(dashboard)/layout.tsx` (about 390), and `frontend/src/app/(dashboard)/profile/page.tsx` (about 455).
 - Hard-coded copy still appears in `frontend/src/app/(dashboard)/workspace/page.tsx` (`tabMap`), `frontend/src/features/history/components/TransactionDetail/NoteCard.tsx` (`Note`), `frontend/src/features/history/components/TransactionDetail/EditTransactionDialog.tsx` (`Cancel`), validation messages in `frontend/src/features/wallet/components/WalletForm.tsx`, and validation messages in `frontend/src/features/transaction/model/quickDeduct.ts`.
 - `frontend/src/features/home/components/ContactForm.tsx` is a stub that prevents submission and logs `Form submitted`; it has no API, loading, or error handling.
 - `frontend/src/features/transactions` and `frontend/src/features/auth/hooks` are empty, and `frontend/src/features/workspace`, `DebtPartnerList.tsx`, `AttachWalletModal.tsx`, and `MonthlyChart.tsx` are not imported by active routes.
