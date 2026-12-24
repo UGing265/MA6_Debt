@@ -2,18 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { MobileChips } from "@/components/mobile/MobileChips";
-import { MobileEmptyText, MobileGroup, MobileSectionHeader } from "@/components/mobile/MobileGroup";
+import { MobileEmptyText, MobileGroup } from "@/components/mobile/MobileGroup";
 import { useLanguage } from "@/context/LanguageContext";
 import {
   getSpendingStats,
   type DailySpendingLimitDto,
   type SpendingStatsDto,
 } from "@/features/history/api/history";
+import { DEFAULT_SPENDING_RANGE } from "@/features/history/utils/spendingRange";
 import { MobileSpendingPlot } from "./MobileSpendingPlot";
+import { MobileSpendingRangePicker } from "./MobileSpendingRangePicker";
 import type { SpendingPeriod as Period } from "./spendingChartLabels";
-
-// Fixed bar counts per period (plan decision Q3).
-const BAR_COUNT: Record<Period, number> = { day: 7, month: 6, quarter: 4 };
 
 interface MobileSpendingChartProps {
   refreshTrigger: number;
@@ -24,6 +23,9 @@ export function MobileSpendingChart({ refreshTrigger, dailyLimit }: MobileSpendi
   const { t } = useLanguage();
   const m = t.mobile.home;
   const [period, setPeriod] = useState<Period>("day");
+  // Chosen count per period, so switching tabs keeps each one.
+  const [ranges, setRanges] = useState<Record<Period, number>>(DEFAULT_SPENDING_RANGE);
+  const count = ranges[period];
   const [data, setData] = useState<SpendingStatsDto[]>([]);
   const [selected, setSelected] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -36,7 +38,7 @@ export function MobileSpendingChart({ refreshTrigger, dailyLimit }: MobileSpendi
       setIsLoading(true);
       setError(false);
       try {
-        const stats = await getSpendingStats(period, BAR_COUNT[period]);
+        const stats = await getSpendingStats(period, count);
         if (active) {
           setData(stats);
           // Latest bar (today / this month) is selected first.
@@ -52,7 +54,7 @@ export function MobileSpendingChart({ refreshTrigger, dailyLimit }: MobileSpendi
     return () => {
       active = false;
     };
-  }, [period, refreshTrigger, retryCount]);
+  }, [period, count, refreshTrigger, retryCount]);
 
   const limitAmount = dailyLimit?.enabled && dailyLimit.limitAmount ? dailyLimit.limitAmount : null;
   const showLimit = period === "day" && limitAmount !== null;
@@ -90,7 +92,14 @@ export function MobileSpendingChart({ refreshTrigger, dailyLimit }: MobileSpendi
 
   return (
     <>
-      <MobileSectionHeader title={t.wallets.page.stats.spendingAnalysisTitle} />
+      <div className="flex min-h-12 items-center justify-between px-1 pt-2">
+        <h2 className="text-[17px] font-bold">{t.wallets.page.stats.spendingAnalysisTitle}</h2>
+        <MobileSpendingRangePicker
+          period={period}
+          value={count}
+          onChange={(next) => setRanges((r) => ({ ...r, [period]: next }))}
+        />
+      </div>
       <MobileChips
         variant="seg"
         label={m.spending}

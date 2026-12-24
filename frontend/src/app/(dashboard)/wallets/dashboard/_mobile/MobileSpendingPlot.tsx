@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { SpendingStatsDto } from "@/features/history/api/history";
 import { useLanguage } from "@/context/LanguageContext";
 import { useMobileAmount } from "@/hooks/useMobileAmount";
@@ -8,6 +9,9 @@ import { axisLabel, detailLabel, shortAmount, type SpendingPeriod } from "./spen
 
 const BAR_AREA = 120;
 const LABEL_ROOM = 20;
+/** Up to this many bars share the width; more bars scroll sideways at a fixed slot width. */
+const FIT_BARS = 10;
+const SLOT_WIDTH = 34;
 
 /** Over-limit bars are red like desktop; the tapped bar is the stronger shade. */
 const barTone = (over: boolean, active: boolean): string => {
@@ -34,7 +38,17 @@ export function MobileSpendingPlot({ data, period, limitAmount, selected, onSele
   const barHeight = (amount: number) => Math.max(4, (amount / max) * BAR_AREA);
   const isOver = (amount: number) => limitAmount !== null && amount > limitAmount;
   const current = data[selected] ?? data[data.length - 1];
-
+  const scrolls = data.length > FIT_BARS;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Latest bar sits on the right: start a long range scrolled to it.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, [data]);
+  // In a long range only every second label fits. The latest and the tapped bar always keep theirs,
+  // and the tapped bar's neighbours give up theirs so labels never overlap.
+  const showLabel = (i: number) =>
+    !scrolls || i === selected || ((data.length - 1 - i) % 2 === 0 && Math.abs(i - selected) > 1);
   return (
     <div className="px-3 pt-3.5 pb-3 text-[13px] font-semibold text-pencil-gray">
       {/* Detail of the tapped bar (desktop shows this in a hover tooltip). */}
@@ -66,7 +80,11 @@ export function MobileSpendingPlot({ data, period, limitAmount, selected, onSele
             ))}
         </div>
 
-        <div className="relative min-w-0 flex-1">
+        <div
+          ref={scrollRef}
+          className={cn("relative min-w-0 flex-1", scrolls && "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden")}
+        >
+          <div style={scrolls ? { width: data.length * SLOT_WIDTH } : undefined}>
           <div className="relative flex items-end" style={{ height: BAR_AREA + LABEL_ROOM }}>
             {ticks.map((tick) => (
               <i
@@ -112,7 +130,7 @@ export function MobileSpendingPlot({ data, period, limitAmount, selected, onSele
                   className="relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end focus-visible:outline-2 focus-visible:outline-amber-ink"
                 >
                   <i
-                    className={cn("block w-[22px] rounded-t-[7px] transition-colors", barTone(over, active))}
+                    className={cn("block rounded-t-[7px] transition-colors", scrolls ? "w-[18px]" : "w-[22px]", barTone(over, active))}
                     style={{ height: barHeight(d.amount) }}
                   />
                 </button>
@@ -121,10 +139,11 @@ export function MobileSpendingPlot({ data, period, limitAmount, selected, onSele
           </div>
           <div className="mt-2 flex text-center">
             {data.map((d, i) => (
-              <span key={d.label} className={cn("flex-1 truncate", i === selected && "font-bold text-ink-black")}>
-                {axisLabel(d.label, period, dateLocale, t.mobile.home.today)}
+              <span key={d.label} className={cn("flex min-w-0 flex-1 justify-center whitespace-nowrap", i === selected && "font-bold text-ink-black")}>
+                {showLabel(i) ? axisLabel(d.label, period, dateLocale, t.mobile.home.today) : ""}
               </span>
             ))}
+          </div>
           </div>
         </div>
       </div>

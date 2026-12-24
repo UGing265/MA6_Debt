@@ -42,7 +42,7 @@ interface QuickEntryModeCellsProps {
 }
 
 const cell =
-  "flex h-12 cursor-pointer items-center justify-center rounded-xl text-base font-bold transition-transform active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-amber-ink [@media(max-height:780px)]:h-[42px]";
+  "flex h-12 cursor-pointer items-center justify-center rounded-xl text-base font-bold transition-transform active:scale-[0.97] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-amber-ink [@media(max-height:700px)]:h-[42px]";
 
 export function QuickEntryModeCells({ state, flips, onFlip }: QuickEntryModeCellsProps) {
   const { t } = useLanguage();

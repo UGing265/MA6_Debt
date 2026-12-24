@@ -10,14 +10,14 @@ interface KeypadProps {
 
 export function Keypad({ onKey, deleteLabel }: KeypadProps) {
   return (
-    <div className="grid grid-cols-3 gap-1 px-4 pt-2 [@media(max-height:780px)]:gap-0.5 [@media(max-height:780px)]:pt-1">
+    <div className="grid grid-cols-3 gap-1 px-4 pt-2 [@media(max-height:700px)]:gap-0.5 [@media(max-height:700px)]:pt-1">
       {KEYS.map((key) => (
         <button
           key={key}
           type="button"
           onClick={() => onKey(key)}
           aria-label={key === "del" ? deleteLabel : undefined}
-          className="grid h-12 cursor-pointer touch-manipulation place-items-center rounded-[14px] text-2xl font-semibold select-none active:bg-[#F3E3B0] focus-visible:outline-2 focus-visible:outline-amber-ink [@media(max-height:780px)]:h-[38px]"
+          className="grid h-14 cursor-pointer touch-manipulation place-items-center rounded-[14px] text-2xl font-semibold select-none active:bg-[#F3E3B0] focus-visible:outline-2 focus-visible:outline-amber-ink [@media(max-height:700px)]:h-11"
         >
           {key === "del" ? <Delete className="size-6" aria-hidden /> : key}
         </button>

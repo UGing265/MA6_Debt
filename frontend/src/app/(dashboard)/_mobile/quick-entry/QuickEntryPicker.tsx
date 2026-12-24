@@ -101,7 +101,7 @@ export function QuickEntryPicker({
   }
 
   return (
-    <div className="flex h-[min(700px,calc(100dvh-120px))] flex-col">
+    <div className="flex h-full flex-col">
       <QuickEntryViewHeader title={kind === "partner" ? q.choosePartner : q.chooseWallet} onBack={onBack} />
       <MobileSearchField
         value={query}

@@ -19,10 +19,23 @@
   Source: `frontend/components.json`
 - Class merging helper is `cn` in `frontend/src/lib/utils.ts`.
 - Money always uses a comma as thousands separator in both languages. On desktop, displayed amounts use `formatVnd` in `frontend/src/lib/utils.ts`; mobile follows the exception above and is consumed through `useMobileAmount`.
-- Toasts use `sonner` (`Toaster` is mounted in the dashboard and auth layouts).
+- Toasts use `sonner` (`Toaster` is mounted in the dashboard and auth layouts). On phones the dashboard toaster sits `76px + safe area` above the bottom so it never covers the bottom nav.
   Source: `frontend/src/components/ui/sonner.tsx`, `frontend/src/app/(auth)/layout.tsx`
 - Fonts (Patrick Hand, Quicksand) are loaded as CSS variables in the root layout.
   Source: `frontend/src/app/layout.tsx`
+
+## Mobile sheet sizes
+
+The quick entry sheet (center nav button) was tuned on real phones. Change these numbers together, not one by one.
+
+| Part | Size | Where |
+|---|---|---|
+| Quick entry sheet height | `90dvh` on every phone (`BottomSheet tall`); other sheets fit their content up to `94dvh` | `components/mobile/BottomSheet.tsx` |
+| Drag handle | bar 64 x 6px, touch zone about 34px tall; drag down over 90px closes, drag up rubber-bands at most 24px | `components/mobile/BottomSheet.tsx` |
+| Amount area | grows with spare room, at most 144px tall including the number, at least 16px above and below | `quick-entry/QuickEntryForm.tsx` |
+| Memo box | multi-line, 80px to 128px tall, shares spare room with the amount area; Enter closes the keyboard | `quick-entry/QuickEntryForm.tsx` |
+| Leftover room | once amount and memo hit their caps, the rest sits between the memo and the keypad | |
+| Keypad keys | 56px tall; 44px when the screen is under 700px tall (same 700px breakpoint for the save button, mode cells and `BigAmount`) | `components/mobile/Keypad.tsx` |
 
 ## i18n mechanism
 

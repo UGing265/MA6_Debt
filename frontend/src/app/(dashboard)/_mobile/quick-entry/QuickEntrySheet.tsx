@@ -109,7 +109,7 @@ function QuickEntryBody({ request, open, onClose }: { request: NonNullable<Retur
   };
 
   const sheet = (content: React.ReactNode, footer?: React.ReactNode) => (
-    <BottomSheet open={open} onOpenChange={(o) => !o && onClose()} title={q.sheetLabel} hideTitle footer={footer}>
+    <BottomSheet open={open} onOpenChange={(o) => !o && onClose()} title={q.sheetLabel} hideTitle footer={footer} tall>
       {content}
     </BottomSheet>
   );
