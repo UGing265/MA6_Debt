@@ -244,7 +244,7 @@ Backend tự tạo bảng khi khởi động. Có data cũ thì khôi phục the
 
 ## 4. Build và push trên PC [Đã chạy]
 
-**Tự động [Chưa thử]:** merge vào nhánh `staging` là GitHub Actions (`.github/workflows/docker-staging.yml`) tự build 2 image arm64 và push lên `:latest` cùng tag mã commit. Quy trình nhánh: `dev` → `staging` → `main`. Cần cài một lần trong repo, mục Settings → Secrets and variables → Actions: secret `DOCKERHUB_USERNAME`, secret `DOCKERHUB_TOKEN` (token Docker Hub quyền Read & Write) và variable `NEXT_PUBLIC_API_URL` (`https://<TEN_MIEN>:8443`). Pi vẫn tự pull và chạy lại theo mục 7. Cách build tay bên dưới vẫn dùng được khi cần.
+**Tự động [Chưa thử]:** merge vào nhánh `staging` là GitHub Actions (`.github/workflows/docker-staging.yml`) tự build 2 image arm64 và push lên `:latest` cùng tag mã commit. Quy trình nhánh: `dev` → `staging` → `main`. Cần cài một lần trong repo, mục Settings → Environments → `staging`, thêm 3 secret: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (token Docker Hub quyền Read & Write) và `NEXT_PUBLIC_API_URL` (`https://<TEN_MIEN>:8443`). Pi vẫn tự pull và chạy lại theo mục 7. Cách build tay bên dưới vẫn dùng được khi cần.
 
 Mở Docker Desktop, commit xong code, rồi chạy trong PowerShell ở thư mục gốc repo. Build từ bản đã commit để file riêng như `.env` không lọt vào image.
 
