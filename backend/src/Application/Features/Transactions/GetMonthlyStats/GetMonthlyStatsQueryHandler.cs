@@ -15,50 +15,58 @@ namespace Application.Features.Transactions.GetMonthlyStats
 
         public async Task<List<MonthlyStatsDto>> Handle(GetMonthlyStatsQuery request, CancellationToken cancellationToken)
         {
-            var now = DateTime.UtcNow;
-            var startDate = DateTime.SpecifyKind(
-                new DateTime(now.Year, now.Month, 1).AddMonths(-(request.Months - 1)),
-                DateTimeKind.Utc
-            );
+            // Months follow Vietnam local time (UTC+7), like the spending chart and the daily limit.
+            var nowLocal = DateTime.UtcNow.AddHours(LocalOffsetHours);
+            var startLocal = new DateTime(nowLocal.Year, nowLocal.Month, 1).AddMonths(-(request.Months - 1));
+            var startUtc = DateTime.SpecifyKind(startLocal.AddHours(-LocalOffsetHours), DateTimeKind.Utc);
 
             // Get all transactions for the user in the date range
             var transactions = await _context.Transactions
                 .AsNoTracking()
                 .Include(t => t.Wallet)
                 .Where(t => t.Wallet.UserId == request.UserId)
-                .Where(t => t.TransactionDate >= startDate)
+                .Where(t => t.TransactionDate >= startUtc)
                 .ToListAsync(cancellationToken);
 
-            // Group by month
+            // Group by local month
             var result = new List<MonthlyStatsDto>();
 
             for (int i = 0; i < request.Months; i++)
             {
-                var monthDate = startDate.AddMonths(i);
-                var monthStart = DateTime.SpecifyKind(new DateTime(monthDate.Year, monthDate.Month, 1), DateTimeKind.Utc);
-                var monthEnd = monthStart.AddMonths(1);
+                var monthStartLocal = startLocal.AddMonths(i);
+                var monthStart = DateTime.SpecifyKind(monthStartLocal.AddHours(-LocalOffsetHours), DateTimeKind.Utc);
+                var monthEnd = DateTime.SpecifyKind(monthStartLocal.AddMonths(1).AddHours(-LocalOffsetHours), DateTimeKind.Utc);
 
                 var monthTransactions = transactions
                     .Where(t => t.TransactionDate >= monthStart && t.TransactionDate < monthEnd)
                     .ToList();
+                // Moving money between the user's own wallets is neither spending nor income.
+                var cashFlow = monthTransactions.Where(t => !IsTransfer(t)).ToList();
 
                 var stats = new MonthlyStatsDto
                 {
-                    Month = monthStart.ToString("yyyy-MM"),
-                    MonthLabel = monthStart.ToString("MM/yy"),  // Format: 01/26, 02/26...
+                    Month = monthStartLocal.ToString("yyyy-MM"),
+                    MonthLabel = monthStartLocal.ToString("MM/yy"),  // Format: 01/26, 02/26...
                     // Return absolute values for display
-                    Expense = Math.Abs(monthTransactions.Where(t => t.Amount < 0).Sum(t => t.Amount)),
+                    Expense = Math.Abs(cashFlow.Where(t => t.Amount < 0).Sum(t => t.Amount)),
                     // A partner paying or repaying is never income, including old PartnerTra rows saved with a positive amount.
-                    Income = monthTransactions.Where(t => t.Amount > 0 && t.PayerMode != (int)PayerMode.PartnerTra).Sum(t => t.Amount),
+                    Income = cashFlow.Where(t => t.Amount > 0 && t.PayerMode != (int)PayerMode.PartnerTra).Sum(t => t.Amount),
                     DebtIncrease = CalculateDebtIncrease(monthTransactions),
                     DebtDecrease = CalculateDebtDecrease(monthTransactions)
                 };
 
                 result.Add(stats);
             }
-
             return result;
         }
+
+        private const int LocalOffsetHours = 7;
+
+        /// <summary>Both legs of a wallet transfer, by the notes CreateTransferCommandHandler writes.</summary>
+        private static bool IsTransfer(Domain.Entities.Transaction t) =>
+            t.Note != null
+            && (t.Note.StartsWith("Transfer to ", StringComparison.OrdinalIgnoreCase)
+                || t.Note.StartsWith("Transfer from ", StringComparison.OrdinalIgnoreCase));
 
         private decimal CalculateDebtIncrease(List<Domain.Entities.Transaction> transactions)
         {

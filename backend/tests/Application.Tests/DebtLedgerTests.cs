@@ -244,6 +244,42 @@ public class DebtLedgerTests
     }
 
     [Fact]
+    public async Task WalletTransfersAreNeitherExpenseNorIncome()
+    {
+        using var w = new LedgerWorld();
+        w.Db.Transactions.AddRange(
+            new Domain.Entities.Transaction { WalletId = w.Wallet.Id, Amount = -50000m, Note = "Transfer to w2" },
+            new Domain.Entities.Transaction { WalletId = w.Wallet.Id, Amount = 50000m, Note = "Transfer from w2" },
+            new Domain.Entities.Transaction { WalletId = w.Wallet.Id, Amount = -30000m, Note = "lunch" },
+            new Domain.Entities.Transaction { WalletId = w.Wallet.Id, Amount = 80000m, Note = "salary" });
+        await w.Db.SaveChangesAsync();
+
+        var s = await w.Stats();
+
+        Assert.Equal(30000m, s.Expense);
+        Assert.Equal(80000m, s.Income);
+    }
+
+    [Fact]
+    public async Task MonthsFollowVietnamLocalTime()
+    {
+        using var w = new LedgerWorld();
+        var nowLocal = DateTime.UtcNow.AddHours(7);
+        var monthStartUtc = new DateTime(nowLocal.Year, nowLocal.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddHours(-7);
+        w.Db.Transactions.AddRange(
+            // 00:30 local on the 1st is still the previous UTC day, but belongs to this month.
+            new Domain.Entities.Transaction { WalletId = w.Wallet.Id, Amount = -40000m, TransactionDate = monthStartUtc.AddMinutes(30) },
+            // 23:30 local on the last day of last month.
+            new Domain.Entities.Transaction { WalletId = w.Wallet.Id, Amount = -70000m, TransactionDate = monthStartUtc.AddMinutes(-30) });
+        await w.Db.SaveChangesAsync();
+
+        var s = await w.Stats();
+
+        Assert.Equal(40000m, s.Expense);
+        Assert.Equal(nowLocal.ToString("yyyy-MM"), s.Month);
+    }
+
+    [Fact]
     public async Task ToiTraIsExpenseAndRaisesDebtIncrease()
     {
         using var w = new LedgerWorld(partnerBalance: 0m);

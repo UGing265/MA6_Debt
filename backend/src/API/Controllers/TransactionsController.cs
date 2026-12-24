@@ -195,7 +195,7 @@ namespace API.Controllers
             var result = await _mediator.Send(new GetMonthlyStatsQuery
             {
                 UserId = GetCurrentUserId(),
-                Months = Math.Min(Math.Max(months, 1), 12)  // Clamp between 1-12
+                Months = Math.Min(Math.Max(months, 1), 24)  // Clamp between 1-24 (this year and last year)
             });
 
             return Ok(result);

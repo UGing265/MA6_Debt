@@ -50,4 +50,4 @@ Source: `backend/tests/Application.Tests/DebtLedgerTests.cs`, `LedgerWorld.cs`. 
 
 ## Known gaps
 
-- UTC+7 is repeated as a literal in several files with no shared helper. `GetMonthlyStatsQueryHandler.cs` still groups months by UTC, so a transaction near midnight on the 1st can land in the neighbouring month.
+- UTC+7 is repeated as a literal in several files with no shared helper. `GetMonthlyStatsQueryHandler.cs` groups months by UTC+7 (changed 2026-12-24) and leaves both legs of a wallet transfer (notes `Transfer to ` and `Transfer from `) out of income and expense.
