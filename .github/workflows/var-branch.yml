@@ -1,4 +1,4 @@
-# Release flow: dev -> staging -> main.
+# Release flow: dev -> staging -> main. Urgent fixes may go hotfix/* -> staging.
 name: Var branch
 
 on:
@@ -11,10 +11,10 @@ jobs:
   check-branch:
     runs-on: ubuntu-latest
     steps:
-      - name: Only dev may merge into staging
-        if: github.base_ref == 'staging' && github.head_ref != 'dev'
+      - name: Only dev or hotfix/* may merge into staging
+        if: github.base_ref == 'staging' && github.head_ref != 'dev' && !startsWith(github.head_ref, 'hotfix/')
         run: |
-          echo "Error: only dev can be merged into staging."
+          echo "Error: only dev or hotfix/* can be merged into staging."
           exit 1
 
       - name: Only staging may merge into main
