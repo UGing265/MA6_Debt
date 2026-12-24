@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, ReferenceLine, Cell } from "recharts";
 import { formatVnd, cn } from "@/lib/utils";
 import { getSpendingStats, SpendingStatsDto, DailySpendingLimitDto } from "@/features/history/api/history";
-import { ChevronDown, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { SpendingRangeDropdown } from "./SpendingRangeDropdown";
 
 interface SpendingChartProps {
   // Option to trigger a refetch from the parent if needed
@@ -15,7 +16,7 @@ interface SpendingChartProps {
 export const SpendingChart: React.FC<SpendingChartProps> = ({ refreshTrigger = 0, dailyLimit }) => {
   const { t } = useLanguage();
   const [period, setPeriod] = useState<"day" | "month" | "quarter">("day");
-  const [limit, setLimit] = useState<number>(15);
+  const [limit, setLimit] = useState<number>(14);
   const [data, setData] = useState<SpendingStatsDto[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +27,7 @@ export const SpendingChart: React.FC<SpendingChartProps> = ({ refreshTrigger = 0
   // Synchronize limit defaults when period changes
   useEffect(() => {
     if (period === "day") {
-      setLimit(15);
+      setLimit(14);
     } else if (period === "month") {
       setLimit(6);
     } else if (period === "quarter") {
@@ -94,90 +95,6 @@ export const SpendingChart: React.FC<SpendingChartProps> = ({ refreshTrigger = 0
   const formatText = (template: string, value: string | number) =>
     template.replace("{label}", String(value)).replace("{amount}", String(value)).replace("{count}", String(value));
 
-  const getLimitOptions = () => {
-    if (period === "day") {
-      return [
-        { label: t.wallets.page.stats.spendingLast7Days, value: 7 },
-        { label: t.wallets.page.stats.spendingLast15Days, value: 15 },
-        { label: t.wallets.page.stats.spendingLast30Days, value: 30 },
-      ];
-    }
-    if (period === "month") {
-      return [
-        { label: t.wallets.page.stats.spendingLast3Months, value: 3 },
-        { label: t.wallets.page.stats.spendingLast6Months, value: 6 },
-        { label: t.wallets.page.stats.spendingLast12Months, value: 12 },
-      ];
-    }
-    // quarter
-    return [
-      { label: t.wallets.page.stats.spendingLast4Quarters, value: 4 },
-      { label: t.wallets.page.stats.spendingLast8Quarters, value: 8 },
-    ];
-  };
-
-type OptionItem = {
-  value: number;
-  label: string;
-};
-
-const ChartRangeDropdown: React.FC<{
-  limit: number;
-  options: OptionItem[];
-  onSelect: (val: number) => void;
-}> = ({ limit, options, onSelect }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const selectedOpt = options.find((o) => o.value === limit);
-
-  return (
-    <div className="relative" ref={containerRef}>
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1 text-xs font-semibold bg-white border border-gray-200 hover:border-gray-300 rounded-lg px-2.5 py-1.5 outline-none cursor-pointer shadow-2xs"
-      >
-        <span>{selectedOpt?.label ?? `${limit}`}</span>
-        <ChevronDown className={cn("h-3.5 w-3.5 text-pencil-gray transition-transform duration-200", isOpen && "rotate-180")} />
-      </button>
-
-      {isOpen && (
-        <div className="absolute right-0 top-full mt-1 z-50 min-w-[120px] rounded-xl border border-gray-200 bg-white p-1 shadow-xl space-y-0.5 animate-in fade-in-50 zoom-in-95">
-          {options.map((opt) => {
-            const isSelected = opt.value === limit;
-            return (
-              <div
-                key={opt.value}
-                onClick={() => {
-                  onSelect(opt.value);
-                  setIsOpen(false);
-                }}
-                className={cn(
-                  "px-3 py-1.5 text-xs rounded-lg cursor-pointer flex items-center justify-between transition-colors",
-                  isSelected ? "bg-note-yellow font-bold text-ink-black shadow-xs" : "text-ink-black hover:bg-amber-100/50 font-medium"
-                )}
-              >
-                <span>{opt.label}</span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-};
-
   return (
     <Card className="xl:col-span-2" data-testid="chart-container">
       <CardHeader className="pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -218,11 +135,7 @@ const ChartRangeDropdown: React.FC<{
           </div>
 
           {/* Custom Range Dropdown */}
-          <ChartRangeDropdown
-            limit={limit}
-            options={getLimitOptions()}
-            onSelect={(val) => setLimit(val)}
-          />
+          <SpendingRangeDropdown period={period} value={limit} onChange={setLimit} />
         </div>
       </CardHeader>
 

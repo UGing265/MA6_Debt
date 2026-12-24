@@ -216,7 +216,8 @@ namespace API.Controllers
             {
                 UserId = GetCurrentUserId(),
                 Period = period,
-                Limit = limit
+                // Same caps as the chart's range picker: 90 days, 24 months, 12 quarters.
+                Limit = Math.Clamp(limit, 1, period switch { "month" => 24, "quarter" => 12, _ => 90 })
             });
 
             return Ok(result);
