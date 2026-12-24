@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Patrick_Hand, Quicksand } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
@@ -14,6 +14,13 @@ const quicksand = Quicksand({
   variable: "--font-quicksand",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#FFFBEB",
+};
+
 export const metadata: Metadata = {
   title: "MA6 Debt - Quản lý tài chính cá nhân",
   description: "Công cụ đơn giản giúp bạn theo dõi thu chi, quản lý nợ và xây dựng thói quen tài chính vững chắc.",
@@ -24,7 +31,7 @@ export const metadata: Metadata = {
   icons: {
     icon: "/MA6.png",
     shortcut: "/MA6.png",
-    apple: "/MA6.png",
+    apple: "/apple-touch-icon.png",
   },
 };
 

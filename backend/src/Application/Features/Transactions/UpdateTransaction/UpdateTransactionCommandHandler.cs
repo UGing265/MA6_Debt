@@ -37,6 +37,7 @@ namespace Application.Features.Transactions.UpdateTransaction
             var originalTotalAmount = transaction.TotalAmount;
             var originalDebtAmount = transaction.DebtAmount;
             var originalPartnerId = transaction.PartnerId;
+            var receivedCash = TransactionLedger.ReceivedCash(transaction);
 
             // Determine the effective partner ID (new or existing)
             var effectivePartnerId = request.PartnerId ?? transaction.PartnerId;
@@ -118,11 +119,12 @@ namespace Application.Features.Transactions.UpdateTransaction
             transaction.TotalAmount = request.Total;
             transaction.DebtAmount = request.DebtAmount;
 
-            // Keep the stored Amount unless mode or total really changes: old PartnerTra rows were saved
-            // with a positive Amount, and editing a note, date or partner must not move the wallet.
+            // Keep the stored Amount unless mode or total really changes, so editing a note, date or
+            // partner never moves the wallet. A PartnerTra row that put cash in (a repayment) keeps
+            // doing so when its total changes.
             if (originalPayerMode != (int)request.PayerMode || originalTotalAmount != request.Total)
             {
-                transaction.Amount = TransactionLedger.WalletDelta(request.PayerMode, request.Total);
+                transaction.Amount = TransactionLedger.WalletDelta(request.PayerMode, request.Total, receivedCash);
             }
 
             var trimmedNote = request.Note?.Trim();

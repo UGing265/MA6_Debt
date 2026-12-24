@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { useWallets } from "@/features/wallet/hooks/useWallets";
 import { useDebtPartners } from "@/features/debt/hooks/useDebtPartners";
 import { getDailySpendingLimit, getHistory, subscribeToHistoryRefresh } from "@/features/history/api/history";
 import type { DailySpendingLimitDto } from "@/features/history/api/history";
@@ -9,14 +8,15 @@ import { HistoryDto } from "@/features/history/types/history";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useLanguage } from "@/context/LanguageContext";
 import {
-  SummaryCards,
-  StatsCards,
+  PeriodSummaryCard,
   SpendingChart,
   DailyLimitCard,
-  WalletsPanel,
+  DebtsPanel,
   RecentHistoryPanel,
 } from "./components";
 import { PageHeader } from "@/components/ui/page-header";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileHomeScreen } from "./_mobile/MobileHomeScreen";
 
 const extractHistoryError = (error: unknown): string => {
   if (typeof error === "string") return error;
@@ -32,12 +32,10 @@ const extractHistoryError = (error: unknown): string => {
   return "Failed to load recent history";
 };
 
-export default function WalletDashboardPage() {
+function WalletDashboardDesktopPage() {
   const { t } = useLanguage();
-  const { data: wallets, isLoading: walletsLoading, error: walletsError } = useWallets();
   const { partners, isLoading: partnersLoading, error: partnersError } = useDebtPartners();
 
-  const [defaultWalletId, setDefaultWalletId] = React.useState<string>("");
   const [recentHistory, setRecentHistory] = React.useState<HistoryDto[]>([]);
   const [recentHistoryLoading, setRecentHistoryLoading] = React.useState<boolean>(true);
   const [recentHistoryError, setRecentHistoryError] = React.useState<string | null>(null);
@@ -45,11 +43,6 @@ export default function WalletDashboardPage() {
   const [dailyLimitLoading, setDailyLimitLoading] = React.useState<boolean>(true);
   const [dailyLimitError, setDailyLimitError] = React.useState<string | null>(null);
   const [refreshTrigger, setRefreshTrigger] = React.useState<number>(0);
-
-  // Load defaults from localStorage
-  React.useEffect(() => {
-    setDefaultWalletId(localStorage.getItem("defaultWalletId") || "");
-  }, []);
 
   const fetchRecentHistory = React.useCallback(async () => {
     setRecentHistoryLoading(true);
@@ -89,18 +82,8 @@ export default function WalletDashboardPage() {
     return unsubscribe;
   }, [fetchDailyLimit, fetchRecentHistory]);
 
-  const isLoading = walletsLoading || partnersLoading;
-  const error = walletsError || partnersError;
-
-  const safeWallets = wallets ?? [];
-  const totalCash = safeWallets.reduce((sum, wallet) => sum + (wallet.balance || 0), 0);
-  const parentWallets = safeWallets.filter((wallet) => !wallet.parentWalletId);
-  const childWallets = safeWallets.filter((wallet) => !!wallet.parentWalletId);
-
-  // Calculate debt totals
-  const totalReceivable = partners.filter((p) => p.balance > 0).reduce((sum, p) => sum + p.balance, 0);
-  const totalPayable = partners.filter((p) => p.balance < 0).reduce((sum, p) => sum + Math.abs(p.balance), 0);
-  const netWorth = totalCash + totalReceivable - totalPayable;
+  const isLoading = partnersLoading;
+  const error = partnersError;
 
   // Loading state
   if (isLoading) {
@@ -136,27 +119,20 @@ export default function WalletDashboardPage() {
     <div className="space-y-6" data-testid="wallet-dashboard-summary">
       <PageHeader title={t.dashboard.page.title} description={t.dashboard.page.description} className="mb-2 pb-3" />
 
-      <SummaryCards
-        netWorth={netWorth}
-        totalCash={totalCash}
-        receivable={totalReceivable}
-        payable={totalPayable}
-      />
-
-      <StatsCards wallets={safeWallets} partners={partners} />
+      <PeriodSummaryCard refreshTrigger={refreshTrigger} />
 
       <DailyLimitCard dailyLimit={dailyLimit} isLoading={dailyLimitLoading} error={dailyLimitError} />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
         <SpendingChart refreshTrigger={refreshTrigger} dailyLimit={dailyLimit} />
-        <WalletsPanel
-          parentWallets={parentWallets}
-          childWallets={childWallets}
-          defaultWalletId={defaultWalletId}
-        />
+        <DebtsPanel partners={partners} />
       </div>
 
       <RecentHistoryPanel history={recentHistory} isLoading={recentHistoryLoading} error={recentHistoryError} />
     </div>
   );
+}
+
+export default function WalletDashboardPage() {
+  return <ResponsiveSwitch mobile={<MobileHomeScreen />} desktop={<WalletDashboardDesktopPage />} />;
 }

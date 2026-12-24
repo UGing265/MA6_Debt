@@ -1,6 +1,5 @@
-export { SummaryCards } from "./SummaryCards";
-export { StatsCards } from "./StatsCards";
+export { PeriodSummaryCard } from "./PeriodSummaryCard";
 export { SpendingChart } from "./SpendingChart";
 export { DailyLimitCard } from "./DailyLimitCard";
-export { WalletsPanel } from "./WalletsPanel";
+export { DebtsPanel } from "./DebtsPanel";
 export { RecentHistoryPanel } from "./RecentHistoryPanel";

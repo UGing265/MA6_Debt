@@ -9,10 +9,16 @@
 
 - Use primitives from `frontend/src/components/ui` before writing new markup: `accordion`, `button`, `card`, `dialog`, `form`, `input`, `label`, `page-header`, `sonner`, `tabs`.
   Source: `frontend/src/components/ui/button.tsx`, `frontend/src/components/ui/page-header.tsx`
+- Mobile presentational primitives live in `frontend/src/components/mobile`: `ActionSheet`, `BigAmount`, `BottomSheet`, `Keypad`, `MobileChips`, `MobileGroup`, `MobileHeaderBar`, `MobileHero`, `MobileListRow`, `MobileSearchField`, `MobileSwitchRow`, `MobileTextField`, `MobileValueRow`, and `ResponsiveSwitch`.
+  Source: `frontend/src/components/mobile/ResponsiveSwitch.tsx`
+- Mobile color and motion tokens (`amber-ink`, `amber-ring`, `money-green`, `paper-chip`, `paper-line`, `note-yellow-soft`, `mint-soft`, `animate-mobile-*`, `ease-sheet`) live in `frontend/src/app/globals.css`.
+  Source: `frontend/src/app/globals.css`
+- Mobile money display exception: mobile lists use `plain` from `useMobileAmount` (bare comma numbers), and heroes, detail totals and big entry amounts (`BigAmount`) use `withCurrency` or `t.mobile.common.currency` (`đ`); desktop keeps `formatVnd`.
+  Source: `frontend/src/hooks/useMobileAmount.ts`, `frontend/src/components/mobile/BigAmount.tsx`
 - Primitives are added with the shadcn CLI. Config: style `new-york`, Tailwind v4 (empty `tailwind.config`), CSS file `src/app/globals.css`, icons `lucide`, aliases `@/components`, `@/components/ui`, `@/lib`, `@/hooks`.
   Source: `frontend/components.json`
 - Class merging helper is `cn` in `frontend/src/lib/utils.ts`.
-- Money always uses a comma as thousands separator in both languages, with `formatVnd` in `frontend/src/lib/utils.ts` as the source for display.
+- Money always uses a comma as thousands separator in both languages. On desktop, displayed amounts use `formatVnd` in `frontend/src/lib/utils.ts`; mobile follows the exception above and is consumed through `useMobileAmount`.
 - Toasts use `sonner` (`Toaster` is mounted in the dashboard and auth layouts).
   Source: `frontend/src/components/ui/sonner.tsx`, `frontend/src/app/(auth)/layout.tsx`
 - Fonts (Patrick Hand, Quicksand) are loaded as CSS variables in the root layout.

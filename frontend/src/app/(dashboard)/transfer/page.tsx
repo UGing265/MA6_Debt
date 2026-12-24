@@ -4,11 +4,11 @@ import React from "react";
 import { TransferForm } from "@/features/transfers/components/TransferForm";
 import { PageHeader } from "@/components/ui/page-header";
 
-import { usePrivacy } from "@/context/PrivacyContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileQuickRouteRedirect } from "../_mobile/quick-entry/MobileQuickRouteRedirect";
 
-export default function TransferPage() {
-  const { tempShow } = usePrivacy();
+function TransferDesktopPage() {
   const { t } = useLanguage();
   return (
     <div className="mx-auto max-w-5xl space-y-6" data-testid="transfer-page">
@@ -16,4 +16,8 @@ export default function TransferPage() {
       <TransferForm />
     </div>
   );
+}
+
+export default function TransferPage() {
+  return <ResponsiveSwitch mobile={<MobileQuickRouteRedirect mode="move" />} desktop={<TransferDesktopPage />} />;
 }

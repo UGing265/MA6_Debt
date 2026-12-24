@@ -82,7 +82,7 @@ namespace Application.Features.Transactions.QuickDeduct
             }
 
             // Calculate amounts based on payer mode (US-03.3 formulas)
-            var walletDelta = TransactionLedger.WalletDelta(request.PayerMode, request.Total);
+            var walletDelta = TransactionLedger.WalletDelta(request.PayerMode, request.Total, request.IsRepayment);
             var partnerDelta = TransactionLedger.PartnerDelta(request.PayerMode, request.DebtAmount);
 
             // Create transaction

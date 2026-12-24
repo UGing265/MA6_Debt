@@ -8,8 +8,10 @@ import { useLanguage } from "@/context/LanguageContext";
 import { forgotPassword } from "@/features/auth/api/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileForgotScreen } from "./_mobile/MobileForgotScreen";
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordDesktopPage() {
   const { t } = useLanguage();
   const [emailOrUsername, setEmailOrUsername] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -107,4 +109,8 @@ export default function ForgotPasswordPage() {
       )}
     </div>
   );
+}
+
+export default function ForgotPasswordPage() {
+  return <ResponsiveSwitch mobile={<MobileForgotScreen />} desktop={<ForgotPasswordDesktopPage />} />;
 }

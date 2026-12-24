@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { RegisterForm } from "@/features/auth/components/RegisterForm";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileRegisterScreen } from "./_mobile/MobileRegisterScreen";
 
-export default function RegisterPage() {
+function RegisterDesktopPage() {
   const { t } = useLanguage();
 
   return (
@@ -24,4 +26,8 @@ export default function RegisterPage() {
       </div>
     </div>
   );
+}
+
+export default function RegisterPage() {
+  return <ResponsiveSwitch mobile={<MobileRegisterScreen />} desktop={<RegisterDesktopPage />} />;
 }

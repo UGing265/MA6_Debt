@@ -27,12 +27,16 @@
 
 ## State
 
-- No Redux, Zustand, SWR or React Query. State is local `useState` in components, feature hooks that wrap API calls, and two React contexts.
+- No Redux, Zustand, SWR or React Query. State is local `useState` in components, feature hooks that wrap API calls, and three React contexts.
   Source: `frontend/package.json`
 - Data hooks hold `data`, `isLoading` and `refetch`, and refetch on demand.
   Source: `frontend/src/features/wallet/hooks/useWallets.ts`, `frontend/src/features/debt/hooks/useDebtPartners.ts`
-- Contexts: `LanguageContext` and `PrivacyContext` (`usePrivacy`, amount hiding).
-  Source: `frontend/src/context/PrivacyContext.tsx`
+- Contexts: `LanguageContext`, `PrivacyContext` (`usePrivacy`, amount hiding), and `MobileChromeContext` (`useMobileHeader`, `useMobileChrome`, `useMobileHeaderValue`). `MobileChromeProvider` in the dashboard layout holds the mobile top-bar config, the quick entry request (`QuickEntryRequest`), and the more-sheet open state; three separate contexts keep a screen that registers a header from re-rendering on chrome changes. `useMobileHeader` sets `{ title, backHref?, action? }` for `MobileTopBar`; `useMobileChrome` exposes `quickEntry`, `openQuickEntry`, `closeQuickEntry`, `moreOpen`, and `setMoreOpen`, and `openQuickEntry` closes the more sheet.
+  Source: `frontend/src/context/MobileChromeContext.tsx`, `frontend/src/app/(dashboard)/_mobile/MobileTopBar.tsx`
+- Quick entry defaults live in `localStorage`: `defaultWalletId` and `defaultPartnerId`, plus `ma6.recentWalletIds` and `ma6.recentPartnerIds` (at most 3 each, most recent first). `readQuickEntryDefaults` and `resolveDefaultId` fall back from the stored default to the first recent id to the first eligible item; stale ids are skipped, and a save records the wallet and partner with `pushRecentWallet` and `pushRecentPartner`.
+  Source: `frontend/src/app/(dashboard)/_mobile/quick-entry/quickEntryDefaults.ts`, `frontend/src/app/(dashboard)/_mobile/quick-entry/useQuickEntrySave.ts`
+- Sheets are lazy-mounted so closed sheets hold no fetches: `BottomSheet` unmounts its content after the exit animation, and `QuickEntrySheet` returns `null` until a request and unmounts its body 400 ms after closing, so `useWallets` and `useDebtPartners` run only while the quick entry sheet is open.
+  Source: `frontend/src/components/mobile/BottomSheet.tsx`, `frontend/src/app/(dashboard)/_mobile/quick-entry/QuickEntrySheet.tsx`
 - Cross-component refresh uses window events: the dashboard layout listens for `profileUpdated` to update the sidebar name, and `PrivacyContext` dispatches `privacy-change`.
   Source: `frontend/src/app/(dashboard)/layout.tsx`, `frontend/src/context/PrivacyContext.tsx`
 - Filter state of the history page is kept by a dedicated hook.

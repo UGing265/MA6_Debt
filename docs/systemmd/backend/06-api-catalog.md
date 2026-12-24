@@ -58,7 +58,7 @@ Money movements on wallets, with optional debt against a partner, plus stats.
 | GET | `/api/transactions/{id}` | Read one transaction | signed in, JWT sub | `GetTransactionByIdQuery` | route `id` | 200 `TransactionDto` |
 | PUT | `/api/transactions/{id}` | Edit a transaction | signed in, JWT sub | `UpdateTransactionCommand` | route `id`, body `UpdateTransactionRequest`: `PartnerId?`, `PayerMode`, `Total`, `DebtAmount?`, `Note?`, `TransactionDate?` | 200 `TransactionDto` |
 | DELETE | `/api/transactions/{id}` | Delete a transaction | signed in, JWT sub | `DeleteTransactionCommand` | route `id` | 204 |
-| GET | `/api/transactions/monthly-stats` | Income and spending per month | signed in, JWT sub | `GetMonthlyStatsQuery` | query `months` (default 6, clamped to 1..12 in the controller) | 200 list of `MonthlyStatsDto` |
+| GET | `/api/transactions/monthly-stats` | Income and spending per month | signed in, JWT sub | `GetMonthlyStatsQuery` | query `months` (default 6, clamped to 1..24 in the controller; months follow UTC+7 and wallet transfers are not counted) | 200 list of `MonthlyStatsDto` |
 | GET | `/api/transactions/spending-stats` | Spending per day, month or quarter | signed in, JWT sub | `GetSpendingStatsQuery` | query `period` (`day`, `month` or `quarter`, default `day`; anything else counts as `day`), `limit` (default 30) | 200 list of `SpendingStatsDto` |
 | GET | `/api/transactions/daily-spending-limit` | Today's spending against the limit | signed in, JWT sub | `GetDailySpendingLimitQuery` | none | 200 `DailySpendingLimitDto` |
 

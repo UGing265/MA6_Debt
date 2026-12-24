@@ -9,6 +9,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { resetPassword } from "@/features/auth/api/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileResetScreen } from "./_mobile/MobileResetScreen";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -151,7 +153,7 @@ function ResetPasswordForm() {
   );
 }
 
-export default function ResetPasswordPage() {
+function ResetPasswordDesktopPage() {
   const { t } = useLanguage();
 
   return (
@@ -167,5 +169,18 @@ export default function ResetPasswordPage() {
         <ResetPasswordForm />
       </Suspense>
     </div>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <ResponsiveSwitch
+      mobile={
+        <Suspense fallback={null}>
+          <MobileResetScreen />
+        </Suspense>
+      }
+      desktop={<ResetPasswordDesktopPage />}
+    />
   );
 }

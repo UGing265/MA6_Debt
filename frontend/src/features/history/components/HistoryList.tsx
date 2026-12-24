@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ArrowUpDown, ChevronDown } from "lucide-react";
 import { HistoryDto } from "../types/history";
 import { Card, CardContent } from "@/components/ui/card";
 import { HistoryRow } from "./HistoryRow";
+import { dayGroupLabel, groupHistoryByDay } from "../utils/historyDayGroups";
 import { useHistoryQueryState, PAGE_SIZE_OPTIONS } from "../hooks/useHistoryQueryState";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
@@ -93,7 +94,9 @@ export const HistoryList: React.FC<HistoryListProps> = ({
   onSortChange,
 }) => {
   const { setPage, setPageSize } = useHistoryQueryState();
-  const { t } = useLanguage();
+  const { t, dateLocale } = useLanguage();
+  const groups = useMemo(() => groupHistoryByDay(items), [items]);
+  const dayLabels = { today: t.mobile.history.today, yesterday: t.mobile.history.yesterday };
 
   const toggleSort = () => {
     onSortChange(sortOrder === "newest" ? "oldest" : "newest");
@@ -161,10 +164,17 @@ export const HistoryList: React.FC<HistoryListProps> = ({
         </div>
       </div>
 
-      {/* History Items */}
-      <div className="space-y-2.5">
-        {items.map((item) => (
-          <HistoryRow key={item.id} item={item} />
+      {/* History items grouped by day */}
+      <div className="space-y-5">
+        {groups.map((group) => (
+          <section key={group.key} className="space-y-2.5">
+            <h3 className="border-b border-note-yellow/40 px-1 pb-1.5 text-sm font-bold text-ink-black">
+              {dayGroupLabel(group.date, dateLocale, dayLabels)}
+            </h3>
+            {group.rows.map((item) => (
+              <HistoryRow key={item.id} item={item} />
+            ))}
+          </section>
         ))}
       </div>
 

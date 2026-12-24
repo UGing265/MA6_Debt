@@ -5,11 +5,11 @@ import { QuickDebtForm } from "@/features/transaction/components/QuickDebtForm";
 import { AdjustmentForm } from "@/features/transaction/components/AdjustmentForm";
 import { PageHeader } from "@/components/ui/page-header";
 
-import { usePrivacy } from "@/context/PrivacyContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileQuickRouteRedirect } from "../_mobile/quick-entry/MobileQuickRouteRedirect";
 
-export default function QuickDeductPage() {
-  const { tempShow } = usePrivacy();
+function QuickDeductDesktopPage() {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"quick-debt" | "adjustment">("quick-debt");
 
@@ -47,4 +47,8 @@ export default function QuickDeductPage() {
       </div>
     </div>
   );
+}
+
+export default function QuickDeductPage() {
+  return <ResponsiveSwitch mobile={<MobileQuickRouteRedirect mode="out" />} desktop={<QuickDeductDesktopPage />} />;
 }

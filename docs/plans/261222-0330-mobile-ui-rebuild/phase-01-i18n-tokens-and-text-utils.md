@@ -1,0 +1,55 @@
+# Phase 01: i18n keys, color tokens, animations, foldText
+
+## Overview
+- Worker: **cc**. Priority P1. Status pending. Effort 3h.
+- Runs in parallel with phase-02 (omp). Blocks 03..12 (they read `t.mobile.*`).
+- Adds ALL mobile copy up front so omp never waits on `i18n.ts`.
+
+## Read first
+`AGENTS.md` (Language and UI copy), `docs/systemmd/frontend/03-design-system.md` (i18n mechanism), `docs/docs/frontend/design-system.md` (palette), `frontend/src/lib/i18n.ts` (shape: `vi` object line 14, `en: I18nDictionary` line 1237), `frontend/src/app/globals.css` (`:root` ~line 40, dark block ~126, `@theme inline` ~131), mockup CSS `C:\Users\HP\ma6-ui-mock\index.html` lines 8-139.
+
+## Owned files
+- Modify: `frontend/src/lib/i18n.ts`, `frontend/src/app/globals.css`
+- Create: `frontend/src/lib/utils/foldText.ts`
+
+## Steps
+1. i18n: add a top-level `mobile` object at the end of `vi` and of `en` with exactly the keys below (vi text given, write natural en). Placeholders use `{name}`, `{count}`, `{from}`, `{to}`, `{amount}` (consumers call `.replace`). No em/en dashes. Vietnamese label for partner stays "đối tác". Correct accents.
+2. Reuse rule: keys live under `t.mobile.*` even if similar text exists elsewhere (fixed contract with omp, avoids lookup churn). Existing keys that omp reuses directly are named in each phase (for example `t.auth.*`, `t.help.*`, `t.profile.push.reminders.*`).
+3. globals.css, additive only: in `:root` AND the dark block add
+   `--amber-ink:#B45309; --amber-ring:#D97706; --money-green:#15803D; --paper-chip:#F3EBD0; --paper-line:#F1EAD2; --note-yellow-soft:#FEF3C7; --mint-soft:#DCFCE7;`
+   In `@theme inline` add `--color-amber-ink`, `--color-amber-ring`, `--color-money-green`, `--color-paper-chip`, `--color-paper-line`, `--color-note-yellow-soft`, `--color-mint-soft` mapped to those vars. Existing tokens map the rest: cream = `paper-cream`, yellow = `note-yellow`, ink = `ink-black`, gray = `pencil-gray`, red = `support-red`.
+4. globals.css animations in `@theme inline`: `--animate-mobile-pop: mobile-pop .22s cubic-bezier(.3,1.6,.6,1);` `--animate-mobile-bump: mobile-bump .16s ease-out;` `--animate-mobile-caret: mobile-caret 1.1s steps(2, jump-none) infinite;` `--animate-mobile-fade: mobile-fade .18s cubic-bezier(.23,1,.32,1);` with matching `@keyframes` (`from{transform:scale(.8)}`, `from{transform:scale(1.06)}`, `to{opacity:0}`, `from{opacity:0}`). Also `--ease-sheet: cubic-bezier(.32,.72,0,1)`. Consumers use `motion-safe:` variants.
+5. `foldText.ts`: `export function foldText(s: string): string` = NFD, strip combining marks `\u0300-\u036f`, `đ->d`, `Đ->D`, lowercase. No `"use client"`, no JSX.
+
+## i18n key list (vi)
+```
+mobile.common: back "Quay lại", close "Đóng", cancel "Hủy", save "Lưu", saving "Đang lưu", done "Xong", retry "Thử lại", loadError "Không tải được dữ liệu", seeAll "Xem tất cả", loadMore "Xem thêm", search "Tìm", noMatch "Không có kết quả nào khớp", currency "đ", default "Mặc định", optional "Không bắt buộc", edit "Sửa", delete "Xóa", deleting "Đang xóa", dragToClose "Kéo xuống để đóng", deleteDigit "Xóa một số", chooseOne "Lựa chọn", unknown "Không rõ"
+mobile.shell: mainMenu "Menu chính", home "Tổng quan", wallets "Ví", quick "Trừ nhanh", partners "Đối tác", more "Thêm", history "Lịch sử", transfer "Chuyển tiền", settings "Cài đặt", help "Hướng dẫn", hideAmounts "Che số tiền", showAmounts "Hiện số tiền", holdToPeek "Giữ để xem số tiền"
+mobile.quick: sheetLabel "Ghi giao dịch", spend "Chi", income "Thu", spendOrIncome "Chi / Thu", spendOrIncomeAria "Chi hoặc Thu", debt "Có nợ", iPaid "Tôi trả", theyPaid "Họ trả", amount "Số tiền", partner "Đối tác", wallet "Ví", fromWallet "Từ ví", toWallet "Đến ví", swapWallets "Đổi chiều hai ví", chooseWallet "Chọn ví", choosePartner "Chọn đối tác", searchPartner "Tìm đối tác", searchWallets "Tìm trong {count} ví", recentWallets "Dùng gần đây", noWalletMatch "Không có ví nào khớp", noPartnerMatch "Không có đối tác nào khớp", noWallets "Chưa có ví nào, hãy tạo ví trước", noPartners "Chưa có đối tác nào, hãy thêm đối tác trước", splitTitle "Chia thế nào?", splitHalf "Chia đôi", splitAllTheyOwe "{name} nợ hết", splitAllIOwe "Tôi nợ hết", splitCustom "Số khác", splitCustomHint "Tự gõ số nợ", theyOweMe "{name} nợ tôi", iOweThem "Tôi nợ {name}", memoLabel "Ghi chú", memoPlaceholder "Ghi chú, ví dụ: ăn trưa", transferTitle "Chuyển tiền", repayTheyPay "{name} trả nợ", repayIPay "Trả nợ cho {name}", hintSameWallet "Hai ví phải khác nhau", hintOverOutstanding "Nhiều hơn số còn nợ", hintDebtOverTotal "Số nợ lớn hơn tổng tiền", hintChooseToWallet "Chọn ví nhận", transferSaved "Đã chuyển tiền"
+mobile.home: netWorth "Tài sản ròng", receivable "Phải thu", payable "Phải trả", cashInWallets "Tiền trong ví", spentToday "Hôm nay đã chi", limitLeft "Còn {amount}", limitOver "Vượt {amount}", limitOff "Chưa bật giới hạn ngày", limitTurnOn "Bật trong Cài đặt", recent "Gần đây", noRecent "Chưa có giao dịch nào", stats "Số liệu", walletsCount "{count} ví", walletsSub "{parents} ví cha, {children} ví con", partnersCount "{count} đối tác", partnersSub "{receivable} người nợ tôi, {payable} người tôi nợ", spending "Chi tiêu", periodDay "Ngày", periodMonth "Tháng", periodQuarter "Quý", chartAria "Biểu đồ chi tiêu", daysOverLimit "{count} ngày vượt giới hạn", today "Nay", walletsSection "Ví"
+mobile.wallets: searchPlaceholder "Tìm trong {count} ví", resultCount "{count} ví", childCount "{count} ví con", hasDefault "có ví mặc định", totalBalance "Tổng số dư", totalsSub "{parents} ví cha, {children} ví con", sortNameAsc "Tên A đến Z", sortNameDesc "Tên Z đến A", sortBalanceHigh "Số dư cao", sortBalanceLow "Số dư thấp", totalChildren "Tổng {count} ví con", children "Ví con", ownBalance "Số dư riêng", parentBadge "Ví cha", childBadge "Ví con", noChildren "Chưa có ví con", empty "Chưa có ví nào", createWallet "Tạo ví", createChild "Tạo ví con", notFound "Không tìm thấy ví", actRecord "Ghi giao dịch", actTransferFrom "Chuyển tiền từ ví này", actSetDefault "Đặt làm mặc định", actUnsetDefault "Bỏ mặc định", actEdit "Sửa ví", actDelete "Xóa ví", defaultSet "Đã đặt ví mặc định", defaultUnset "Đã bỏ ví mặc định", deleteTitle "Xóa ví này?", deleteSub "Không thể hoàn tác.", deleteChildrenWarning "Ví này còn {count} ví con, hãy chuyển hoặc xóa ví con trước", deleted "Đã xóa ví"
+mobile.walletSheet: newTitle "Ví mới", editTitle "Sửa ví", name "Tên ví", namePlaceholder "ví dụ: Cà phê", group "Thuộc nhóm", noGroup "Không thuộc nhóm", chooseGroup "Chọn nhóm", description "Mô tả", create "Tạo ví", created "Đã tạo ví", updated "Đã lưu ví", nameRequired "Hãy nhập tên ví"
+mobile.partners: searchPlaceholder "Tìm đối tác", filterAll "Tất cả", filterTheyOwe "Họ nợ tôi", filterIOwe "Tôi nợ họ", theyOwe "Họ nợ tôi", iOwe "Tôi nợ họ", settled "Không có nợ", add "Thêm đối tác", empty "Chưa có đối tác nào", noMatch "Không có đối tác nào khớp", repayTheyPay "{name} trả nợ", repayIPay "Tôi trả nợ", noTransactions "Chưa có giao dịch nào với {name}", notFound "Không tìm thấy đối tác", defaultPartner "Đối tác mặc định", defaultSet "Đã đặt đối tác mặc định", defaultUnset "Đã bỏ đối tác mặc định", editAria "Sửa đối tác"
+mobile.partnerSheet: newTitle "Đối tác mới", editTitle "Sửa đối tác", name "Tên", namePlaceholder "ví dụ: Nam", theyOwe "Họ nợ tôi", iOwe "Tôi nợ họ", openingHint "Số nợ ban đầu", editHint "Đổi số này là chỉnh tay, ví không bị trừ", create "Thêm đối tác", created "Đã thêm đối tác", updated "Đã lưu đối tác", delete "Xóa đối tác", deleteTitle "Xóa đối tác này?", deleteSub "Không thể hoàn tác.", deleted "Đã xóa đối tác", nameRequired "Hãy nhập tên"
+mobile.history: searchPlaceholder "Tìm giao dịch", kindAll "Tất cả", kindOut "Chi", kindIn "Nhận", kindDebt "Có nợ", kindRepay "Trả nợ", kindMove "Chuyển tiền", tagBill "Hóa đơn", tagConsume "Tiêu dùng", tagSalary "Lương", tagHelp "Giải thích nhãn", walletFilter "Ví", allWallets "Tất cả ví", newest "Mới nhất", oldest "Cũ nhất", shown "{shown} / {total} giao dịch", noMatch "Không có giao dịch nào khớp", today "Hôm nay", yesterday "Hôm qua", moveSub "{from}, sang {to}", walletUnchanged "Ví không đổi", locked "Đã khóa", missingDebt "Thiếu số nợ"
+mobile.tx: title "Giao dịch", kind "Loại", date "Ngày", created "Tạo lúc", wallet "Ví", fromWallet "Từ ví", toWallet "Đến ví", partner "Đối tác", whoPaid "Ai trả?", total "Tổng", debtAmount "Số nợ", note "Ghi chú", lockedNote "Giao dịch đã khóa, không sửa hoặc xóa được", deleteTitle "Xóa giao dịch này?", deleteSub "Số dư ví và nợ sẽ được tính lại.", deleted "Đã xóa giao dịch", notFound "Không tìm thấy giao dịch", addDebt "Thêm thông tin nợ", editDebt "Sửa thông tin nợ"
+mobile.txSheet: editTitle "Sửa giao dịch", amountHint "Muốn đổi số tiền thì xóa giao dịch rồi ghi lại.", debtTitle "Thông tin nợ", theyOwe "Họ nợ tôi", iOwe "Tôi nợ họ", updated "Đã lưu giao dịch"
+mobile.profile: account "Tài khoản", displayName "Tên hiển thị", username "Tên dùng", email "Email", noEmail "Chưa có", memberSince "Tham gia từ", password "Mật khẩu", change "Đổi", privacy "Riêng tư và hiển thị", language "Ngôn ngữ", vietnamese "Tiếng Việt", english "English", hideAmounts "Che số tiền", dailyLimit "Giới hạn ngày", dailyLimitAmount "Mức giới hạn", notSet "Chưa đặt", notifications "Thông báo", push "Thông báo trên điện thoại", pushTest "Gửi thử thông báo", logReminder "Nhắc ghi sổ", debtReminder "Nhắc nợ", time "Giờ", weekday "Thứ", signOut "Đăng xuất", editUsername "Đổi tên dùng", editEmail "Đổi email", passwordTitle "Đổi mật khẩu", currentPassword "Mật khẩu hiện tại", newPassword "Mật khẩu mới", confirmPassword "Nhập lại", passwordMismatch "Hai mật khẩu chưa giống nhau", saved "Đã lưu"
+mobile.help: quickTitle "Hỏi nhanh", q1 "Chi và Nhận khác gì Có nợ?", a1 "Chi và Nhận chỉ đổi số dư ví. Có nợ ghi thêm ai trả và số nợ với đối tác.", q2 "Họ trả thì ví có bị trừ không?", a2 "Không. Ví giữ nguyên, chỉ ghi là bạn nợ họ. Khi nào bạn trả lại thì mới tính là chi.", q3 "Ví mặc định để làm gì?", a3 "Bấm nút giữa thanh dưới là ví đó được chọn sẵn.", guideTitle "Hướng dẫn chi tiết"
+mobile.auth: greeting "Chào bạn", loginLead "Đăng nhập để ghi chi tiêu và nợ.", createAccount "Tạo tài khoản", newPasswordTitle "Mật khẩu mới", sentTitle "Đã gửi, kiểm tra hộp thư nhé.", sentSub "Không thấy thì xem thư rác. Liên kết dùng được 1 lần.", resend "Gửi lại"
+```
+
+## Key request protocol (omp -> cc)
+omp lists any missing key as `t.mobile.<area>.<key> = "vi text"` in its handoff message; cc adds vi + en and replies "keys added". omp never edits `i18n.ts`.
+
+## Acceptance criteria
+- `en` typed from `vi` compiles (missing key = type error).
+- `grep -nP "[\x{2013}\x{2014}]" frontend/src/lib/i18n.ts` shows no new hits inside `mobile`.
+- New tokens usable as `bg-paper-chip`, `text-amber-ink`, `motion-safe:animate-mobile-pop`.
+- Desktop unchanged: only new vars/keys added.
+
+## Verify
+`cd frontend && pnpm exec tsc --noEmit && pnpm exec eslint src/lib/i18n.ts src/lib/utils/foldText.ts`
+
+## Risks / rollback
+Merge conflict on `i18n.ts` (single owner = cc, low). Rollback: revert the two files, delete `foldText.ts`.

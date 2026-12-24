@@ -58,6 +58,13 @@ Use these semantic roles before inventing new colors. Existing implementation al
 | Danger / payable | Debt Red | `#DC2626`; soft red backgrounds such as `#FEF2F2` or `#FEE2E2` | verified support token plus historical intent | Errors, destructive actions, payable or negative balances |
 | Info / secondary accent | Support Blue | `#2563EB`, `--support-blue` | verified current token | Links, info alerts, non-financial secondary actions |
 | Border | Paper edge / neutral border | `#E5E7EB` or shadcn `--border` | verified current token | Cards, inputs, table separators |
+| Active accent | Amber Ink | `#B45309`, `--amber-ink` | verified current token | Mobile active nav, links and section actions |
+| Focus and progress | Amber Ring | `#D97706`, `--amber-ring` | verified current token | Mobile focus rings, active switches, chart highlights, input caret |
+| Mobile receivable | Money Green | `#15803D`, `--money-green` | verified current token (Q8) | Mobile income and receivable amounts |
+| Mobile control surface | Paper Chip | `#F3EBD0`, `--paper-chip` | verified current token | Mobile segmented controls and chips |
+| Mobile divider | Paper Line | `#F1EAD2`, `--paper-line` | verified current token | Mobile row dividers, bottom nav border, sheet borders |
+| Mobile soft highlight | Note Yellow Soft | `#FEF3C7`, `--note-yellow-soft` | verified current token | Mobile row press and selected states, avatar backgrounds |
+| Mobile soft success | Mint Soft | `#DCFCE7`, `--mint-soft` | verified current token | Soft positive mobile backgrounds |
 
 Palette rules:
 
@@ -86,6 +93,14 @@ Palette rules:
 - Radius standard: outer containers use larger radii such as `rounded-xl` or `rounded-lg`; nested controls use slightly smaller radii such as `rounded-md` or `rounded-lg` for optical alignment.
 - Shadow standard: use soft shadows like `shadow-sm` or `shadow-md` for paper/card elevation; do not use harsh or neon shadows in financial workflows.
 - Border standard: use subtle visible borders on paper cards, forms, tables, and dialogs; avoid borders that appear only on hover and shift layout.
+
+## Mobile shell
+
+- Below `md` the desktop sidebar is hidden and the mobile shell renders instead: a top bar set with `useMobileHeader`, a 5-slot bottom nav (overview, wallets, quick entry, partners, more), and bottom sheets for the quick entry form and the more rows.
+- The centre bottom nav button opens the quick entry sheet. The more sheet rows open history, settings, help, and transfer; transfer opens the quick entry sheet in move mode.
+- `/quick-deduct` and `/transfer` open the quick entry sheet on mobile and return to `/dashboard`.
+- Desktop at `md` and above keeps the sidebar and existing layout unchanged.
+  Source: `frontend/src/app/(dashboard)/_mobile/MobileBottomNav.tsx`, `frontend/src/app/(dashboard)/_mobile/MobileMoreSheet.tsx`, `frontend/src/app/(dashboard)/_mobile/quick-entry/MobileQuickRouteRedirect.tsx`, `frontend/src/context/MobileChromeContext.tsx`
 
 ## Critical UI rules
 

@@ -16,6 +16,7 @@ Common path for every call after login: page or hook, an `api/` module, `apiFetc
 8. [Monthly stats, spending stats and daily spending limit](#8-monthly-stats-spending-stats-and-daily-spending-limit)
 9. [Push subscribe and test push](#9-push-subscribe-and-test-push)
 10. [Log reminder and debt reminder](#10-log-reminder-and-debt-reminder)
+11. [Mobile quick entry](#11-mobile-quick-entry)
 
 ## 1. Login and token refresh
 
@@ -99,7 +100,7 @@ Purpose: record one spending row and, when a partner is involved, move their bal
 8. `QuickDeductCommandHandler` resolves the default wallet and partner when missing, loads both scoped to the user (otherwise `NotFoundException`, 404), asks `TransactionLedger` for the wallet and partner deltas, adds one `Transaction` row (with `PayerMode`, `TotalAmount`, `DebtAmount`, `PartnerBalanceBefore`, `PartnerBalanceAfter`), updates `DebtPartner.Balance` when the partner delta is not 0, and saves once.
 9. The reply is 201 with the transaction and a `notification` text (partner owes you, you owe the partner, or settled). The form shows it under the button and resets.
 
-Effect by mode, link only: mode 0 changes the wallet (through the new row) and the partner balance; mode 1 changes only the partner balance and never the wallet. Numbers: [04-ledger-rules](backend/04-ledger-rules.md).
+Effect by mode, link only: mode 0 changes the wallet (through the new row) and the partner balance; mode 1 changes only the partner balance, and also adds the total to the wallet when the request sets `isRepayment`. Numbers: [04-ledger-rules](backend/04-ledger-rules.md).
 
 ```mermaid
 sequenceDiagram
@@ -155,8 +156,8 @@ Purpose: pay a debt off or receive a repayment. There is no separate repayment e
 1. `frontend/src/app/(dashboard)/partners/page.tsx` shows a repay button per partner (disabled when the balance is 0) that opens `PartnerRepaymentDialog` (`frontend/src/features/debt/components/PartnerRepaymentDialog.tsx`).
 2. The dialog picks a child wallet (the `defaultWalletId` from localStorage, else the first), an amount and a note. The default payer mode is 1 (`PartnerTra`) when the partner balance is above 0, otherwise 0 (`ToiTra`). The user can switch.
 3. Client checks: wallet required, amount above 0, a balance to repay, amount not above the outstanding absolute balance, and the chosen mode must lower the outstanding amount (`payerModeDoesNotReduce` message).
-4. It calls `useQuickDeductSubmit().mutateAsync` with `walletId`, `partnerId`, `payerMode`, `total: amount`, `debtAmount: amount` and `note: withRepayMarker(note)`. `withRepayMarker` (`features/history/utils/historyKind.ts`) prefixes `[repay]`, which history uses to show the row as a repayment.
-5. The request is `POST /api/transactions/quick-deduct`, so steps 6 to 9 of flow 3 apply unchanged. It ends in payer mode 0 or 1 as chosen: mode 1 moves only the partner balance, mode 0 also moves the wallet. Numbers: [04-ledger-rules](backend/04-ledger-rules.md).
+4. It calls `useQuickDeductSubmit().mutateAsync` with `walletId`, `partnerId`, `payerMode`, `total: amount`, `debtAmount: amount`, `isRepayment: true` and `note: withRepayMarker(note)`. `withRepayMarker` (`features/history/utils/historyKind.ts`) prefixes `[repay]`, which history uses to show the row as a repayment.
+5. The request is `POST /api/transactions/quick-deduct`, so steps 6 to 9 of flow 3 apply unchanged. It ends in payer mode 0 or 1 as chosen. Mode 1 with `isRepayment` lowers the partner balance and adds the amount to the wallet. Mode 0 lowers what the user owes and takes the amount out of the wallet. Numbers: [04-ledger-rules](backend/04-ledger-rules.md).
 6. On success the hook refreshes wallets, partners and history, and the dialog closes. On error the message shows inside the dialog.
 
 ## 6. Wallet transfer
@@ -281,4 +282,40 @@ sequenceDiagram
         S->>W: push event
         W->>W: showNotification, open url on click
     end
+```
+
+## 11. Mobile quick entry
+
+Purpose: record a spend, income, debt or repayment, or move money between wallets from the mobile quick entry sheet. It reuses the existing adjustment, quick-deduct and transfer endpoints; there are no mobile-only endpoints.
+
+1. Entry points call `openQuickEntry` from `MobileChromeContext` (`frontend/src/context/MobileChromeContext.tsx`) and store a `QuickEntryRequest` (`mode`, optional `walletId`, `partnerId` and `amount`). `MobileBottomNav` opens `mode: "out"` from its centre button; the transfer row of `MobileMoreSheet` opens `mode: "move"`; `MobileWalletActionSheet` opens spend or move with that wallet; the repay button on `MobilePartnerDetailScreen` opens `mode: "repay"` with partner and amount. On mobile, `/quick-deduct` and `/transfer` render `MobileQuickRouteRedirect`, which opens `mode: "out"` or `"move"` and replaces the route with `/dashboard`.
+2. `QuickEntrySheet` (`frontend/src/app/(dashboard)/_mobile/quick-entry/QuickEntrySheet.tsx`) is mounted once by the dashboard layout. It keeps the last request while the sheet slides out, then unmounts its body so closed sheets hold no fetches. The body loads `useWallets` and `useDebtPartners`, reads defaults with `readQuickEntryDefaults` (`defaultWalletId`, `defaultPartnerId`, `ma6.recentWalletIds`, `ma6.recentPartnerIds`), and falls back with `resolveDefaultId` (stored default, recent id, first eligible id).
+3. State lives in `frontend/src/features/transaction/model/quickEntry.ts`: `createQuickEntryState`, `flipCell`, `pressKey`, `chooseSplit`, `validateQuickEntry`, and `buildQuickEntryRequest`. Money and debt cells flip between Chi and Thu or between Tôi trả and Họ trả; split options are half, all or custom; `usePhysicalKeypad` maps physical digits and Backspace when the entry or custom split view is active.
+4. Save: `useQuickEntrySave` (`frontend/src/app/(dashboard)/_mobile/quick-entry/useQuickEntrySave.ts`) branches on the `QuickEntryApiRequest` kind:
+   - `adjustment` (`mode` `"out"` or `"in"`): `useCashAdjustmentSubmit().mutateAsync` calls `createCashAdjustment`, which sends `POST /api/transactions/adjustment` (flow 7). Direction is `Debit` for Chi and `Credit` for Thu.
+   - `quickDeduct` (`mode` `"debt"` or `"repay"`): `useQuickDeductSubmit().mutateAsync` calls `quickDeductTransaction`, which sends `POST /api/transactions/quick-deduct` (flow 3). Paying for debt uses the Tôi trả/Họ trả payer mode and the split debt amount; repay sets the payer mode from the partner balance sign, sends `isRepayment: true` and marks the note with `withRepayMarker` (flow 5).
+   - `transfer` (`mode` `"move"`): `createTransfer` (`frontend/src/features/transfers/api/transfers.ts`) sends `POST /api/transfers` with `fromWalletId`, `toWalletId`, `amount` and `note` (flow 6).
+5. Results: the adjustment and quick-deduct hooks toast success or failure and call `notifyTransactionSubmitSuccess` (`frontend/src/features/transaction/hooks/useTransactionSubmit.ts`), which triggers wallets, debt partners and history refresh; the transfer path calls the same trigger and toasts `t.mobile.quick.transferSaved`. A quick-deduct reply may include a debt `notification.message`, shown by `QuickEntrySheet` as a toast description. On success the sheet records the recent wallet (and partner for quick deduct) and closes; on failure it stays open.
+
+```mermaid
+sequenceDiagram
+    participant U as Mobile user
+    participant C as MobileChromeContext
+    participant S as QuickEntrySheet
+    participant M as quickEntry model
+    participant V as useQuickEntrySave
+    participant A as API endpoints
+    U->>C: openQuickEntry(mode)
+    C->>S: QuickEntryRequest
+    S->>M: buildQuickEntryRequest(state)
+    S->>V: save(request)
+    alt adjustment
+        V->>A: POST /api/transactions/adjustment
+    else quick deduct or repay
+        V->>A: POST /api/transactions/quick-deduct
+    else transfer
+        V->>A: POST /api/transfers
+    end
+    A-->>S: ok, optional notification
+    S->>C: closeQuickEntry()
 ```
