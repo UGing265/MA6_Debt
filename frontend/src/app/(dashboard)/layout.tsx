@@ -333,7 +333,8 @@ const DashboardLayoutContent = ({
       <MobileMoreSheet />
       <QuickEntrySheet />
 
-      <Toaster />
+      {/* On phones, keep toasts above the fixed bottom nav (64px + border + home bar). */}
+      <Toaster mobileOffset={{ bottom: "calc(76px + env(safe-area-inset-bottom, 0px))" }} />
     </div>
   );
 };
