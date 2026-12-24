@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useLanguage } from "@/context/LanguageContext";
 import { LoginForm } from "@/features/auth/components/LoginForm";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileLoginScreen } from "./_mobile/MobileLoginScreen";
 
-export default function LoginPage() {
+function LoginDesktopPage() {
   const { t } = useLanguage();
 
   return (
@@ -24,4 +26,8 @@ export default function LoginPage() {
       </div>
     </div>
   );
+}
+
+export default function LoginPage() {
+  return <ResponsiveSwitch mobile={<MobileLoginScreen />} desktop={<LoginDesktopPage />} />;
 }

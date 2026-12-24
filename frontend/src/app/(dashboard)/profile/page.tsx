@@ -27,9 +27,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { usePrivacy } from "@/context/PrivacyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { supportedLocales } from "@/lib/i18n";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileSettingsScreen } from "./_mobile/MobileSettingsScreen";
 import { PushSettingsCard } from "@/features/push/components/PushSettingsCard";
 
-export default function ProfilePage() {
+function ProfileDesktopPage() {
   const { hideAmount, toggleHideAmount } = usePrivacy();
   const { locale, setLocale, t, dateLocale } = useLanguage();
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -63,7 +65,8 @@ export default function ProfilePage() {
         setDailyLimitEnabled(preferences.dailySpendingLimitEnabled);
         setDailyLimitAmount(preferences.dailySpendingLimitAmount ? String(preferences.dailySpendingLimitAmount) : "");
       } catch {
-        toast.error(tRef.current.profile.toast.loadFailed);
+        // Phone hard load mounts this tree briefly before the mobile one: avoid a duplicate toast.
+        if (window.matchMedia("(min-width: 768px)").matches) toast.error(tRef.current.profile.toast.loadFailed);
       } finally {
         setIsLoading(false);
       }
@@ -477,4 +480,8 @@ export default function ProfilePage() {
       </Dialog>
     </div>
   );
+}
+
+export default function ProfilePage() {
+  return <ResponsiveSwitch mobile={<MobileSettingsScreen />} desktop={<ProfileDesktopPage />} />;
 }

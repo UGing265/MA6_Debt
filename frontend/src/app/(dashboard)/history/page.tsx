@@ -7,8 +7,10 @@ import { PageHeader } from "@/components/ui/page-header";
 
 import { usePrivacy } from "@/context/PrivacyContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileHistoryScreen } from "./_mobile/MobileHistoryScreen";
 
-export default function HistoryPage() {
+function HistoryDesktopPage() {
   const { tempShow } = usePrivacy();
   const { t } = useLanguage();
   return (
@@ -22,4 +24,8 @@ export default function HistoryPage() {
       </Suspense>
     </div>
   );
+}
+
+export default function HistoryPage() {
+  return <ResponsiveSwitch mobile={<MobileHistoryScreen />} desktop={<HistoryDesktopPage />} />;
 }

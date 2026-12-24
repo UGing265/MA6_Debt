@@ -10,8 +10,10 @@ import {
 } from "@/components/ui/accordion";
 import { Wallet, Users, Zap, ArrowLeftRight, CheckCircle2, AlertCircle, Info, BookOpen } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileHelpScreen } from "./_mobile/MobileHelpScreen";
 
-export default function HelpPage() {
+function HelpDesktopPage() {
   const { t } = useLanguage();
 
   return (
@@ -259,4 +261,8 @@ export default function HelpPage() {
       </div>
     </div>
   );
+}
+
+export default function HelpPage() {
+  return <ResponsiveSwitch mobile={<MobileHelpScreen />} desktop={<HelpDesktopPage />} />;
 }

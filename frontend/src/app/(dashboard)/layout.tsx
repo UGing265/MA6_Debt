@@ -20,10 +20,14 @@ import {
   HelpCircle,
   Eye,
   EyeOff,
-  MoreHorizontal,
 } from "lucide-react";
 import { PrivacyProvider, usePrivacy } from "@/context/PrivacyContext";
 import { useLanguage } from "@/context/LanguageContext";
+import { MobileChromeProvider } from "@/context/MobileChromeContext";
+import { MobileTopBar } from "./_mobile/MobileTopBar";
+import { MobileBottomNav } from "./_mobile/MobileBottomNav";
+import { MobileMoreSheet } from "./_mobile/MobileMoreSheet";
+import { QuickEntrySheet } from "./_mobile/quick-entry/QuickEntrySheet";
 
 type NavItem = {
   key: keyof typeof navTextMap;
@@ -214,18 +218,7 @@ const DashboardLayoutContent = ({
   t: ReturnType<typeof useLanguage>["t"];
 }) => {
   const { hideAmount, tempShow } = usePrivacy();
-  const [isMoreOpen, setIsMoreOpen] = React.useState(false);
 
-  React.useEffect(() => {
-    if (isMoreOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isMoreOpen]);
 
   // Clone element to pass a prop. This updates the element reference, which forces React to re-render in-place without remounting!
   const renderedChildren = React.useMemo(() => {
@@ -320,13 +313,7 @@ const DashboardLayoutContent = ({
       </aside>
 
       <div className={`min-h-screen transition-all duration-300 ${isSidebarOpen ? "md:ml-[225px]" : "ml-0"}`}>
-        <header className="sticky top-0 z-20 h-14 border-b border-note-yellow/20 bg-[#FFFBEB]/95 backdrop-blur flex items-center px-4 md:px-6 justify-between md:justify-start">
-          <div className="flex md:hidden items-center gap-2">
-            <div className="h-8 w-8 rounded-xl bg-note-yellow text-ink-black flex items-center justify-center font-bold text-sm">
-              {t.dashboard.shell.g}
-            </div>
-            <span className="font-bold text-ink-black text-lg">{t.dashboard.shell.appName}</span>
-          </div>
+        <header className="sticky top-0 z-20 h-14 border-b border-note-yellow/20 bg-[#FFFBEB]/95 backdrop-blur hidden md:flex items-center px-4 md:px-6 justify-between md:justify-start">
           <button
             type="button"
             aria-label={isSidebarOpen ? t.a11y.closeSidebar : t.a11y.openSidebar}
@@ -338,172 +325,13 @@ const DashboardLayoutContent = ({
 
           <PrivacyQuickToggle />
         </header>
-        <main className="p-4 pb-28 md:p-6 md:pb-6">{renderedChildren}</main>
+        <MobileTopBar />
+        <main className="px-4 pt-1 pb-[calc(96px+env(safe-area-inset-bottom))] md:p-6 md:pb-6">{renderedChildren}</main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="md:hidden fixed bottom-1 left-2 right-2 z-40 bg-white rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.08)] flex items-center justify-between px-1 h-16">
-        {[
-          { key: "dashboard", href: "/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
-          { key: "wallets", href: "/wallets", icon: <Wallet2 className="h-5 w-5" /> },
-          { key: "quickDeduct", href: "/quick-deduct", icon: <Zap className="h-6 w-6" />, center: true },
-          { key: "partners", href: "/partners", icon: <Users className="h-5 w-5" /> },
-          { key: "more", href: "#", icon: <MoreHorizontal className="h-5 w-5" />, isMore: true },
-        ].map((item) => {
-          if (item.center) {
-            return (
-              <Link key={String(item.key)} href={item.href} scroll={false} className="relative -top-5 flex flex-col items-center group z-40">
-                <div className="h-14 w-14 rounded-full bg-note-yellow text-ink-black flex items-center justify-center shadow-lg border-4 border-[#FFFBEB] transform transition-transform duration-200 group-active:scale-95">
-                  {item.icon}
-                </div>
-              </Link>
-            )
-          }
-
-          if (item.isMore) {
-            return (
-              <button
-                key={String(item.key)}
-                type="button"
-                onClick={() => setIsMoreOpen((prev) => !prev)}
-                className={`flex flex-col items-center justify-center w-[4.5rem] h-full gap-1 transition-colors cursor-pointer ${
-                  isMoreOpen ? "text-[#D97706]" : "text-pencil-gray hover:text-ink-black"
-                }`}
-              >
-                <div className={`transition-transform duration-200 ${isMoreOpen ? "-translate-y-0.5" : ""}`}>
-                  {item.icon}
-                </div>
-                <span className={`text-[10px] font-medium leading-none ${isMoreOpen ? "opacity-100" : "opacity-80"}`}>
-                  {t.nav.more}
-                </span>
-              </button>
-            )
-          }
-
-          const active = isActive(pathname, null, item.href);
-
-          return (
-            <Link
-              key={String(item.key)}
-              href={item.href}
-              scroll={false}
-              className={`flex flex-col items-center justify-center w-[4.5rem] h-full gap-1 transition-colors ${
-                active ? "text-[#D97706]" : "text-pencil-gray hover:text-ink-black"
-              }`}
-            >
-              <div className={`transition-transform duration-200 ${active ? "-translate-y-0.5" : ""}`}>
-                {item.icon}
-              </div>
-              <span className={`text-[10px] font-medium leading-none ${active ? "opacity-100" : "opacity-80"}`}>
-                {t.nav[item.key as keyof typeof t.nav]}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Mobile Bottom Sheet Overlay Backdrop */}
-      {isMoreOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm transition-opacity duration-300"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setIsMoreOpen(false);
-          }}
-        />
-      )}
-
-      {/* Mobile Bottom Sheet Menu container */}
-      <div
-        className={`md:hidden fixed bottom-0 left-0 right-0 z-[60] bg-[#FFFBEB] rounded-t-3xl border-t border-note-yellow/20 shadow-2xl p-6 pb-8 transition-transform duration-300 transform ${
-          isMoreOpen ? "translate-y-0" : "translate-y-full"
-        }`}
-        onClick={(e) => e.stopPropagation()}
-        style={{ maxHeight: "80vh", overflowY: "auto" }}
-      >
-        {/* Pull handle bar */}
-        <div className="mx-auto w-12 h-1.5 bg-pencil-gray/20 rounded-full mb-6" />
-
-        <h3 className="text-lg font-bold text-ink-black mb-4 text-center">{t.dashboard.shell.menu}</h3>
-
-        <div className="space-y-3">
-          {[
-            {
-              key: "transfer",
-              description: t.nav.internalTransfer,
-              href: "/transfer",
-              icon: <ArrowLeftRight className="h-5 w-5 text-[#D97706]" />,
-            },
-            {
-              key: "history",
-              description: t.nav.transactionHistory,
-              href: "/history",
-              icon: <Clock3 className="h-5 w-5 text-[#D97706]" />,
-            },
-            {
-              key: "help",
-              description: t.nav.help,
-              href: "/help",
-              icon: <HelpCircle className="h-5 w-5 text-[#D97706]" />,
-            },
-            {
-              key: "profile",
-              description: t.nav.profileSettings,
-              href: "/profile",
-              icon: <Settings className="h-5 w-5 text-[#D97706]" />,
-            },
-          ].map((item) => {
-            const active = isActive(pathname, null, item.href);
-            return (
-              <Link
-                key={String(item.key)}
-                href={item.href}
-                onClick={() => setIsMoreOpen(false)}
-                className={`flex items-center gap-4 p-4 rounded-2xl border transition-all duration-200 ${
-                  active
-                    ? "bg-note-yellow/20 border-note-yellow/40 shadow-sm"
-                    : "bg-white border-gray-100 hover:bg-note-yellow/5"
-                }`}
-              >
-                <div className="flex-shrink-0 p-3 rounded-xl bg-note-yellow/10">
-                  {item.icon}
-                </div>
-                <div className="flex-1 text-left">
-                  <p className="font-semibold text-sm text-ink-black">{t.nav[item.key as keyof typeof t.nav]}</p>
-                  <p className="text-xs text-pencil-gray mt-0.5">{item.description}</p>
-                </div>
-                <svg
-                  className="h-5 w-5 text-pencil-gray/40"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsMoreOpen(false);
-              onSignOut();
-            }}
-            className="flex w-full items-center gap-4 p-4 rounded-2xl border border-red-100 bg-red-50/50 hover:bg-red-50 transition-colors mt-6 cursor-pointer"
-          >
-            <div className="flex-shrink-0 p-3 rounded-xl bg-red-100/50">
-              <LogOut className="h-5 w-5 text-red-600" />
-            </div>
-            <div className="flex-1 text-left">
-              <p className="font-semibold text-sm text-red-600">{t.dashboard.shell.signOut}</p>
-              <p className="text-xs text-red-600/70 mt-0.5">{t.dashboard.shell.logOutDescription}</p>
-            </div>
-          </button>
-        </div>
-      </div>
+      <MobileBottomNav />
+      <MobileMoreSheet />
+      <QuickEntrySheet />
 
       <Toaster />
     </div>
@@ -587,16 +415,18 @@ export default function DashboardLayout({
 
   return (
     <PrivacyProvider>
-      <DashboardLayoutContent
-        isSidebarOpen={isSidebarOpen}
-        setIsSidebarOpen={setIsSidebarOpen}
-        displayName={displayName}
-        pathname={pathname}
-        onSignOut={handleSignOut}
-        t={t}
-      >
-        {children}
-      </DashboardLayoutContent>
+      <MobileChromeProvider>
+        <DashboardLayoutContent
+          isSidebarOpen={isSidebarOpen}
+          setIsSidebarOpen={setIsSidebarOpen}
+          displayName={displayName}
+          pathname={pathname}
+          onSignOut={handleSignOut}
+          t={t}
+        >
+          {children}
+        </DashboardLayoutContent>
+      </MobileChromeProvider>
     </PrivacyProvider>
   );
 }

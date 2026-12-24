@@ -11,10 +11,12 @@ import { ArrowLeft, WalletIcon } from "lucide-react";
 import { getUserPreferences, updateDefaultWallet } from "@/features/user/api/userApi";
 import { WalletHeader, WalletOverviewCard, ChildWalletList, WalletDialogs } from "@/features/wallet/components/WalletDetail";
 import { useLanguage } from "@/context/LanguageContext";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileWalletDetailScreen } from "../_mobile/MobileWalletDetailScreen";
 
 const isMountedRef = { current: true };
 
-export default function WalletDetailPage() {
+function WalletDetailDesktopPage() {
   const params = useParams();
   const walletId = params.id as string;
   const { data: wallets, isLoading, error, refetch } = useWallets();
@@ -207,4 +209,8 @@ export default function WalletDetailPage() {
       />
     </div>
   );
+}
+
+export default function WalletDetailPage() {
+  return <ResponsiveSwitch mobile={<MobileWalletDetailScreen />} desktop={<WalletDetailDesktopPage />} />;
 }

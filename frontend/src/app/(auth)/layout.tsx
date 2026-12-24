@@ -13,12 +13,12 @@ export default function AuthLayout({
   const { t } = useLanguage();
 
   return (
-    <div 
-      className="relative min-h-screen flex flex-col items-center justify-center p-4 font-quicksand"
+    <div
+      className="flex min-h-dvh flex-col font-quicksand md:relative md:min-h-screen md:items-center md:justify-center md:p-4"
       style={{ backgroundColor: '#FFFBEB' }}
     >
-      {/* Brand Logo & Slogan Header pushed higher up */}
-      <div className="sm:absolute sm:top-10 flex flex-col items-center mb-6 sm:mb-0">
+      {/* Brand Logo & Slogan Header pushed higher up (md+ only; phones render their own brand block) */}
+      <div className="hidden md:absolute md:top-10 md:flex md:flex-col md:items-center">
         <Link href="/" className="flex flex-col items-center group cursor-pointer">
           <img
             src="/MA6.png"
@@ -32,13 +32,7 @@ export default function AuthLayout({
       </div>
 
       {/* Centered Auth Form Card */}
-      <div 
-        className="w-full max-w-md p-8 rounded-2xl shadow-lg border z-10 sm:mt-16"
-        style={{ 
-          backgroundColor: '#FFFDF5',
-          borderColor: 'rgba(31, 41, 55, 0.12)'
-        }}
-      >
+      <div className="w-full md:z-10 md:mt-16 md:max-w-md md:rounded-2xl md:border md:border-[rgba(31,41,55,0.12)] md:bg-[#FFFDF5] md:p-8 md:shadow-lg">
         {children}
       </div>
       <Toaster />

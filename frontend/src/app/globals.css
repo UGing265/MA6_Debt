@@ -42,6 +42,15 @@
     --ink-black: #1F2937;
     --pencil-gray: #4B5563;
 
+    /* Mobile Theme Colors */
+    --amber-ink: #B45309;
+    --amber-ring: #D97706;
+    --money-green: #15803D;
+    --paper-chip: #F3EBD0;
+    --paper-line: #F1EAD2;
+    --note-yellow-soft: #FEF3C7;
+    --mint-soft: #DCFCE7;
+
     /* 
      * Brand Colors - Yellow First Token Map
      * -------------------------------------
@@ -126,6 +135,13 @@
     --paper-cream: #FFFBEB;
     --note-yellow: #FCD34D;
     --ink-black: #1F2937;
+    --amber-ink: #B45309;
+    --amber-ring: #D97706;
+    --money-green: #15803D;
+    --paper-chip: #F3EBD0;
+    --paper-line: #F1EAD2;
+    --note-yellow-soft: #FEF3C7;
+    --mint-soft: #DCFCE7;
 }
 
 @theme inline {
@@ -171,6 +187,22 @@
     --color-note-yellow: var(--note-yellow);
     --color-ink-black: var(--ink-black);
     --color-pencil-gray: var(--pencil-gray);
+
+    /* Mobile Tokens */
+    --color-amber-ink: var(--amber-ink);
+    --color-amber-ring: var(--amber-ring);
+    --color-money-green: var(--money-green);
+    --color-paper-chip: var(--paper-chip);
+    --color-paper-line: var(--paper-line);
+    --color-note-yellow-soft: var(--note-yellow-soft);
+    --color-mint-soft: var(--mint-soft);
+
+    /* Mobile Motion */
+    --animate-mobile-pop: mobile-pop .22s cubic-bezier(.3,1.6,.6,1);
+    --animate-mobile-bump: mobile-bump .16s ease-out;
+    --animate-mobile-caret: mobile-caret 1.1s steps(2, jump-none) infinite;
+    --animate-mobile-fade: mobile-fade .18s cubic-bezier(.23,1,.32,1);
+    --ease-sheet: cubic-bezier(.32,.72,0,1);
 
     /* Brand Tokens */
     --color-brand-yellow: var(--brand-yellow);
@@ -240,6 +272,42 @@
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@keyframes mobile-pop {
+    from {
+        transform: scale(.8);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes mobile-bump {
+    from {
+        transform: scale(1.06);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+@keyframes mobile-caret {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes mobile-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
     }
 }
 

@@ -15,12 +15,14 @@ import {
 } from "@/features/wallet/components/WalletsPage";
 import { PageHeader } from "@/components/ui/page-header";
 import { useLanguage } from "@/context/LanguageContext";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobileWalletsScreen } from "./_mobile/MobileWalletsScreen";
 
 type SortOption = "name-asc" | "name-desc" | "balance-high" | "balance-low";
 
 import { usePrivacy } from "@/context/PrivacyContext";
 
-export default function WalletsPage() {
+function WalletsDesktopPage() {
   const { tempShow } = usePrivacy();
   const { t } = useLanguage();
   const [isCreateParentOpen, setIsCreateParentOpen] = React.useState(false);
@@ -236,3 +238,7 @@ export default function WalletsPage() {
 
 // Import needed for getUserPreferences
 import { getUserPreferences } from "@/features/user/api/userApi";
+
+export default function WalletsPage() {
+  return <ResponsiveSwitch mobile={<MobileWalletsScreen />} desktop={<WalletsDesktopPage />} />;
+}

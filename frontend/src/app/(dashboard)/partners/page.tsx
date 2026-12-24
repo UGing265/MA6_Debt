@@ -23,12 +23,14 @@ import type { DebtPartner } from "@/features/debt/types/debtPartner";
 import { getUserPreferences, updateDefaultPartner } from "@/features/user/api/userApi";
 import { PageHeader } from "@/components/ui/page-header";
 import { useLanguage } from "@/context/LanguageContext";
+import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
+import { MobilePartnersScreen } from "./_mobile/MobilePartnersScreen";
 
 const isMountedRef = { current: true };
 
 import { usePrivacy } from "@/context/PrivacyContext";
 
-export default function PartnersPage() {
+function PartnersDesktopPage() {
   const { t } = useLanguage();
   const { tempShow } = usePrivacy();
   const { partners, isLoading, error, createPartner, updatePartner, removePartner } = useDebtPartners();
@@ -189,9 +191,6 @@ export default function PartnersPage() {
                   <CardContent className="p-3 md:p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className={`h-12 w-12 rounded-full flex items-center justify-center font-bold text-xl ${isDefault ? "bg-yellow-400 text-yellow-900" : "bg-note-yellow/25 text-note-yellow"}`}>
-                          {partner.name.charAt(0).toUpperCase()}
-                        </div>
                         <div className="flex items-center gap-2">
                           <p className="text-3xl font-semibold text-ink-black">{partner.name}</p>
                           {isDefault && (
@@ -346,4 +345,8 @@ export default function PartnersPage() {
       </Dialog>
     </div>
   );
+}
+
+export default function PartnersPage() {
+  return <ResponsiveSwitch mobile={<MobilePartnersScreen />} desktop={<PartnersDesktopPage />} />;
 }
