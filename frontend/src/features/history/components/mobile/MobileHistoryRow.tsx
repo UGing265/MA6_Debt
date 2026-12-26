@@ -4,6 +4,8 @@ import { AlertCircle, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, HandCoins, Lo
 import { MobileListRow } from "@/components/mobile/MobileListRow";
 import { useLanguage } from "@/context/LanguageContext";
 import { useMobileAmount } from "@/hooks/useMobileAmount";
+import { GroupGlyph } from "@/features/spending-groups/components/GroupGlyph";
+import { TransactionGroupTag } from "@/features/spending-groups/components/TransactionGroupTag";
 import { PayerMode, type HistoryDto } from "../../types/history";
 import {
   getHistoryKindTag,
@@ -53,7 +55,8 @@ export function MobileHistoryRow({ item }: MobileHistoryRowProps) {
     salary: h.tagSalary,
   };
 
-  const title = stripRepayMarker(item.note) || kindLabels[kind];
+  const adjustment = Boolean(item.isBalanceAdjustment);
+  const title = adjustment ? t.spendingGroups.detail.adjustmentTitle : stripRepayMarker(item.note) || kindLabels[kind];
   const unknown = t.mobile.common.unknown;
   const subText = formatSub(display.sub, h.moveSub, unknown);
 
@@ -69,10 +72,11 @@ export function MobileHistoryRow({ item }: MobileHistoryRowProps) {
   const sub = (
     <span className="flex items-center gap-1.5">
       <span className="min-w-0 truncate">{subText}</span>
+      <TransactionGroupTag item={item} className="flex-none text-xs" />
       {payerLabel && (
         <span className={`${chip} bg-amber-100 text-amber-900`}>{payerLabel}</span>
       )}
-      {tag && <span className={`${chip} ${getHistoryKindTagClasses(tag)}`}>{tagLabels[tag]}</span>}
+      {tag && !item.spendingGroupName && <span className={`${chip} ${getHistoryKindTagClasses(tag)}`}>{tagLabels[tag]}</span>}
       {missingDebt && (
         <span className={`${chip} inline-flex items-center gap-1 bg-amber-100 text-amber-900`}>
           <AlertCircle className="size-3.5" aria-hidden />
@@ -87,7 +91,7 @@ export function MobileHistoryRow({ item }: MobileHistoryRowProps) {
 
   return (
     <MobileListRow
-      avatar={<KindIcon aria-hidden />}
+      avatar={adjustment ? <GroupGlyph adjustment /> : <KindIcon aria-hidden />}
       title={title}
       sub={sub}
       value={`${display.sign}${withCurrency(display.amount)}`}

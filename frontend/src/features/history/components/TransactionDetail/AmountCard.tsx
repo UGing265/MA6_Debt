@@ -48,6 +48,10 @@ export const AmountCard: React.FC<AmountCardProps> = ({
     amountColor = "text-pencil-gray";
   }
 
+  if (transaction.isBalanceAdjustment) {
+    amountColor = "text-ink-black";
+  }
+
   let transferLabel = "";
   if (incomingTransfer) {
     transferLabel = t.history.page.row.transferIn;

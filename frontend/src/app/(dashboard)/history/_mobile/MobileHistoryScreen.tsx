@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { MobileEmptyText } from "@/components/mobile/MobileGroup";
+import { MobileChips } from "@/components/mobile/MobileChips";
 import { MobileSearchField } from "@/components/mobile/MobileSearchField";
 import { useLanguage } from "@/context/LanguageContext";
 import { useMobileHeader } from "@/context/MobileChromeContext";
 import { MobileHistoryDayGroups } from "@/features/history/components/mobile/MobileHistoryDayGroups";
+import { GroupStats } from "@/features/spending-groups/components/GroupStats";
 import { MobileHistoryFilters } from "./MobileHistoryFilters";
 import { useMobileHistoryList } from "./useMobileHistoryList";
 
@@ -17,6 +19,7 @@ export function MobileHistoryScreen() {
   const h = t.mobile.history;
   const [query, setQuery] = useState("");
   const [walletId, setWalletId] = useState("");
+  const [view, setView] = useState<"day" | "group">("day");
   const list = useMobileHistoryList(query, walletId);
   const { state, visible, filter } = list;
 
@@ -51,8 +54,33 @@ export function MobileHistoryScreen() {
     );
   }
 
+  const viewTabs = (
+    <div className="mb-3">
+      <MobileChips
+        variant="seg"
+        label={t.spendingGroups.stats.tabs}
+        value={view}
+        onChange={setView}
+        options={[
+          { value: "day", label: t.spendingGroups.stats.byDay },
+          { value: "group", label: t.spendingGroups.stats.byGroup },
+        ]}
+      />
+    </div>
+  );
+
+  if (view === "group") {
+    return (
+      <div>
+        {viewTabs}
+        <GroupStats mobile />
+      </div>
+    );
+  }
+
   return (
     <div>
+      {viewTabs}
       <MobileSearchField value={query} onChange={setQuery} placeholder={h.searchPlaceholder} label={h.searchPlaceholder} />
       <MobileHistoryFilters
         filter={filter}

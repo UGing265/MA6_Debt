@@ -7,6 +7,7 @@ import { HistoryDto, TransferDirection, PayerMode } from "../types/history";
 import { getHistoryKindTag, getHistoryKindTagClasses, stripRepayMarker } from "../utils/historyKind";
 import { getHistoryAmountDisplay } from "../utils/historyAmount";
 import { formatVnd, cn } from "@/lib/utils";
+import { TransactionGroupTag } from "@/features/spending-groups/components/TransactionGroupTag";
 import { useLanguage } from "@/context/LanguageContext";
 
 type HistoryRowProps = {
@@ -29,6 +30,10 @@ const getPayerModeTag = (payerMode: PayerMode | null, t: ReturnType<typeof useLa
 const getAmountPresentation = (item: HistoryDto) => {
   const rawAmount = item.amount ?? 0;
   const { amount, isWalletUnchanged } = getHistoryAmountDisplay(item);
+
+  if (item.isBalanceAdjustment) {
+    return { amount, sign: rawAmount >= 0 ? "+" : "-", colorClass: "text-ink-black font-bold", isWalletUnchanged: false };
+  }
 
   if (item.transferId != null) {
     const incoming = item.transferDirection === TransferDirection.Incoming;
@@ -73,7 +78,8 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({ item }) => {
   const payerModeTag = getPayerModeTag(payerMode, t);
   const historyKindTag = getHistoryKindTag(item);
   const historyKindLabel = historyKindTag ? t.history.page.kindTags[historyKindTag] : null;
-  const title = stripRepayMarker(item.note) || t.history.page.row.transaction;
+  const isAdjustment = Boolean(item.isBalanceAdjustment);
+  const title = isAdjustment ? t.spendingGroups.detail.adjustmentTitle : stripRepayMarker(item.note) || t.history.page.row.transaction;
   const dateLabel = formatHistoryDate(item.transactionDate || item.createdAt, dateLocale);
   const { amount: absAmount, sign, colorClass: amountColor, isWalletUnchanged } = getAmountPresentation(item);
 
@@ -119,6 +125,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({ item }) => {
               ) : null}
             </div>
             <p className="text-xs font-medium text-pencil-gray truncate">{item.walletName ?? t.wallets.page.title} • {dateLabel}</p>
+            <TransactionGroupTag item={item} className="text-xs" />
             {missingDebtAmount ? (
               <div className="flex items-center gap-1 mt-1 text-xs font-semibold text-amber-700">
                 <AlertCircle className="h-3.5 w-3.5" />
@@ -154,6 +161,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({ item }) => {
           <span className="ml-2">• {dateLabel}</span>
           {isTransfer ? <span className={`ml-2 font-semibold ${direction === TransferDirection.Incoming ? "text-green-600" : "text-red-600"}`}>• {transferLabel}</span> : null}
         </p>
+        <TransactionGroupTag item={item} className="text-xs" />
       </div>
 
       {amountBlock}

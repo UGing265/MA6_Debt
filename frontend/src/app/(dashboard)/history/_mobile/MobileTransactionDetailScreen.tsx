@@ -13,6 +13,7 @@ import { useMobileAmount } from "@/hooks/useMobileAmount";
 import { PayerMode } from "@/features/history/types/history";
 import { stripRepayMarker } from "@/features/history/utils/historyKind";
 import { getMobileHistoryDisplay, getMobileHistoryKind } from "@/features/history/utils/mobileHistoryKind";
+import { MobileGroupRows } from "./MobileGroupRows";
 import { MobileDebtInfoSheet } from "./MobileDebtInfoSheet";
 import { MobileEditTransactionSheet } from "./MobileEditTransactionSheet";
 import { useMobileTransaction } from "./useMobileTransaction";
@@ -54,7 +55,7 @@ export function MobileTransactionDetailScreen() {
   const display = getMobileHistoryDisplay(item);
   const h = t.mobile.history;
   const kindLabel = { out: h.kindOut, in: h.kindIn, debt: h.kindDebt, repay: h.kindRepay, move: h.kindMove }[kind];
-  const title = stripRepayMarker(item.note) || kindLabel;
+  const title = item.isBalanceAdjustment ? t.spendingGroups.detail.adjustmentTitle : stripRepayMarker(item.note) || kindLabel;
   const toneClass = { danger: "text-support-red", success: "text-money-green", none: "" }[display.tone ?? "none"];
   const fmtDate = (value: string) => {
     const d = new Date(value);
@@ -84,7 +85,7 @@ export function MobileTransactionDetailScreen() {
       </div>
 
       <MobileGroup>
-        <MobileValueRow label={q.kind} value={kindLabel} />
+        {!item.isBalanceAdjustment && <MobileValueRow label={q.kind} value={kindLabel} />}
         <MobileValueRow label={q.date} value={fmtDate(item.transactionDate)} />
         <MobileValueRow label={q.created} value={fmtDate(item.createdAt)} />
         {isTransfer ? (
@@ -109,6 +110,8 @@ export function MobileTransactionDetailScreen() {
           </div>
         </MobileGroup>
       )}
+
+      <MobileGroupRows transaction={item} onUpdated={tx.setTransaction} />
 
       {!isTransfer && (
         <MobileGroup>

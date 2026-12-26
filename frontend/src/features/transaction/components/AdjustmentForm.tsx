@@ -14,6 +14,7 @@ import { AdjustmentDirection } from "../types/transaction";
 import type { Wallet } from "@/features/wallet/types/wallet";
 import { WalletSelect } from "./QuickDebt/WalletSelect";
 import { useLanguage } from "@/context/LanguageContext";
+import { SpendingGroupField } from "@/features/spending-groups/components/SpendingGroupField";
 
 type AdjustmentFormInput = z.infer<typeof AdjustmentSchema>;
 
@@ -54,6 +55,7 @@ const handleNumericKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 export const AdjustmentForm = () => {
   const { t } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [groupId, setGroupId] = useState<string | null>(null);
   const { data: wallets, isLoading: walletsLoading, error: walletsError } = useWallets();
   const cashAdjustmentSubmit = useCashAdjustmentSubmit({
     showSuccessToast: false,
@@ -105,9 +107,11 @@ export const AdjustmentForm = () => {
     setIsSubmitting(true);
     try {
       const payload = mapAdjustmentToPayload(values);
-      await cashAdjustmentSubmit.mutateAsync(payload);
+      const spendingGroupId = values.direction === AdjustmentDirection.Debit ? (groupId ?? undefined) : undefined;
+      await cashAdjustmentSubmit.mutateAsync({ ...payload, spendingGroupId });
       toast.success(t.toast.adjustmentSubmitted);
       form.reset(defaultValues);
+      setGroupId(null);
     } catch (error: unknown) {
       const parsedError = parseErrorResponse(error);
       const normalizeFieldKey = (field: string) => field.replace(/[^a-z0-9]/gi, "").toLowerCase();
@@ -217,6 +221,9 @@ export const AdjustmentForm = () => {
         disabled={isSubmitting}
         error={form.formState.errors.walletId?.message}
       />
+      {form.watch("direction") === AdjustmentDirection.Debit && (
+        <SpendingGroupField value={groupId} onChange={setGroupId} />
+      )}
       {/* Note */}
       <div className="space-y-1.5">
         <label className="block text-left text-xs font-medium text-pencil-gray">

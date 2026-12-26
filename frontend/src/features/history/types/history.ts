@@ -32,6 +32,13 @@ export interface HistoryDto {
   payerMode?: PayerMode | null;
   totalAmount?: number | null;
   debtAmount?: number | null;
+
+  // Spending group
+  spendingGroupId?: string | null;
+  spendingGroupName?: string | null;
+  spendingGroupIcon?: string | null;
+  spendingGroupColor?: number | null;
+  isBalanceAdjustment?: boolean;
 }
 
 // Helper to format wallet display: "Ví Con (Ví Cha)"

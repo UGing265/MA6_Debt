@@ -22,6 +22,7 @@ import {
   FormSubmitButton,
 } from "./QuickDebt";
 import { useLanguage } from "@/context/LanguageContext";
+import { SpendingGroupField } from "@/features/spending-groups/components/SpendingGroupField";
 
 const buildQuickDebtFormSchema = (messages: {
   wallet: string;
@@ -50,6 +51,7 @@ export function QuickDebtForm() {
   const { t } = useLanguage();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState<string | null>(null);
+  const [groupId, setGroupId] = useState<string | null>(null);
   const { data: wallets, isLoading: isWalletsLoading } = useWallets();
   const { partners, isLoading: isPartnersLoading } = useDebtPartners();
   const quickDeductSubmit = useQuickDeductSubmit({
@@ -153,10 +155,12 @@ export function QuickDebtForm() {
         ...mappedPayload,
         payerMode: mappedPayload.payerMode ?? PayerMode.ToiTra,
         note: values.note?.trim() || undefined,
+        spendingGroupId: values.payerMode === PayerMode.ToiTra ? (groupId ?? undefined) : undefined,
       });
 
       toast.success(t.toast.transactionRecorded);
       setNotificationMessage(response.notification?.message ?? null);
+      setGroupId(null);
       form.reset({
         walletId: getDefaultWalletId(),
         total: 0,
@@ -245,6 +249,8 @@ export function QuickDebtForm() {
         disabled={isSubmitting}
         error={form.formState.errors.debtAmount?.message}
       />
+
+      {payerMode === PayerMode.ToiTra && <SpendingGroupField value={groupId} onChange={setGroupId} />}
 
       <NoteInput
         value={form.watch("note") ?? ""}

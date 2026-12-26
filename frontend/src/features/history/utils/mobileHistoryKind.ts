@@ -60,10 +60,11 @@ export const getMobileHistoryDisplay = (item: HistoryDto): MobileHistoryDisplay 
   }
 
   const positive = (item.amount ?? 0) >= 0;
+  const signedTone = positive ? "success" : "danger";
   return {
     amount,
     sign: positive ? "+" : "-",
-    tone: positive ? "success" : "danger",
+    tone: item.isBalanceAdjustment ? undefined : signedTone,
     walletUnchanged: false,
     sub,
   };

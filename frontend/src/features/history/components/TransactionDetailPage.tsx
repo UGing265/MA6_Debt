@@ -21,6 +21,7 @@ import {
   EditTransactionDialog,
   DeleteTransactionDialog,
   DebtDialog,
+  GroupCard,
 } from "./TransactionDetail";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -272,6 +273,8 @@ export const TransactionDetailPage: React.FC = () => {
 
         <TransferDetailsCard transaction={transaction} />
       </div>
+
+      <GroupCard transaction={transaction} onUpdated={setTransaction} />
 
       {/* Dialogs */}
       <EditTransactionDialog
