@@ -1,3 +1,5 @@
+using Application.Common.Interfaces;
+using Application.Common.Security;
 using Application.Features.Reminders;
 
 namespace API.BackgroundServices
@@ -26,6 +28,8 @@ namespace API.BackgroundServices
                 {
                     using var scope = _scopeFactory.CreateScope();
                     await scope.ServiceProvider.GetRequiredService<ReminderService>().RunAsync(stoppingToken);
+                    await scope.ServiceProvider.GetRequiredService<IApplicationDbContext>()
+                        .DeleteOldAsync(DateTime.UtcNow, stoppingToken);
                 }
                 catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {

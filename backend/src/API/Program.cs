@@ -1,4 +1,5 @@
 using API.Auth;
+using API.Middleware;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.JsonWebTokens;
@@ -58,6 +59,7 @@ namespace API
             });
 
             builder.Services.AddControllers();
+            builder.Services.AddAuthorization(AuthPolicies.Register);
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
@@ -146,6 +148,17 @@ namespace API
                 {
                     logger.LogInformation("Created the local test account {Username}", DevelopmentTestAccount.Username);
                 }
+
+                if (env.IsDevelopment()
+                    && DevelopmentTestAccount.EnsureAdminCreated(dbContext, scope.ServiceProvider.GetRequiredService<IPasswordHasher>()))
+                {
+                    logger.LogInformation("Created the local admin account {Username}", DevelopmentTestAccount.AdminUsername);
+                }
+
+                if (AdminBootstrap.Apply(dbContext, builder.Configuration["Admin:Username"]))
+                {
+                    logger.LogInformation("Marked the configured account as admin");
+                }
             }
 
             // Configure the HTTP request pipeline.
@@ -188,6 +201,7 @@ namespace API
             app.UseExceptionHandler();
 
             app.UseAuthentication();
+            app.UseMiddleware<ActiveUserMiddleware>();
             app.UseAuthorization();
 
 

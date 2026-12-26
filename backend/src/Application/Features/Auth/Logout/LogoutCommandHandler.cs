@@ -1,4 +1,6 @@
 using Application.Common.Interfaces;
+using Application.Common.Security;
+using Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,6 +33,7 @@ public class LogoutCommandHandler : IRequestHandler<LogoutCommand>
         if (storedToken is not null)
         {
             storedToken.RevokedAt = now;
+            _dbContext.LogActivity(storedToken.UserId, ActivityType.Logout, request.Device);
             await _dbContext.SaveChangesAsync(cancellationToken);
         }
     }

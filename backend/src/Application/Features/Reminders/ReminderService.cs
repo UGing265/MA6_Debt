@@ -44,7 +44,7 @@ namespace Application.Features.Reminders
 
             var users = await _context.Users
                 .AsNoTracking()
-                .Where(u => u.LogReminderEnabled || u.DebtReminderEnabled)
+                .Where(u => u.LockedAt == null && (u.LogReminderEnabled || u.DebtReminderEnabled))
                 .ToListAsync(cancellationToken);
 
             foreach (var user in users)

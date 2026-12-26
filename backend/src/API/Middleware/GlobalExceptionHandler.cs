@@ -66,6 +66,26 @@ namespace API.Middleware
                 await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
                 return true;
             }
+            else if (exception is ForbiddenException forbiddenException)
+            {
+                _logger.LogWarning("Forbidden: {Message}", forbiddenException.Message);
+
+                httpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+
+                var response = new ValidationErrorResponse
+                {
+                    Type = "https://tools.ietf.org/html/rfc7231#section-6.5.3",
+                    Title = "Forbidden",
+                    Status = StatusCodes.Status403Forbidden,
+                    Errors = new Dictionary<string, string[]>
+                    {
+                        { "Forbidden", new string[] { forbiddenException.Message } }
+                    }
+                };
+
+                await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
+                return true;
+            }
             else if (exception is NotFoundException notFoundException)
             {
                 _logger.LogWarning("Resource not found: {Message}", notFoundException.Message);
