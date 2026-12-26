@@ -18,9 +18,9 @@ export const RootAuthGate = ({ children }: RootAuthGateProps) => {
     let isActive = true;
 
     refreshSession().then(
-      () => {
+      (session) => {
         if (isActive) {
-          router.replace("/dashboard");
+          router.replace(session.isAdmin ? "/admin" : "/dashboard");
         }
       },
       () => {

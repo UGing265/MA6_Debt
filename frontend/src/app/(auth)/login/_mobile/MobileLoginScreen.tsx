@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useLanguage } from "@/context/LanguageContext";
 import { login } from "@/features/auth/api/auth";
+import { isInvalidCredentialsError, isLockedAccountError } from "@/features/admin/utils/lockedAccount";
 import { createLoginSchema } from "@/features/auth/types/auth";
 import { MobileTextField } from "@/components/mobile/MobileTextField";
 import { AuthAltLink, AuthPrimaryButton, MobileAuthFrame } from "../../_mobile/MobileAuthFrame";
@@ -20,9 +21,21 @@ export function MobileLoginScreen() {
     initial: { username: "", password: "" },
     schema,
     onSubmit: async (data) => {
-      await login(data);
-      toast.success(t.toast.loginSuccess);
-      router.push("/dashboard");
+      try {
+        const result = await login(data);
+        toast.success(t.toast.loginSuccess);
+        router.push(result.isAdmin ? "/admin" : "/dashboard");
+      } catch (error: unknown) {
+        if (isLockedAccountError(error)) {
+          toast.error(t.admin.loginLocked);
+          return;
+        }
+        if (isInvalidCredentialsError(error)) {
+          toast.error(t.auth.login.invalidCredentials);
+          return;
+        }
+        throw error;
+      }
     },
   });
   const copy = t.auth.login;
