@@ -3,6 +3,9 @@ using API.Middleware;
 using Application.Common;
 using Application.Features.Transactions;
 using Application.Features.Transactions.CashAdjustment;
+using Application.Features.Transactions.ChangeSpendingGroup;
+using Application.Features.Transactions.GetSpendingByGroup;
+using Application.Features.Transactions.SetBalanceAdjustment;
 using Application.Features.Transactions.DeleteTransaction;
 using Application.Features.Transactions.GetDailySpendingLimit;
 using Application.Features.Transactions.GetMonthlyStats;
@@ -23,7 +26,7 @@ namespace API.Controllers
     /// Controller for transaction operations implementing US-03 Quick Deduct and US-04 Debt Notification.
     /// </summary>
     [ApiController]
-    [Authorize]
+    [Authorize(Policy = API.Auth.AuthPolicies.Member)]
     [Route("api/[controller]")]
     public class TransactionsController : ControllerBase
     {
@@ -56,7 +59,8 @@ namespace API.Controllers
                 DebtAmount = request.DebtAmount,
                 IsRepayment = request.IsRepayment,
                 Note = request.Note,
-                TransactionDate = request.TransactionDate
+                TransactionDate = request.TransactionDate,
+                SpendingGroupId = request.SpendingGroupId
             };
 
             var result = await _mediator.Send(command);
@@ -82,7 +86,8 @@ namespace API.Controllers
                 Direction = request.Direction,
                 Amount = request.Amount,
                 Note = request.Note,
-                TransactionDate = request.TransactionDate
+                TransactionDate = request.TransactionDate,
+                SpendingGroupId = request.SpendingGroupId
             };
 
             var result = await _mediator.Send(command);
@@ -144,6 +149,48 @@ namespace API.Controllers
             };
 
             var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Set or clear the spending group of a transaction. Allowed in a locked month: no balance changes.
+        /// </summary>
+        [HttpPut("{id:guid}/spending-group")]
+        [ProducesResponseType(typeof(TransactionDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<TransactionDto>> ChangeSpendingGroup(Guid id, [FromBody] ChangeSpendingGroupRequest request)
+        {
+            var result = await _mediator.Send(new ChangeSpendingGroupCommand
+            {
+                Id = id,
+                UserId = GetCurrentUserId(),
+                SpendingGroupId = request.SpendingGroupId
+            });
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Mark a transaction as a balance adjustment, or clear the mark. Rejected for rows with a partner and for transfers.
+        /// </summary>
+        [HttpPut("{id:guid}/balance-adjustment")]
+        [ProducesResponseType(typeof(TransactionDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<TransactionDto>> SetBalanceAdjustment(Guid id, [FromBody] SetBalanceAdjustmentRequest request)
+        {
+            var result = await _mediator.Send(new SetBalanceAdjustmentCommand
+            {
+                Id = id,
+                UserId = GetCurrentUserId(),
+                IsBalanceAdjustment = request.IsBalanceAdjustment
+            });
+
             return Ok(result);
         }
 
@@ -218,6 +265,26 @@ namespace API.Controllers
                 Period = period,
                 // Same caps as the chart's range picker: 90 days, 24 months, 12 quarters.
                 Limit = Math.Clamp(limit, 1, period switch { "month" => 24, "quarter" => 12, _ => 90 })
+            });
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Spending of one month (UTC+7) split by big group and group.
+        /// </summary>
+        /// <param name="month">Month as YYYY-MM. Defaults to the current month.</param>
+        [HttpGet("spending-stats/by-group")]
+        [ProducesResponseType(typeof(SpendingByGroupDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<SpendingByGroupDto>> GetSpendingByGroup([FromQuery] string? month)
+        {
+            var result = await _mediator.Send(new GetSpendingByGroupQuery
+            {
+                UserId = GetCurrentUserId(),
+                Month = month
             });
 
             return Ok(result);

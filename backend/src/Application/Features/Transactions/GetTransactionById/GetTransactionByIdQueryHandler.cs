@@ -37,7 +37,9 @@ namespace Application.Features.Transactions.GetTransactionById
                     t.CreatedAt,
                     t.PayerMode,
                     t.TotalAmount,
-                    t.DebtAmount
+                    t.DebtAmount,
+                    t.SpendingGroupId,
+                    t.IsBalanceAdjustment
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -95,8 +97,11 @@ namespace Application.Features.Transactions.GetTransactionById
                 CreatedAt = rawData.CreatedAt,
                 PayerMode = (PayerMode?)rawData.PayerMode,
                 TotalAmount = rawData.TotalAmount,
-                DebtAmount = rawData.DebtAmount
+                DebtAmount = rawData.DebtAmount,
+                SpendingGroupId = rawData.SpendingGroupId,
+                IsBalanceAdjustment = rawData.IsBalanceAdjustment
             };
+            await _context.FillAsync(new[] { transaction }, cancellationToken);
 
             // Check for transfer
             var transfer = await _context.Transfers

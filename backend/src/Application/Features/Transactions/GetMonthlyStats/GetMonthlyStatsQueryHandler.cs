@@ -48,9 +48,8 @@ namespace Application.Features.Transactions.GetMonthlyStats
                     Month = monthStartLocal.ToString("yyyy-MM"),
                     MonthLabel = monthStartLocal.ToString("MM/yy"),  // Format: 01/26, 02/26...
                     // Return absolute values for display
-                    Expense = Math.Abs(cashFlow.Where(t => t.Amount < 0).Sum(t => t.Amount)),
-                    // A partner paying or repaying is never income, including old PartnerTra rows saved with a positive amount.
-                    Income = cashFlow.Where(t => t.Amount > 0 && t.PayerMode != (int)PayerMode.PartnerTra).Sum(t => t.Amount),
+                    Expense = Math.Abs(cashFlow.Where(SpendingRules.IsSpending).Sum(t => t.Amount)),
+                    Income = cashFlow.Where(SpendingRules.IsIncome).Sum(t => t.Amount),
                     DebtIncrease = CalculateDebtIncrease(monthTransactions),
                     DebtDecrease = CalculateDebtDecrease(monthTransactions)
                 };
@@ -62,11 +61,7 @@ namespace Application.Features.Transactions.GetMonthlyStats
 
         private const int LocalOffsetHours = 7;
 
-        /// <summary>Both legs of a wallet transfer, by the notes CreateTransferCommandHandler writes.</summary>
-        private static bool IsTransfer(Domain.Entities.Transaction t) =>
-            t.Note != null
-            && (t.Note.StartsWith("Transfer to ", StringComparison.OrdinalIgnoreCase)
-                || t.Note.StartsWith("Transfer from ", StringComparison.OrdinalIgnoreCase));
+        private static bool IsTransfer(Domain.Entities.Transaction t) => SpendingRules.IsTransferLeg(t);
 
         private decimal CalculateDebtIncrease(List<Domain.Entities.Transaction> transactions)
         {

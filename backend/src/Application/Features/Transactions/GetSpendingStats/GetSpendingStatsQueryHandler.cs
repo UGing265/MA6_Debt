@@ -53,10 +53,8 @@ namespace Application.Features.Transactions.GetSpendingStats
                 .Where(t => t.Amount < 0)
                 .ToListAsync(cancellationToken);
 
-            // 3. Filter out internal transfers (notes starting with "Transfer to ")
-            var expenses = transactions
-                .Where(t => t.Note == null || !t.Note.StartsWith("Transfer to ", StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            // 3. Keep spending only: no outgoing transfers, no balance adjustments
+            var expenses = transactions.Where(SpendingRules.IsSpending).ToList();
 
             // 4. Pre-populate chronological intervals and group
             var statsDict = new Dictionary<string, decimal>();

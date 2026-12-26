@@ -1,5 +1,6 @@
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
+using Application.Features.SpendingGroups;
 using Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -85,6 +86,14 @@ namespace Application.Features.Transactions.QuickDeduct
             var walletDelta = TransactionLedger.WalletDelta(request.PayerMode, request.Total, request.IsRepayment);
             var partnerDelta = TransactionLedger.PartnerDelta(request.PayerMode, request.DebtAmount);
 
+            // A group is kept only on spending rows, and only when it is the user's own and active.
+            Guid? spendingGroupId = null;
+            if (request.SpendingGroupId.HasValue && walletDelta < 0)
+            {
+                spendingGroupId = (await SpendingGroupRules.RequireAssignableAsync(
+                    _context, request.UserId, request.SpendingGroupId.Value, cancellationToken)).Id;
+            }
+
             // Create transaction
             var transaction = new Transaction
             {
@@ -95,6 +104,7 @@ namespace Application.Features.Transactions.QuickDeduct
                 Note = request.Note,
                 TransactionDate = request.TransactionDate ?? DateTime.UtcNow,
                 CreatedAt = DateTime.UtcNow,
+                SpendingGroupId = spendingGroupId,
                 // US-03 audit fields
                 PayerMode = (int)request.PayerMode,
                 TotalAmount = request.Total,
@@ -128,8 +138,10 @@ namespace Application.Features.Transactions.QuickDeduct
                 CreatedAt = transaction.CreatedAt,
                 PayerMode = (PayerMode?)transaction.PayerMode,
                 TotalAmount = transaction.TotalAmount,
-                DebtAmount = transaction.DebtAmount
+                DebtAmount = transaction.DebtAmount,
+                SpendingGroupId = transaction.SpendingGroupId
             };
+            await _context.FillAsync(new[] { transactionDto }, cancellationToken);
 
             var notification = partner != null 
                 ? BuildDebtNotification(partner, partnerBalanceAfter)

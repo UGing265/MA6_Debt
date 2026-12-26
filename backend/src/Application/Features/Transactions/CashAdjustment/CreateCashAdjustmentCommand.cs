@@ -39,6 +39,11 @@ namespace Application.Features.Transactions.CashAdjustment
         /// Optional transaction date (defaults to UtcNow).
         /// </summary>
         public DateTime? TransactionDate { get; set; }
+
+        /// <summary>
+        /// Optional spending group. Only stored for a debit.
+        /// </summary>
+        public Guid? SpendingGroupId { get; set; }
     }
     
     /// <summary>
