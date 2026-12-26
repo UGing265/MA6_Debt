@@ -18,6 +18,9 @@ namespace Persistence.Data
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
         public DbSet<PushSubscription> PushSubscriptions { get; set; }
+        public DbSet<SpendingBigGroup> SpendingBigGroups { get; set; }
+        public DbSet<SpendingGroup> SpendingGroups { get; set; }
+        public DbSet<ActivityLog> ActivityLogs { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -132,6 +135,48 @@ namespace Persistence.Data
                 user.Property(u => u.DebtReminderDay).HasDefaultValue(DayOfWeek.Sunday);
                 user.Property(u => u.DebtReminderTime).HasDefaultValue(new TimeOnly(9, 0));
                 user.Property(u => u.DebtReminderLastSentOn).IsConcurrencyToken();
+            });
+
+            modelBuilder.Entity<User>(user =>
+            {
+                user.Property(u => u.IsAdmin).HasDefaultValue(false);
+                user.Property(u => u.LastSeenPage).HasMaxLength(20);
+                user.Property(u => u.LastSeenDevice).HasMaxLength(20);
+            });
+
+            modelBuilder.Entity<Transaction>(tx =>
+            {
+                tx.Property(t => t.IsBalanceAdjustment).HasDefaultValue(false);
+                tx.HasOne(t => t.SpendingGroup)
+                    .WithMany()
+                    .HasForeignKey(t => t.SpendingGroupId)
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            modelBuilder.Entity<SpendingBigGroup>(big =>
+            {
+                big.Property(b => b.Name).HasMaxLength(40);
+                big.HasOne(b => b.User).WithMany().HasForeignKey(b => b.UserId).OnDelete(DeleteBehavior.Cascade);
+                big.HasIndex(b => new { b.UserId, b.Name }).IsUnique();
+            });
+
+            modelBuilder.Entity<SpendingGroup>(group =>
+            {
+                group.Property(g => g.Name).HasMaxLength(40);
+                group.Property(g => g.Icon).HasMaxLength(20);
+                group.HasOne(g => g.User).WithMany().HasForeignKey(g => g.UserId).OnDelete(DeleteBehavior.Cascade);
+                group.HasOne(g => g.BigGroup).WithMany(b => b.Groups).HasForeignKey(g => g.BigGroupId).OnDelete(DeleteBehavior.Cascade);
+                group.HasIndex(g => new { g.UserId, g.Name }).IsUnique();
+            });
+
+            modelBuilder.Entity<ActivityLog>(log =>
+            {
+                log.Property(l => l.Type).HasConversion<string>().HasMaxLength(20);
+                log.Property(l => l.Device).HasMaxLength(20);
+                log.Property(l => l.Page).HasMaxLength(20);
+                log.HasOne(l => l.User).WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
+                log.HasIndex(l => l.CreatedAt);
+                log.HasIndex(l => new { l.UserId, l.CreatedAt });
             });
 
             modelBuilder.Entity<DebtPartner>().HasQueryFilter(dp => !dp.IsDeleted);

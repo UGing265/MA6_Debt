@@ -22,6 +22,49 @@ namespace Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Entities.ActivityLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Device")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("device");
+
+                    b.Property<string>("Page")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("page");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_activity_logs");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_activity_logs_created_at");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_activity_logs_user_id_created_at");
+
+                    b.ToTable("activity_logs", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.DebtPartner", b =>
                 {
                     b.Property<Guid>("Id")
@@ -207,6 +250,105 @@ namespace Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.SpendingBigGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Color")
+                        .HasColumnType("integer")
+                        .HasColumnName("color");
+
+                    b.Property<bool>("CountsTowardDailyLimit")
+                        .HasColumnType("boolean")
+                        .HasColumnName("counts_toward_daily_limit");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_archived");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_spending_big_groups");
+
+                    b.HasIndex("UserId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_spending_big_groups_user_id_name");
+
+                    b.ToTable("spending_big_groups", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.SpendingGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BigGroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("big_group_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("icon");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_archived");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_spending_groups");
+
+                    b.HasIndex("BigGroupId")
+                        .HasDatabaseName("ix_spending_groups_big_group_id");
+
+                    b.HasIndex("UserId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_spending_groups_user_id_name");
+
+                    b.ToTable("spending_groups", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -225,6 +367,12 @@ namespace Persistence.Migrations
                     b.Property<decimal?>("DebtAmount")
                         .HasColumnType("numeric")
                         .HasColumnName("debt_amount");
+
+                    b.Property<bool>("IsBalanceAdjustment")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_balance_adjustment");
 
                     b.Property<string>("Note")
                         .HasColumnType("text")
@@ -246,6 +394,10 @@ namespace Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("payer_mode");
 
+                    b.Property<Guid?>("SpendingGroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("spending_group_id");
+
                     b.Property<decimal?>("TotalAmount")
                         .HasColumnType("numeric")
                         .HasColumnName("total_amount");
@@ -263,6 +415,9 @@ namespace Persistence.Migrations
 
                     b.HasIndex("PartnerId")
                         .HasDatabaseName("ix_transactions_partner_id");
+
+                    b.HasIndex("SpendingGroupId")
+                        .HasDatabaseName("ix_transactions_spending_group_id");
 
                     b.HasIndex("WalletId")
                         .HasDatabaseName("ix_transactions_wallet_id");
@@ -378,6 +533,30 @@ namespace Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("email");
 
+                    b.Property<bool>("IsAdmin")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_admin");
+
+                    b.Property<DateTime?>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<string>("LastSeenDevice")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("last_seen_device");
+
+                    b.Property<string>("LastSeenPage")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("last_seen_page");
+
+                    b.Property<DateTime?>("LockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_at");
+
                     b.Property<bool>("LogReminderEnabled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -455,6 +634,18 @@ namespace Persistence.Migrations
                     b.ToTable("wallets", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.ActivityLog", b =>
+                {
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_activity_logs_users_user_id");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.DebtPartner", b =>
                 {
                     b.HasOne("Domain.Entities.User", "User")
@@ -503,6 +694,39 @@ namespace Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.SpendingBigGroup", b =>
+                {
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_spending_big_groups_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.SpendingGroup", b =>
+                {
+                    b.HasOne("Domain.Entities.SpendingBigGroup", "BigGroup")
+                        .WithMany("Groups")
+                        .HasForeignKey("BigGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_spending_groups_spending_big_groups_big_group_id");
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_spending_groups_users_user_id");
+
+                    b.Navigation("BigGroup");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.Transaction", b =>
                 {
                     b.HasOne("Domain.Entities.DebtPartner", "Partner")
@@ -510,6 +734,12 @@ namespace Persistence.Migrations
                         .HasForeignKey("PartnerId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_transactions_debt_partners_partner_id");
+
+                    b.HasOne("Domain.Entities.SpendingGroup", "SpendingGroup")
+                        .WithMany()
+                        .HasForeignKey("SpendingGroupId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_transactions_spending_groups_spending_group_id");
 
                     b.HasOne("Domain.Entities.Wallet", "Wallet")
                         .WithMany("Transactions")
@@ -519,6 +749,8 @@ namespace Persistence.Migrations
                         .HasConstraintName("fk_transactions_wallets_wallet_id");
 
                     b.Navigation("Partner");
+
+                    b.Navigation("SpendingGroup");
 
                     b.Navigation("Wallet");
                 });
@@ -576,6 +808,11 @@ namespace Persistence.Migrations
             modelBuilder.Entity("Domain.Entities.DebtPartner", b =>
                 {
                     b.Navigation("Transactions");
+                });
+
+            modelBuilder.Entity("Domain.Entities.SpendingBigGroup", b =>
+                {
+                    b.Navigation("Groups");
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>
