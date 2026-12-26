@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function AuthLayout({
