@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Plus, Wallet as WalletIcon } from "lucide-react";
 import { MobileEmptyText, MobileGroup, MobileSectionHeader } from "@/components/mobile/MobileGroup";
@@ -9,6 +9,7 @@ import { MobileListRow } from "@/components/mobile/MobileListRow";
 import { useLanguage } from "@/context/LanguageContext";
 import { useMobileHeader } from "@/context/MobileChromeContext";
 import type { Wallet } from "@/features/wallet/types/wallet";
+import { MobileAdjustBalanceSheet } from "./MobileAdjustBalanceSheet";
 import { MobileWalletActionSheet, useWalletActionItems } from "./MobileWalletActionSheet";
 import { MobileWalletDeleteConfirm } from "./MobileWalletDeleteConfirm";
 import { MobileWalletFormSheet } from "./MobileWalletFormSheet";
@@ -33,6 +34,7 @@ export function MobileWalletDetailScreen() {
   const walletId = useParams().id as string;
   const { wallets, isLoading, error, refetch, defaultWalletId, setDefault, childrenOf, fmt } = useMobileWalletsData();
   const sheets = useWalletSheets();
+  const [adjust, setAdjust] = useState<{ open: boolean; wallet: Wallet | null }>({ open: false, wallet: null });
 
   const wallet = wallets.find((w) => w.id === walletId);
   const children = childrenOf(walletId);
@@ -56,6 +58,7 @@ export function MobileWalletDetailScreen() {
     onToggleDefault: (w: Wallet, on: boolean) => void setDefault(on ? w.id : null),
     onEdit: sheets.openEdit,
     onDelete: sheets.openDelete,
+    onAdjust: (w: Wallet) => setAdjust({ open: true, wallet: w }),
   };
   const ownItems = useWalletActionItems(wallet ?? { id: "", name: "", balance: 0 }, defaultWalletId === walletId, handlers);
 
@@ -101,10 +104,19 @@ export function MobileWalletDetailScreen() {
           <span className={pill}>{isParent ? q.parentBadge : (parent?.name ?? q.childBadge)}</span>
           {defaultWalletId === walletId && <span className={pill}>{t.mobile.common.default}</span>}
           {hasDefaultChild && <span className={pill}>{q.hasDefault}</span>}
+          {isParent && (
+            <button
+              type="button"
+              onClick={() => handlers.onAdjust(wallet)}
+              className="ml-auto h-9 cursor-pointer rounded-full bg-ink-black/10 px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-amber-ink"
+            >
+              {t.spendingGroups.walletAdjust.action}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => sheets.openEdit(wallet)}
-            className="ml-auto h-9 cursor-pointer rounded-full bg-ink-black px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-amber-ink"
+            className={`${isParent ? "" : "ml-auto "}h-9 cursor-pointer rounded-full bg-ink-black px-4 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-amber-ink`}
           >
             {t.mobile.common.edit}
           </button>
@@ -143,6 +155,11 @@ export function MobileWalletDetailScreen() {
         isDefault={sheets.action.wallet?.id === defaultWalletId}
         fmt={fmt}
         {...handlers}
+      />
+      <MobileAdjustBalanceSheet
+        open={adjust.open}
+        onOpenChange={(open) => setAdjust((s) => ({ ...s, open }))}
+        wallet={adjust.wallet}
       />
       <MobileWalletFormSheet
         open={sheets.form.open}
