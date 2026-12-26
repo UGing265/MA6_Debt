@@ -36,4 +36,5 @@ export interface LoginResponse {
   token?: string;
   expiration?: string;
   refreshToken?: string;
+  isAdmin?: boolean;
 }

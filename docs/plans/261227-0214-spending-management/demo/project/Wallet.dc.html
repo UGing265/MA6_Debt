@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ví</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B45309;outline-offset:2px}
+a{color:#1F2937}a:hover{color:#B45309}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; color: #1F2937; background: #FFFBEB; font-family: Quicksand, sans-serif; font-weight: 600; line-height: 1.5">
+<div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M15 5l-7 7 7 7"></path></svg><h1 style="margin: 0; font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: 28px; line-height: 40px">Tiền mặt</h1></div>
+<div style="padding: 18px 20px; border-radius: 24px; background: #FCD34D"><div style="font-size: 15px">Số dư</div><div style="font-size: 36px; line-height: 46px; font-weight: 700">{{ balance }}</div><div style="margin-top: 14px; display: flex; gap: 8px"><button type="button" onClick="{{ open }}" style="height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15px; font-weight: 700; color: #FFFFFF; background: #1F2937">Điều chỉnh</button><div style="height: 44px; padding: 0 18px; border-radius: 22px; display: flex; align-items: center; font-size: 15px; font-weight: 700; background: rgba(255,255,255,0.6)">Sửa ví</div></div></div>
+<div style="border-radius: 20px; background: #FFFFFF; overflow: hidden"><div style="width: 100%; min-height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; text-align: left"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z"></path></svg>Đặt làm ví mặc định</div><div style="width: 100%; min-height: 56px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; text-align: left; border-top: 1px solid #F1EAD2; color: #DC2626"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"></path></svg>Xóa ví</div></div>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; color: #15803D">{{ toast }}</div></sc-if>
+</div>
+<div style="flex: none; height: 68px; background: #FFFFFF; border-top: 1px solid #F1EAD2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+<div style="padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 700; text-decoration: none; color: #4B5563"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"></path></svg>Trang chủ</div>
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 700; text-decoration: none; color: #B45309"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 6h16v14H3zM3 6l12-3v3M15 13h4"></path></svg>Ví</div>
+<div style="padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 700; text-decoration: none; color: #1F2937"><span style="width: 52px; height: 52px; border-radius: 50%; background: #FCD34D; display: grid; place-items: center"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg></span></div>
+<div style="padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 700; text-decoration: none; color: #4B5563"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Lịch sử</div>
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 13px; font-weight: 700; text-decoration: none; color: #4B5563"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M5 12v.1M12 12v.1M19 12v.1"></path></svg>Thêm</div>
+</div>
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Điều chỉnh số dư" style="position: absolute; inset: 0; box-sizing: border-box; padding: 16px; background: #FFFBEB; display: flex; flex-direction: column">
+<div style="display: flex; margin-left: -10px"><button type="button" onClick="{{ close }}" aria-label="Đóng" style="width: 44px; height: 44px; padding: 0; display: grid; place-items: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px"><h2 style="margin: 0; font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: 26px; line-height: 34px; text-align: center">{{ name }} thật sự còn bao nhiêu?</h2><div style="font-size: 44px; line-height: 56px; font-weight: 700; color: {{ bigTone }}; font-variant-numeric: tabular-nums">{{ big }}</div><div aria-live="polite" style="height: 36px; padding: 0 16px; border-radius: 18px; display: flex; align-items: center; font-size: 15px; font-weight: 700; background: {{ hintBg }}; color: {{ hintFg }}">{{ hint }}</div></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+<button type="button" onClick="{{ k.press }}" aria-label="{{ k.aria }}" style="height: 48px; border-radius: 12px; font-size: 22px; font-weight: 700; background: transparent">{{ k.label }}</button>
+</sc-for>
+</div>
+<div style="height: 12px"></div>
+<button type="button" onClick="{{ save }}" disabled="{{ cannot }}" style="flex: none; width: 100%; height: 56px; border-radius: 20px; font-size: 18px; font-weight: 700; background: #FCD34D; opacity: {{ opacity }}">Lưu</button>
+</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ask":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { id: null, real: null, toast: '', wallets: [['cash', 'Tiền mặt', 1250000], ['bank', 'Ngân hàng', 8400000]] }; }
+  renderVals() {
+    const s = this.state, set = (x) => this.setState(x), vnd = (n) => n.toLocaleString('vi-VN') + ' ₫';
+    const w = s.wallets.find((x) => x[0] === s.id) || s.wallets[0], typed = s.real !== null, diff = typed ? s.real - w[2] : 0;
+    const put = (n) => n <= 99999999999 && set({ real: n });
+    return {
+      asking: !!s.id, name: w[1], balance: vnd(w[2]), total: vnd(s.wallets.reduce((a, x) => a + x[2], 0)), toast: s.toast,
+      kids: s.wallets.map((x) => ({ name: x[1], text: vnd(x[2]), label: 'Điều chỉnh ' + x[1], open: () => set({ id: x[0], real: null, toast: '' }) })),
+      open: () => set({ id: 'cash', real: null, toast: '' }), close: () => set({ id: null }),
+      big: vnd(typed ? s.real : w[2]), bigTone: typed ? '#1F2937' : '#A8A29E', plain: w[2].toLocaleString('vi-VN'), realText: typed ? s.real.toLocaleString('vi-VN') : '',
+      type: (e) => { const t = e.target.value.replace(/\D/g, ''); t ? put(Number(t)) : set({ real: null }); },
+      // The first key replaces the old balance instead of appending to it
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'].map((k) => ({ label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Xóa một số' : k, press: () => put(k === 'del' ? Math.floor((typed ? s.real : w[2]) / 10) : Number((typed ? s.real : '') + k)) })),
+      hint: !typed ? 'App đang ghi số này' : !diff ? 'Khớp với app' : (diff < 0 ? 'Ít hơn app ' : 'Nhiều hơn app ') + vnd(Math.abs(diff)), hintBg: diff ? '#FEF3C7' : '#F3EBD0', hintFg: diff ? '#92400E' : '#4B5563',
+      cannot: !diff, opacity: diff ? 1 : 0.45,
+      save: () => diff && set({ wallets: s.wallets.map((x) => (x[0] === w[0] ? [x[0], x[1], s.real] : x)), id: null, toast: 'Đã sửa số dư ' + w[1] })
+    };
+  }
+}
+</script>
+</body>
+</html>

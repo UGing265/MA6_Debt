@@ -117,5 +117,5 @@ export function useMobileTransaction(id: string) {
     [transaction, run, t.mobile.tx.deleted]
   );
 
-  return { transaction, loading, error, busy, reload: load, saveEdit, saveDebt, remove };
+  return { transaction, setTransaction, loading, error, busy, reload: load, saveEdit, saveDebt, remove };
 }

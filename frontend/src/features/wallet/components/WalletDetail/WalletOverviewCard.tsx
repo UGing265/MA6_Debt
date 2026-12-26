@@ -3,7 +3,7 @@
 import React from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { DollarSign, Pencil, Star } from "lucide-react";
+import { DollarSign, Pencil, Scale, Star } from "lucide-react";
 import type { Wallet } from "@/features/wallet/types/wallet";
 import { formatVnd } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
@@ -13,6 +13,7 @@ interface WalletOverviewCardProps {
   childWallets: Wallet[];
   defaultWalletId: string;
   onEdit: () => void;
+  onAdjust: () => void;
   onSetDefault: (walletId: string) => void;
   onClearDefault: () => void;
 }
@@ -22,6 +23,7 @@ export const WalletOverviewCard: React.FC<WalletOverviewCardProps> = ({
   childWallets,
   defaultWalletId,
   onEdit,
+  onAdjust,
   onSetDefault,
   onClearDefault,
 }) => {
@@ -71,6 +73,16 @@ export const WalletOverviewCard: React.FC<WalletOverviewCardProps> = ({
                   {t.wallets.page.detail.hasDefault}
                 </div>
               )}
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-note-yellow text-ink-black hover:bg-note-yellow/10"
+                data-testid="adjust-wallet-button"
+                onClick={onAdjust}
+              >
+                <Scale className="mr-1 h-4 w-4" />
+                {t.spendingGroups.walletAdjust.action}
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"

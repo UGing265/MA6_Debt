@@ -7,3 +7,4 @@ export { NoteCard } from "./NoteCard";
 export { EditTransactionDialog } from "./EditTransactionDialog";
 export { DeleteTransactionDialog } from "./DeleteTransactionDialog";
 export { DebtDialog } from "./DebtDialog";
+export { GroupCard } from "./GroupCard";

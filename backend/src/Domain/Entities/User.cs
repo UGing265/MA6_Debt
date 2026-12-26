@@ -46,6 +46,18 @@ namespace Domain.Entities
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        public bool IsAdmin { get; set; }
+
+        /// <summary>Set while an admin has locked the account.</summary>
+        public DateTime? LockedAt { get; set; }
+
+        public DateTime? LastSeenAt { get; set; }
+
+        /// <summary>One of the page keys the web app sends, never a URL.</summary>
+        public string? LastSeenPage { get; set; }
+
+        public string? LastSeenDevice { get; set; }
+
         // Navigation Properties
         public ICollection<Wallet> Wallets { get; set; } = new List<Wallet>();
         public ICollection<DebtPartner> DebtPartners { get; set; } = new List<DebtPartner>();

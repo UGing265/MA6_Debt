@@ -10,6 +10,7 @@ import { Loader2, Eye, EyeOff } from "lucide-react";
 import { createLoginSchema, type LoginInput } from "../types/auth";
 import { login } from "../api/auth";
 import { parseErrorResponse } from "../utils/errorParser";
+import { isInvalidCredentialsError, isLockedAccountError } from "@/features/admin/utils/lockedAccount";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -41,10 +42,18 @@ export const LoginForm = () => {
   const onSubmit = async (data: LoginInput) => {
     setIsLoading(true);
     try {
-      await login(data);
+      const result = await login(data);
       toast.success(t.toast.loginSuccess);
-      router.push("/dashboard");
+      router.push(result.isAdmin ? "/admin" : "/dashboard");
     } catch (error: unknown) {
+      if (isLockedAccountError(error)) {
+        toast.error(t.admin.loginLocked);
+        return;
+      }
+      if (isInvalidCredentialsError(error)) {
+        toast.error(t.auth.login.invalidCredentials);
+        return;
+      }
       const parsedError = parseErrorResponse(error);
       
       if (parsedError.general) {

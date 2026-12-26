@@ -31,14 +31,14 @@ export function QuickEntrySheet() {
   const { quickEntry, closeQuickEntry } = useMobileChrome();
   // Keep the last request mounted so the sheet can play its slide-out; a new request remounts the body.
   const [session, setSession] = useState<{ id: number; request: NonNullable<typeof quickEntry> } | null>(null);
-  const [lastSeen, setLastSeen] = useState(quickEntry);
-  if (quickEntry !== lastSeen) {
-    setLastSeen(quickEntry);
-    if (quickEntry) setSession({ id: (session?.id ?? 0) + 1, request: quickEntry });
-  }
   // Unmount once the slide-out has played so closed state never holds wallet/partner fetches.
   useEffect(() => {
-    if (quickEntry) return;
+    if (quickEntry) {
+      // The old render-phase update lost the session on a fresh page load, so the first tap opened nothing.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSession((prev) => ({ id: (prev?.id ?? 0) + 1, request: quickEntry }));
+      return;
+    }
     const timer = setTimeout(() => setSession(null), 400);
     return () => clearTimeout(timer);
   }, [quickEntry]);
@@ -186,6 +186,7 @@ function QuickEntryBody({ request, open, onClose }: { request: NonNullable<Retur
         onSwap={() => setState((s) => ({ ...s, walletId: state.toWalletId, toWalletId: state.walletId }))}
         onMemo={(memo) => setState((s) => ({ ...s, memo }))}
         onMemoFocus={setMemoFocused}
+        onGroup={(groupId) => setState((s) => ({ ...s, groupId }))}
       />
     </>,
     <QuickEntryFooter showKeys={!memoFocused} canSave={issue === null} isSaving={isSaving} onKey={onKey} onSave={onSave} />

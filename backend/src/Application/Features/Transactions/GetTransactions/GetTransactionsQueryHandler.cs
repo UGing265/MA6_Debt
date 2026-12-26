@@ -79,7 +79,9 @@ namespace Application.Features.Transactions.GetTransactions
                     t.CreatedAt,
                     t.PayerMode,
                     t.TotalAmount,
-                    t.DebtAmount
+                    t.DebtAmount,
+                    t.SpendingGroupId,
+                    t.IsBalanceAdjustment
                 })
                 .ToListAsync(cancellationToken);
 
@@ -144,9 +146,13 @@ namespace Application.Features.Transactions.GetTransactions
                     CreatedAt = t.CreatedAt,
                     PayerMode = (PayerMode?)t.PayerMode,
                     TotalAmount = t.TotalAmount,
-                    DebtAmount = t.DebtAmount
+                    DebtAmount = t.DebtAmount,
+                    SpendingGroupId = t.SpendingGroupId,
+                    IsBalanceAdjustment = t.IsBalanceAdjustment
                 };
             }).ToList();
+
+            await _context.FillAsync(transactions, cancellationToken);
 
             if (transactions.Count > 0)
             {

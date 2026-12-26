@@ -33,7 +33,7 @@ public class AuthController : ControllerBase
     [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
     {
-        var command = new LoginCommand { Username = request.Username, Password = request.Password };
+        var command = new LoginCommand { Username = request.Username, Password = request.Password, Device = Application.Common.ClientDevice.FromUserAgent(Request.Headers.UserAgent.ToString()) };
         var result = await _mediator.Send(command);
 
         Response.Cookies.Append(
@@ -98,7 +98,7 @@ public class AuthController : ControllerBase
         var refreshTokenName = AuthCookieOptions.GetRefreshTokenName(_configuration);
         Request.Cookies.TryGetValue(refreshTokenName, out var refreshToken);
 
-        await _mediator.Send(new LogoutCommand { RefreshToken = refreshToken });
+        await _mediator.Send(new LogoutCommand { RefreshToken = refreshToken, Device = Application.Common.ClientDevice.FromUserAgent(Request.Headers.UserAgent.ToString()) });
         ClearAuthCookies();
 
         return NoContent();

@@ -10,6 +10,7 @@ import type { Wallet } from "@/features/wallet/types/wallet";
 import { ArrowLeft, WalletIcon } from "lucide-react";
 import { getUserPreferences, updateDefaultWallet } from "@/features/user/api/userApi";
 import { WalletHeader, WalletOverviewCard, ChildWalletList, WalletDialogs } from "@/features/wallet/components/WalletDetail";
+import { AdjustBalanceDialog } from "@/features/wallet/components/AdjustBalanceDialog";
 import { useLanguage } from "@/context/LanguageContext";
 import { ResponsiveSwitch } from "@/components/mobile/ResponsiveSwitch";
 import { MobileWalletDetailScreen } from "../_mobile/MobileWalletDetailScreen";
@@ -28,6 +29,7 @@ function WalletDetailDesktopPage() {
   const [editingChildWallet, setEditingChildWallet] = useState<Wallet | null>(null);
   const [selectedChildWallet, setSelectedChildWallet] = useState<Wallet | null>(null);
   const [isEditParentModalOpen, setIsEditParentModalOpen] = useState(false);
+  const [adjustingWallet, setAdjustingWallet] = useState<Wallet | null>(null);
   const [defaultWalletId, setDefaultWalletId] = React.useState<string>("");
 
   // Load default wallet from API
@@ -178,6 +180,7 @@ function WalletDetailDesktopPage() {
         childWallets={childWallets}
         defaultWalletId={defaultWalletId}
         onEdit={() => setIsEditParentModalOpen(true)}
+        onAdjust={() => setAdjustingWallet(parentWallet)}
         onSetDefault={setAsDefault}
         onClearDefault={clearDefault}
       />
@@ -188,9 +191,12 @@ function WalletDetailDesktopPage() {
         onCreate={handleCreateChild}
         onEdit={handleEditChild}
         onDelete={handleDeleteChild}
+        onAdjust={setAdjustingWallet}
         onSetDefault={setAsDefault}
         onClearDefault={clearDefault}
       />
+
+      <AdjustBalanceDialog wallet={adjustingWallet} onClose={() => setAdjustingWallet(null)} />
 
       <WalletDialogs
         walletId={walletId}

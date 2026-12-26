@@ -25,6 +25,7 @@ frontend/src/
 │  │  └─ reset-password/
 │  │     ├─ page.tsx
 │  │     └─ _mobile/ (MobileResetScreen)
+│  ├─ admin/ (layout.tsx, page.tsx users list, activity/page.tsx)
 │  └─ (dashboard)/
 │     ├─ layout.tsx
 │     ├─ page.tsx
@@ -68,6 +69,12 @@ frontend/src/
 │  └─ PrivacyContext.tsx
 ├─ features/
 │  ├─ README.md
+│  ├─ admin/
+│  │  ├─ api/adminApi.ts
+│  │  ├─ components/ (AdminShell, AdminSidebar, AdminBottomNav, AdminCard, AdminStatus, AdminUsersView, AdminUserRow, AdminUserExpanded, AdminActivityView, AdminActivityRow, AdminFilterMenu, AdminSearchField, AdminStatePanel, adminNav.ts)
+│  │  ├─ hooks/ (useAdminGuard, useAdminUsers, useAdminActivity, useDebouncedValue)
+│  │  ├─ types/admin.ts
+│  │  └─ utils/ (adminError.ts, adminFormat.ts, lockedAccount.ts)
 │  ├─ auth/
 │  │  ├─ api/auth.ts
 │  │  ├─ components/ (LoginForm, RegisterForm, RootAuthGate)
@@ -87,10 +94,21 @@ frontend/src/
 │  │  └─ utils/ (historyAmount.ts, historyKind.ts, mobileHistoryKind.ts)
 │  ├─ home/
 │  │  └─ components/ (HeroSection, ValuePropsSection, UseCaseCardsSection, WorkflowSection, TrustAndTestimonials, CTAFooterSection, ContactForm, workflow-mocks/ with 5 files)
+│  ├─ presence/
+│  │  ├─ api/presence.ts
+│  │  ├─ hooks/usePresence.ts
+│  │  ├─ types/presence.ts
+│  │  └─ utils/mapPage.ts
 │  ├─ push/
 │  │  ├─ api/pushApi.ts
 │  │  ├─ components/ (PushSettingsCard, ReminderSettingsSection, ReminderToggle)
 │  │  └─ hooks/usePushNotifications.ts
+│  ├─ spending-groups/
+│  │  ├─ api/spendingGroups.ts
+│  │  ├─ components/ (SpendingGroupField, SpendingGroupPicker, PickerList, GroupForm, BigGroupForm, GroupFormFields, GroupStats, GroupRing, GroupIcon, GroupGlyph, TransactionGroupTag)
+│  │  ├─ hooks/ (useSpendingGroups, useSpendingByGroup)
+│  │  ├─ types/spendingGroups.ts
+│  │  └─ utils/ (palette.ts, month.ts, hideToast.ts)
 │  ├─ transaction/
 │  │  ├─ api/transactions.ts
 │  │  ├─ components/ (index.ts, QuickDebtForm, AdjustmentForm, QuickDebt/ with 8 files)
@@ -110,8 +128,8 @@ frontend/src/
 │  │  └─ hooks/useReminderSettings.ts
 │  ├─ wallet/
 │  │  ├─ api/wallets.ts
-│  │  ├─ components/ (WalletForm, WalletList, AttachWalletModal, DetachWalletModal, WalletDetail/ with 5 files, WalletsPage/ with 6 files)
-│  │  ├─ hooks/useWallets.ts
+│  │  ├─ components/ (WalletForm, WalletList, AttachWalletModal, DetachWalletModal, AdjustBalanceDialog, WalletDetail/ with 5 files, WalletsPage/ with 6 files)
+│  │  ├─ hooks/ (useWallets.ts, useAdjustBalance.ts)
 │  │  └─ types/wallet.ts
 │  └─ workspace/
 │     ├─ components/ (DebtPartnersTabContent, WalletsTabContent)
@@ -165,7 +183,7 @@ Some pages call a feature API function directly for page-owned settings or reads
 1. `frontend/src/app/layout.tsx` is the root server layout. It loads Patrick Hand and Quicksand through `next/font/google`, imports `globals.css`, keeps the metadata and manifest metadata, and renders `<Providers>{children}</Providers>`.
 2. `frontend/src/components/Providers.tsx` is a client component that wraps children in `LanguageProvider` from `frontend/src/context/LanguageContext.tsx`. That is the outermost provider.
 3. `frontend/src/app/(dashboard)/layout.tsx` adds `PrivacyProvider` from `frontend/src/context/PrivacyContext.tsx` and `MobileChromeProvider` from `frontend/src/context/MobileChromeContext.tsx` around `DashboardLayoutContent`, which renders the desktop sidebar, the mobile shell (`MobileTopBar`, `MobileBottomNav`, `MobileMoreSheet`, `QuickEntrySheet`), and a `Toaster` from `components/ui/sonner.tsx`. It also runs the profile load, 60-second profile check, and sign-out flow.
-4. `frontend/src/app/(auth)/layout.tsx` renders the auth shell and its own `Toaster`. The landing page `frontend/src/app/page.tsx` uses only the root layout.
+4. `frontend/src/app/(auth)/layout.tsx` renders the auth shell and its own shared `Toaster` from `frontend/src/components/ui/sonner.tsx`. The landing page `frontend/src/app/page.tsx` uses only the root layout.
 
 Effective order for a dashboard page: root layout -> `Providers` -> `LanguageProvider` -> dashboard layout -> `PrivacyProvider` -> `MobileChromeProvider` -> `DashboardLayoutContent` -> page. For an auth page: root layout -> `Providers` -> `LanguageProvider` -> auth layout -> page.
 
@@ -188,7 +206,7 @@ At this snapshot, 160 of 236 `.ts` and `.tsx` files under `frontend/src` start w
 
 ## Known gaps
 
-- Very large files: `frontend/src/lib/i18n.ts` (about 3070 lines, both dictionaries), `frontend/src/app/(dashboard)/profile/page.tsx` (about 455), and `frontend/src/app/(dashboard)/layout.tsx` (about 390).
+- Very large files: `frontend/src/lib/i18n.ts` (about 3500 lines, both dictionaries), `frontend/src/app/(dashboard)/profile/page.tsx` (about 455), and `frontend/src/app/(dashboard)/layout.tsx` (about 390).
 - `frontend/src/features/transactions` and `frontend/src/features/transaction` coexist; `transactions` is empty and unused. `features/workspace` is unused, `features/auth/hooks` is empty, and `frontend/src/types` is empty.
 - The unused or legacy modules are listed with the features in [06-page-and-feature-catalog.md](06-page-and-feature-catalog.md); `DebtPartnerList.tsx`, `AttachWalletModal.tsx`, and `MonthlyChart.tsx` are not imported by active routes.
 - There are no test files and no test runner dependency under `frontend/src` or `frontend/package.json`.

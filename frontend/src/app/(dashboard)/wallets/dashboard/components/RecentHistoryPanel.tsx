@@ -10,6 +10,7 @@ import { formatVnd } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
 
 const getHistoryTitle = (item: HistoryDto, t: ReturnType<typeof useLanguage>["t"]): string => {
+  if (item.isBalanceAdjustment) return t.spendingGroups.detail.adjustmentTitle;
   const note = stripRepayMarker(item.note);
   if (note) return note;
   if (item.transferId) return t.dashboard.page.walletTransfer;
@@ -36,6 +37,9 @@ const getPayerModeTag = (item: HistoryDto, t: ReturnType<typeof useLanguage>["t"
 
 const getRecentAmountDisplay = (item: HistoryDto) => {
   const { amount, isWalletUnchanged } = getHistoryAmountDisplay(item);
+  if (item.isBalanceAdjustment) {
+    return { amount, colorClass: "text-ink-black", prefix: item.amount >= 0 ? "+" : "-", isWalletUnchanged: false };
+  }
   if (isWalletUnchanged) {
     return { amount, colorClass: "text-pencil-gray", prefix: "", isWalletUnchanged: true };
   }

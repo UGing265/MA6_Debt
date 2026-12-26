@@ -17,7 +17,7 @@ namespace API.Controllers;
 /// Controller for internal wallet transfer operations.
 /// </summary>
 [ApiController]
-[Authorize]
+[Authorize(Policy = API.Auth.AuthPolicies.Member)]
 [Route("api/[controller]")]
 public class TransfersController : ControllerBase
 {

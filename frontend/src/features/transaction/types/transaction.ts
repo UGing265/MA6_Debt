@@ -33,6 +33,7 @@ export interface QuickDeductRequest {
   isRepayment?: boolean;
   note?: string;
   transactionDate?: string;
+  spendingGroupId?: string;
 }
 
 // API request: Cash Adjustment
@@ -42,6 +43,8 @@ export interface CashAdjustmentRequest {
   amount: number;
   note?: string;
   transactionDate?: string;
+  /** Only stored for a decrease. */
+  spendingGroupId?: string;
 }
 
 // Debt notification (frontend-friendly)
@@ -71,6 +74,12 @@ export interface TransactionDto {
   transferFromWalletId?: string;
   transferToWalletId?: string;
   transferDirection?: number;
+  spendingGroupId?: string | null;
+  spendingGroupName?: string | null;
+  spendingGroupIcon?: string | null;
+  /** Big group color index 0 to 5. */
+  spendingGroupColor?: number | null;
+  isBalanceAdjustment?: boolean;
 }
 
 // API response wrapper for Quick Deduct (camelCase keys)

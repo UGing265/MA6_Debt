@@ -1,5 +1,6 @@
 using Application.Common.Exceptions;
 using Application.Common.Interfaces;
+using Application.Features.SpendingGroups;
 using Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -45,6 +46,13 @@ namespace Application.Features.Transactions.CashAdjustment
                 _ => throw new InvalidOperationException($"Invalid adjustment direction: {request.Direction}")
             };
 
+            Guid? spendingGroupId = null;
+            if (request.SpendingGroupId.HasValue && signedAmount < 0)
+            {
+                spendingGroupId = (await SpendingGroupRules.RequireAssignableAsync(
+                    _context, request.UserId, request.SpendingGroupId.Value, cancellationToken)).Id;
+            }
+
             // Create transaction
             var transaction = new Transaction
             {
@@ -55,6 +63,7 @@ namespace Application.Features.Transactions.CashAdjustment
                 Note = request.Note,
                 TransactionDate = request.TransactionDate ?? DateTime.UtcNow,
                 CreatedAt = DateTime.UtcNow,
+                SpendingGroupId = spendingGroupId,
                 // Cash adjustment fields (no US-03 specific fields)
                 PayerMode = null,
                 TotalAmount = null,
@@ -67,7 +76,7 @@ namespace Application.Features.Transactions.CashAdjustment
             await _context.SaveChangesAsync(cancellationToken);
 
             // Return transaction DTO
-            return new TransactionDto
+            var dto = new TransactionDto
             {
                 Id = transaction.Id,
                 WalletId = transaction.WalletId,
@@ -79,8 +88,11 @@ namespace Application.Features.Transactions.CashAdjustment
                 CreatedAt = transaction.CreatedAt,
                 PayerMode = null,
                 TotalAmount = null,
-                DebtAmount = null
+                DebtAmount = null,
+                SpendingGroupId = transaction.SpendingGroupId
             };
+            await _context.FillAsync(new[] { dto }, cancellationToken);
+            return dto;
         }
     }
 }

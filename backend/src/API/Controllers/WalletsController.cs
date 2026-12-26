@@ -1,5 +1,6 @@
 using API.Middleware;
 using Application.Features.Wallets;
+using Application.Features.Wallets.AdjustBalance;
 using Application.Features.Wallets.CreateWallet;
 using Application.Features.Wallets.DeleteWallet;
 using Application.Features.Wallets.GetWalletById;
@@ -15,7 +16,7 @@ using System.Security.Claims;
 namespace API.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Policy = API.Auth.AuthPolicies.Member)]
 [Route("api/[controller]")]
 public class WalletsController : ControllerBase
 {
@@ -66,6 +67,22 @@ public class WalletsController : ControllerBase
         });
 
         return Ok(result);
+    }
+
+    /// <summary>
+    /// Set the wallet to the balance the user really has. The server computes the difference and adds one flagged row; nothing is added when the difference is 0.
+    /// </summary>
+    [HttpPost("{id:guid}/adjust-balance")]
+    [ProducesResponseType(typeof(AdjustBalanceResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ValidationErrorResponse), StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<AdjustBalanceResponse>> AdjustBalance(Guid id, [FromBody] AdjustBalanceCommand command)
+    {
+        command.Id = id;
+        command.UserId = GetCurrentUserId();
+        return Ok(await _mediator.Send(command));
     }
 
     [HttpPut("{id:guid}")]

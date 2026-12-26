@@ -28,5 +28,10 @@ namespace API.Contracts.Transactions
         /// Optional transaction date. Uses current server date/time when omitted.
         /// </summary>
         public DateTime? TransactionDate { get; set; }
+
+        /// <summary>
+        /// Optional spending group. Stored only for a decrease.
+        /// </summary>
+        public Guid? SpendingGroupId { get; set; }
     }
 }

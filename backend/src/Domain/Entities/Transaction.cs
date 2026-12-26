@@ -58,5 +58,12 @@ namespace Domain.Entities
         /// Enables verification of US-04 notification accuracy.
         /// </summary>
         public decimal? PartnerBalanceAfter { get; set; }
+
+        /// <summary>Spending group. Only spending rows keep one. Changing it never moves a balance.</summary>
+        public Guid? SpendingGroupId { get; set; }
+        public SpendingGroup? SpendingGroup { get; set; }
+
+        /// <summary>True for a row that only corrects the wallet balance: not spending, not income.</summary>
+        public bool IsBalanceAdjustment { get; set; }
     }
 }

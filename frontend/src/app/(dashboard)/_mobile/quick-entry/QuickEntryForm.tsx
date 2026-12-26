@@ -3,7 +3,8 @@
 import { BigAmount } from "@/components/mobile/BigAmount";
 import { Keypad } from "@/components/mobile/Keypad";
 import { useLanguage } from "@/context/LanguageContext";
-import { amountSign, type QuickEntryContext, type QuickEntryState } from "@/features/transaction/model/quickEntry";
+import { amountSign, showsGroupField, type QuickEntryContext, type QuickEntryState } from "@/features/transaction/model/quickEntry";
+import { SpendingGroupField } from "@/features/spending-groups/components/SpendingGroupField";
 import type { DebtPartner } from "@/features/debt/types/debtPartner";
 import type { Wallet } from "@/features/wallet/types/wallet";
 import { QuickEntryModeCells } from "./QuickEntryModeCells";
@@ -25,6 +26,7 @@ interface QuickEntryFormProps {
   onSwap: () => void;
   onMemo: (memo: string) => void;
   onMemoFocus: (focused: boolean) => void;
+  onGroup: (groupId: string | null) => void;
 }
 
 export function QuickEntryForm(props: QuickEntryFormProps) {
@@ -61,6 +63,11 @@ export function QuickEntryForm(props: QuickEntryFormProps) {
         onOpen={props.onOpen}
         onSwap={props.onSwap}
       />
+      {showsGroupField(state) && (
+        <div className="mb-3">
+          <SpendingGroupField value={state.groupId} onChange={props.onGroup} />
+        </div>
+      )}
       <textarea
         value={state.memo}
         onChange={(e) => props.onMemo(e.target.value)}

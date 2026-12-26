@@ -157,7 +157,9 @@ namespace Application.Features.Transactions.UpdateTransaction
                     CreatedAt = t.CreatedAt,
                     PayerMode = (PayerMode?)t.PayerMode,
                     TotalAmount = t.TotalAmount,
-                    DebtAmount = t.DebtAmount
+                    DebtAmount = t.DebtAmount,
+                    SpendingGroupId = t.SpendingGroupId,
+                    IsBalanceAdjustment = t.IsBalanceAdjustment
                 })
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -166,6 +168,7 @@ namespace Application.Features.Transactions.UpdateTransaction
                 throw new NotFoundException("Transaction", request.Id);
             }
 
+            await _context.FillAsync(new[] { dto }, cancellationToken);
             dto.IsLocked = MonthLockPolicy.IsLocked(dto.TransactionDate, nowUtc);
             return dto;
         }

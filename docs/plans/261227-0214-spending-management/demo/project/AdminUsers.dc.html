@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản trị người dùng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B45309;outline-offset:2px}
+a{color:#B45309}a:hover{color:#1F2937}
+</style>
+</helmet>
+<div style="min-height: 960px; display: flex; flex-wrap: wrap; align-content: flex-start; box-sizing: border-box; background: #FFFBEB; color: #1F2937; font-family: Quicksand, sans-serif; font-weight: 600; font-size: 16px; line-height: 1.5">
+<div style="flex: 1 0 100%; box-sizing: border-box; padding: 12px 24px; background: #1F2937; color: #FFFFFF; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 18px; font-weight: 700">MA6 Debt, khu quản trị</span><span style="display: flex; align-items: center; gap: 16px; font-size: 15px">Tài khoản admin<button type="button" style="height: 44px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 700; color: #1F2937; background: #FCD34D">Đăng xuất</button></span></div>
+<nav aria-label="Khu quản trị" style="flex: 1 1 200px; max-width: 220px; box-sizing: border-box; padding: 24px 10px; display: flex; flex-direction: column; gap: 4px"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height: 44px; padding: 0 12px; border-radius: 12px; text-align: left; font-size: 16px; font-weight: 700; background: {{ t.bg }}">{{ t.label }}</button></sc-for></nav>
+<div style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{ isUsers }}" hint-placeholder-val="{{ true }}"><h1 style="margin: 0; font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: 28px; line-height: 40px; font-size: 32px">Tài khoản</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><label style="flex: 1 1 260px; max-width: 420px; position: relative"><span style="position: absolute; left: 14px; top: 13px; color: #4B5563"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"></path></svg></span><input type="search" value="{{ q }}" onChange="{{ typeQ }}" aria-label="Tìm tên hoặc email" placeholder="Tìm tên hoặc email" style="width: 100%; height: 48px; box-sizing: border-box; border: 1.5px solid #E5DCC0; border-radius: 14px; padding: 0 14px 0 46px; font: inherit; color: #1F2937; background: #FFFFFF"></label><div style="position: relative"><button type="button" onClick="{{ flip }}" aria-haspopup="true" aria-expanded="{{ menu }}" aria-label="Lọc" style="height: 48px; padding: 0 14px 0 18px; border: 1.5px solid #E5DCC0; border-radius: 14px; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; background: #FFFFFF">{{ picked }}<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><div onClick="{{ flip }}" style="position: fixed; inset: 0; z-index: 1"></div><div style="position: absolute; z-index: 2; top: 54px; left: 0; min-width: 250px; padding: 6px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 8px 28px rgba(31,41,55,0.18)"><sc-for list="{{ filters }}" as="f" hint-placeholder-count="4"><button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 20px; text-align: left; font-size: 16px; font-weight: 600; background: {{ f.bg }}"><span>{{ f.label }}</span><span style="color: #4B5563">{{ f.count }}</span></button></sc-for></div></sc-if></div></div>
+<div style="border-radius: 20px; background: #FFFFFF; overflow: hidden">
+<sc-for list="{{ people }}" as="p" hint-placeholder-count="7">
+<div style="border-bottom: 1px solid #F1EAD2">
+<button type="button" onClick="{{ p.toggle }}" aria-expanded="{{ p.open }}" style="width: 100%; min-height: 76px; box-sizing: border-box; padding: 12px 20px; background: {{ p.bg }}; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 20px; align-items: center; text-align: left; font-size: 16px; font-weight: 600">
+<span style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #F3EBD0; color: #B45309; font-size: 18px; font-weight: 700">{{ p.initial }}</span><span><span style="display: block; font-weight: 700">{{ p.name }}</span><span style="display: block; font-size: 14px; color: #4B5563">{{ p.mail }}</span></span></span>
+<span style="display: flex; align-items: center; gap: 8px; color: {{ p.fg }}; font-weight: 700"><span aria-hidden="true" style="flex: none; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; background: {{ p.dot }}; border: 2px solid {{ p.fg }}"></span>{{ p.status }}</span>
+<span>{{ p.action }}</span>
+<span style="color: #4B5563">{{ p.seen }}</span>
+</button>
+<sc-if value="{{ p.open }}" hint-placeholder-val="{{ false }}"><div style="background: #FEF3C7">
+<div style="padding: 4px 20px 18px 76px; background: #FEF3C7; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 40px; font-size: 15px"><sc-for list="{{ p.facts }}" as="x" hint-placeholder-count="3"><div><div style="font-size: 14px; color: #4B5563">{{ x.k }}</div><div>{{ x.v }}</div></div></sc-for><button type="button" onClick="{{ p.toLog }}" style="height: 44px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 700; background: #FCD34D">Xem nhật ký</button><button type="button" onClick="{{ p.askLock }}" style="height: 44px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 700; color: {{ p.lockFg }}; background: #FFFFFF">{{ p.lockLabel }}</button></div>
+<sc-if value="{{ p.asking }}" hint-placeholder-val="{{ false }}"><div role="alertdialog" aria-label="Khóa tài khoản" style="margin: 0 20px; padding: 14px 0 18px 56px; border-top: 1px solid #F1D98A; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 16px"><span style="flex: 1 1 300px"><span style="font-weight: 700">Khóa {{ p.name }}?</span> Bị đăng xuất ngay và không vào lại được. Dữ liệu vẫn còn.</span><button type="button" onClick="{{ p.askLock }}" style="height: 44px; padding: 0 16px; border-radius: 14px; font-size: 15px; font-weight: 700; background: transparent">Hủy</button><button type="button" onClick="{{ p.lock }}" style="height: 44px; padding: 0 20px; border-radius: 14px; font-size: 15px; font-weight: 700; color: #FFFFFF; background: #DC2626">Khóa</button></div></sc-if>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><div style="padding: 32px 20px; text-align: center; color: #4B5563">Không tìm thấy</div></div></sc-if>
+</div></sc-if>
+<sc-if value="{{ isLog }}" hint-placeholder-val="{{ false }}"><h1 style="margin: 0; font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: 28px; line-height: 40px; font-size: 32px">Nhật ký</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 10px"><label style="flex: 1 1 260px; max-width: 420px; position: relative"><span style="position: absolute; left: 14px; top: 13px; color: #4B5563"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5"></path></svg></span><input type="search" value="{{ q }}" onChange="{{ typeQ }}" aria-label="Tìm người hoặc việc đã làm" placeholder="Tìm người hoặc việc đã làm" style="width: 100%; height: 48px; box-sizing: border-box; border: 1.5px solid #E5DCC0; border-radius: 14px; padding: 0 14px 0 46px; font: inherit; color: #1F2937; background: #FFFFFF"></label><div style="position: relative"><button type="button" onClick="{{ flip }}" aria-haspopup="true" aria-expanded="{{ menu }}" aria-label="Lọc" style="height: 48px; padding: 0 14px 0 18px; border: 1.5px solid #E5DCC0; border-radius: 14px; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; background: #FFFFFF">{{ picked }}<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}"><div onClick="{{ flip }}" style="position: fixed; inset: 0; z-index: 1"></div><div style="position: absolute; z-index: 2; top: 54px; left: 0; min-width: 250px; padding: 6px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 8px 28px rgba(31,41,55,0.18)"><sc-for list="{{ types }}" as="f" hint-placeholder-count="4"><button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="width: 100%; min-height: 44px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 20px; text-align: left; font-size: 16px; font-weight: 600; background: {{ f.bg }}"><span>{{ f.label }}</span><span style="color: #4B5563">{{ f.count }}</span></button></sc-for></div></sc-if></div></div>
+<div style="border-radius: 20px; background: #FFFFFF; overflow: hidden; font-size: 16px"><sc-for list="{{ days }}" as="d" hint-placeholder-count="2"><div style="padding: 12px 20px 6px; font-size: 14px; font-weight: 700; color: #4B5563">{{ d.day }}</div><sc-for list="{{ d.rows }}" as="l" hint-placeholder-count="4"><div style="min-height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 20px; border-bottom: 1px solid #F1EAD2"><span style="flex: none; width: 52px; color: #4B5563; font-variant-numeric: tabular-nums">{{ l.at }}</span><span style="flex: 1 1 120px; font-weight: 700">{{ l.who }}</span><span style="flex: 2 1 160px">{{ l.what }}</span><span style="flex: 0 1 100px; color: #4B5563">{{ l.on }}</span></div></sc-for></sc-for>
+<sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><div style="padding: 32px 20px; text-align: center; color: #4B5563">Không tìm thấy</div></sc-if>
+</div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["users","log"],"default":"users"},"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: props.tab ?? 'users', filter: 'all', type: 'all', q: '', open: null, menu: false, asking: null, locked: {}, extra: [] }; }
+  renderVals() {
+    const s = this.state, set = (x) => this.setState(x);
+    const kinds = {
+      on: ['Đang online', '#15803D', '#15803D'], away: ['Hôm nay có vào', '#4B5563', '#4B5563'],
+      idle: ['Còn đăng nhập, bỏ treo', '#B45309', '#FFFFFF'], out: ['Đã đăng xuất', '#4B5563', '#FFFFFF'], lock: ['Đã khóa', '#DC2626', '#DC2626']
+    };
+    const users = [
+      ['Minh Anh', 'minhanh@example.com', 'on', 'Vừa xong', '02/10/2026'], ['Quốc Bảo', 'quocbao@example.com', 'on', '1 phút trước', '15/10/2026'],
+      ['Thu Hà', 'thuha@example.com', 'away', '3 giờ trước', '20/10/2026'], ['Đức Long', 'duclong@example.com', 'idle', '4 ngày chưa online', '01/11/2026'],
+      ['Khánh Vy', 'khanhvy@example.com', 'idle', '9 ngày chưa online', '08/11/2026'], ['Hoàng Nam', 'hoangnam@example.com', 'out', '2 ngày chưa online', '19/11/2026'],
+      ['Ngọc Trâm', 'ngoctram@example.com', 'out', '21 ngày chưa online', '25/11/2026']
+    ].map((u) => (s.locked[u[0]] ? [u[0], u[1], 'lock', u[3], u[4]] : u));
+    const log = [...s.extra,
+      ['27/12', '14:32', 'Minh Anh', 'write', 'Ghi giao dịch', 'Điện thoại'], ['27/12', '14:31', 'Quốc Bảo', 'view', 'Xem tổng quan', 'Máy tính'], ['27/12', '14:30', 'Minh Anh', 'view', 'Xem lịch sử', 'Điện thoại'],
+      ['27/12', '14:29', 'Minh Anh', 'auth', 'Đăng nhập', 'Điện thoại'], ['27/12', '11:25', 'Thu Hà', 'write', 'Ghi giao dịch', 'Điện thoại'], ['27/12', '08:12', 'Quốc Bảo', 'auth', 'Đăng nhập', 'Máy tính'],
+      ['25/12', '21:47', 'Hoàng Nam', 'auth', 'Đăng xuất', 'Máy tính'], ['25/12', '21:30', 'Hoàng Nam', 'auth', 'Đăng nhập', 'Máy tính'], ['23/12', '20:05', 'Đức Long', 'view', 'Xem ví', 'Điện thoại'],
+      ['18/12', '12:18', 'Khánh Vy', 'view', 'Xem đối tác', 'Máy tính'], ['06/12', '09:02', 'Ngọc Trâm', 'auth', 'Đăng xuất', 'Điện thoại']
+    ];
+    // Search ignores case and Vietnamese accents
+    const plain = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    const hit = (...t) => plain(t.join(' ')).includes(plain(s.q.trim()));
+    const shown = users.filter((u) => (s.filter === 'all' || u[2] === s.filter) && hit(u[0], u[1]));
+    const lines = log.filter((l) => (s.type === 'all' || l[3] === s.type) && hit(l[2], l[4]));
+    const FILTERS = [['all', 'Tất cả'], ['on', 'Đang online'], ['away', 'Hôm nay có vào'], ['idle', 'Bỏ treo'], ['out', 'Đã đăng xuất'], ['lock', 'Đã khóa']];
+    const TYPES = [['all', 'Tất cả'], ['auth', 'Đăng nhập, đăng xuất'], ['write', 'Ghi giao dịch'], ['view', 'Xem trang'], ['lock', 'Khóa, mở khóa']];
+    const chip = (key, list, count) => list.map(([id, label]) => ({ label, count: count(id), on: s[key] === id, bg: s[key] === id ? '#FEF3C7' : 'transparent', pick: () => set({ [key]: id, menu: false }) }));
+    const setLock = (name, on) => set({ locked: { ...s.locked, [name]: on }, asking: null, extra: [['27/12', '14:35', name, 'lock', on ? 'Bị admin khóa' : 'Được admin mở khóa', 'Khu quản trị'], ...s.extra] });
+    return {
+      isUsers: s.tab === 'users', isLog: s.tab === 'log', q: s.q, typeQ: (e) => set({ q: e.target.value }), none: !(s.tab === 'users' ? shown : lines).length,
+      tabs: [['users', 'Tài khoản'], ['log', 'Nhật ký']].map(([id, label]) => ({ label, on: s.tab === id, bg: s.tab === id ? '#FCD34D' : 'transparent', pick: () => s.tab !== id && set({ tab: id, q: '', menu: false }) })),
+      menu: s.menu, flip: () => set({ menu: !s.menu }), picked: (s.tab === 'users' ? FILTERS.find((f) => f[0] === s.filter) : TYPES.find((f) => f[0] === s.type))[1],
+      filters: chip('filter', FILTERS, (id) => users.filter((u) => id === 'all' || u[2] === id).length), types: chip('type', TYPES, () => ''),
+      people: shown.map(([name, mail, k, seen, since]) => {
+        const last = log.find((l) => l[2] === name), open = s.open === name;
+        return {
+          name, mail, seen, action: last[4], initial: name[0], status: kinds[k][0], fg: kinds[k][1], dot: kinds[k][2], open, bg: open ? '#FEF3C7' : '#FFFFFF',
+          facts: [['Tạo tài khoản', since], ['Lần cuối', last[0] + ' lúc ' + last[1]], ['Thiết bị', last[5]]].map(([k, v]) => ({ k, v })),
+          lockLabel: k === 'lock' ? 'Mở khóa' : 'Khóa', lockFg: k === 'lock' ? '#1F2937' : '#DC2626', asking: s.asking === name, lock: () => setLock(name, true),
+          askLock: () => (k === 'lock' ? setLock(name, false) : set({ asking: s.asking === name ? null : name })),
+          toggle: () => set({ open: open ? null : name, asking: null }), toLog: () => set({ tab: 'log', q: name, type: 'all' })
+        };
+      }),
+      days: [...new Set(lines.map((l) => l[0]))].map((day) => ({ day: day === '27/12' ? 'Hôm nay' : day, rows: lines.filter((l) => l[0] === day).map((l) => ({ at: l[1], who: l[2], what: l[4], on: l[5] })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

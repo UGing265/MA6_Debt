@@ -22,6 +22,7 @@ export interface UserProfile {
   email: string | null;
   name: string | null;
   createdAt: string;
+  isAdmin?: boolean;
 }
 
 export const getUserPreferences = async (): Promise<UserPreferences> => {

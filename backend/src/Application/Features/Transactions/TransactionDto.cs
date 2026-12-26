@@ -17,6 +17,13 @@ namespace Application.Features.Transactions
         public DateTime CreatedAt { get; set; }
 
         public bool IsLocked { get; set; }
+
+        // Spending group. Name, icon and color (big group palette index) are filled from the group.
+        public Guid? SpendingGroupId { get; set; }
+        public string? SpendingGroupName { get; set; }
+        public string? SpendingGroupIcon { get; set; }
+        public int? SpendingGroupColor { get; set; }
+        public bool IsBalanceAdjustment { get; set; }
          
         // US-03 specific fields for auditability
         public PayerMode? PayerMode { get; set; }

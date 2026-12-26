@@ -8,13 +8,13 @@ MA6 Debt tracks personal spending and the money partners owe each other. A Next.
 
 | Item | Count | Where |
 |---|---|---|
-| HTTP endpoints | 41 in 7 controllers | [06-api-catalog](backend/06-api-catalog.md) |
-| Application use cases (MediatR) | 41, one per endpoint | [01-architecture-layers](backend/01-architecture-layers.md) |
-| Domain entities / tables | 8 | [07-data-model](backend/07-data-model.md) |
-| EF migrations | 11 | [07-data-model](backend/07-data-model.md) |
+| HTTP endpoints | 55 in 10 controllers | [06-api-catalog](backend/06-api-catalog.md) |
+| Application use cases (MediatR) | 55, one per endpoint | [01-architecture-layers](backend/01-architecture-layers.md) |
+| Domain entities / tables | 11 | [07-data-model](backend/07-data-model.md) |
+| EF migrations | 12 | [07-data-model](backend/07-data-model.md) |
 | Payer modes | 2 (`ToiTra`, `PartnerTra`) | [04-ledger-rules](backend/04-ledger-rules.md) |
-| Frontend pages (`page.tsx`) | 20 | [06-page-and-feature-catalog](frontend/06-page-and-feature-catalog.md) |
-| End-to-end flows | 11 | [flows](flows.md) |
+| Frontend pages (`page.tsx`) | 22 | [06-page-and-feature-catalog](frontend/06-page-and-feature-catalog.md) |
+| End-to-end flows | 15 | [flows](flows.md) |
 
 Recount endpoints with this exact command from the repo root:
 
@@ -22,7 +22,7 @@ Recount endpoints with this exact command from the repo root:
 grep -rhoE "\[Http(Get|Post|Put|Delete|Patch)" backend/src/API/Controllers | wc -l
 ```
 
-Recount pages: `find frontend/src/app -name page.tsx | wc -l`. Recount migrations: `ls backend/src/Persistence/Migrations | grep -v Designer | grep -v Snapshot | wc -l`.
+Recount entities: `ls backend/src/Domain/Entities/*.cs | grep -v ActivityType.cs | wc -l`. Recount pages: `find frontend/src/app -name page.tsx | wc -l`. Recount migrations: `ls backend/src/Persistence/Migrations | grep -v Designer | grep -v Snapshot | wc -l`.
 
 ## Map
 
@@ -59,8 +59,8 @@ Canonical files kept outside this folder:
 
 - Use GitNexus first for code discovery, and run impact analysis before editing a symbol. Source: `AGENTS.md`.
 - One home per rule. If a rule already lives in a file above, link to it, never copy it.
-- Controllers stay thin. Money and debt math live in one place: `TransactionLedger`. Source: `backend/src/Application/Features/Transactions/TransactionLedger.cs`.
-- Every user-owned query is scoped to the authenticated user. Source: `backend/src/API/Controllers/WalletsController.cs` (`GetCurrentUserId`).
+- Controllers stay thin. Money and debt math live in one place: `TransactionLedger`. Spending and income classification live in `SpendingRules`. Source: `backend/src/Application/Features/Transactions/TransactionLedger.cs`, `backend/src/Application/Features/Transactions/SpendingRules.cs`.
+- Every user-owned query is scoped to the authenticated user. Admin queries are the exception: they check `is_admin` through `AdminAccess` and return no money fields. Source: `backend/src/API/Controllers/WalletsController.cs` (`GetCurrentUserId`), `backend/src/Application/Features/Admin/AdminAccess.cs`.
 - Money is `decimal`, never floating point. Source: `backend/src/Domain/Entities/Transaction.cs`.
 - Never invent ledger concepts or extra choices in the UI to be "more exact". Wallets are deliberately approximate. See [04-ledger-rules](backend/04-ledger-rules.md).
 - UI is for people: no raw IDs, hashes or technical strings. Show a clear fallback when data is missing.

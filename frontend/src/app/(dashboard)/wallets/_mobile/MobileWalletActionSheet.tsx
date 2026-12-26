@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, Pencil, Plus, Star, StarOff, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Pencil, Scale, Plus, Star, StarOff, Trash2 } from "lucide-react";
 import { ActionSheet, type ActionSheetItem } from "@/components/mobile/ActionSheet";
 import { useLanguage } from "@/context/LanguageContext";
 import { useMobileChrome } from "@/context/MobileChromeContext";
@@ -10,16 +10,18 @@ interface WalletActionHandlers {
   onToggleDefault: (wallet: Wallet, makeDefault: boolean) => void;
   onEdit: (wallet: Wallet) => void;
   onDelete: (wallet: Wallet) => void;
+  onAdjust: (wallet: Wallet) => void;
 }
 
 export function useWalletActionItems(
   wallet: Wallet,
   isDefault: boolean,
-  { onToggleDefault, onEdit, onDelete }: WalletActionHandlers
+  { onToggleDefault, onEdit, onDelete, onAdjust }: WalletActionHandlers
 ): ActionSheetItem[] {
   const { t } = useLanguage();
   const { openQuickEntry } = useMobileChrome();
   const q = t.mobile.wallets;
+  const adjust = t.spendingGroups.walletAdjust;
   return [
     {
       key: "record",
@@ -33,6 +35,7 @@ export function useWalletActionItems(
       label: q.actTransferFrom,
       onSelect: () => openQuickEntry({ mode: "move", walletId: wallet.id }),
     },
+    { key: "adjust", icon: <Scale />, label: adjust.action, onSelect: () => onAdjust(wallet) },
     {
       key: "default",
       icon: isDefault ? <StarOff /> : <Star />,

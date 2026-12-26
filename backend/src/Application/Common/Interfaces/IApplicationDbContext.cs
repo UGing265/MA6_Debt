@@ -49,6 +49,12 @@ public interface IApplicationDbContext
     /// </summary>
     DbSet<PushSubscription> PushSubscriptions { get; }
 
+    DbSet<SpendingBigGroup> SpendingBigGroups { get; }
+
+    DbSet<SpendingGroup> SpendingGroups { get; }
+
+    DbSet<ActivityLog> ActivityLogs { get; }
+
     DatabaseFacade Database { get; }
 
     /// <summary>

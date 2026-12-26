@@ -27,6 +27,14 @@ public class RefreshCommandHandler : IRequestHandler<RefreshCommand, RefreshResp
         var tokenHash = _tokenGenerator.HashRefreshToken(request.RefreshToken);
         var now = DateTime.UtcNow;
 
+        // A locked user gets no new tokens, even when this refresh token somehow survived the lock.
+        var locked = await _dbContext.RefreshTokens
+            .AnyAsync(token => token.TokenHash == tokenHash && token.User.LockedAt != null, cancellationToken);
+        if (locked)
+        {
+            return Unauthorized();
+        }
+
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
 
         var storedToken = await _dbContext.RefreshTokens
@@ -92,7 +100,8 @@ public class RefreshCommandHandler : IRequestHandler<RefreshCommand, RefreshResp
             Token = _tokenGenerator.GenerateAccessToken(storedToken.User),
             Expiration = now.AddMinutes(GetConfiguredInt("Jwt:AccessTokenExpirationMinutes", GetConfiguredInt("Jwt:ExpirationMinutes", 60))),
             RefreshToken = replacementRefreshToken,
-            IsAuthorized = true
+            IsAuthorized = true,
+            IsAdmin = storedToken.User.IsAdmin
         };
     }
 

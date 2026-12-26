@@ -14,7 +14,7 @@ using System.Security.Claims;
 namespace API.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Policy = API.Auth.AuthPolicies.Member)]
 [Route("api/[controller]")]
 public class DebtPartnersController : ControllerBase
 {

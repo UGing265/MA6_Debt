@@ -1,4 +1,5 @@
 using Application.Common.Interfaces;
+using Application.Common.Security;
 using Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,12 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
             throw new UnauthorizedAccessException("Invalid username or password");
         }
 
+        // After the password check, so a wrong password never reveals that an account is locked.
+        if (user.LockedAt is not null)
+        {
+            throw new UnauthorizedAccessException(UserSessionGuard.LockedMessage);
+        }
+
         var now = DateTime.UtcNow;
         var accessToken = _tokenGenerator.GenerateAccessToken(user);
         var refreshToken = _tokenGenerator.GenerateRefreshToken();
@@ -51,10 +58,12 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResponse>
             CreatedAt = now
         });
 
+        _dbContext.LogActivity(user.Id, ActivityType.Login, request.Device);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         return new LoginResponse
         {
+            IsAdmin = user.IsAdmin,
             Token = accessToken,
             Expiration = now.AddMinutes(GetConfiguredInt("Jwt:AccessTokenExpirationMinutes", GetConfiguredInt("Jwt:ExpirationMinutes", 60))),
             RefreshToken = refreshToken

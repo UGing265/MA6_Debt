@@ -2,7 +2,7 @@ import type { HistoryDto } from "../types/history";
 
 export const REPAY_NOTE_MARKER = "[repay]";
 
-type HistoryKindInput = Pick<HistoryDto, "partnerId" | "note" | "transferId" | "amount">;
+type HistoryKindInput = Pick<HistoryDto, "partnerId" | "note" | "transferId" | "amount" | "isBalanceAdjustment">;
 
 export type HistoryKind = "repay" | "bill" | "consume" | "salary" | "other";
 export type HistoryKindTag = "repay" | "bill" | "consume" | "salary";
@@ -53,6 +53,9 @@ export const getHistoryKind = (item: HistoryKindInput): HistoryKind => {
 };
 
 export const getHistoryKindTag = (item: HistoryKindInput): HistoryKindTag | null => {
+  if (item.isBalanceAdjustment) {
+    return null;
+  }
   const kind = getHistoryKind(item);
   if (kind === "other") {
     return null;

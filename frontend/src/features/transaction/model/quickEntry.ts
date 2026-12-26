@@ -26,6 +26,8 @@ export interface QuickEntryState {
   iPaid: boolean;
   split: QuickEntrySplit;
   memo: string;
+  /** Optional spending group; only sent when money leaves the wallet, see `showsGroupField`. */
+  groupId: string | null;
 }
 
 export interface QuickEntryRequestInput {
@@ -74,6 +76,7 @@ export function createQuickEntryState(
     iPaid: true,
     split: "half",
     memo: "",
+    groupId: null,
   };
 }
 
@@ -102,6 +105,10 @@ export function pressKey(state: QuickEntryState, key: string): QuickEntryState {
   const next = applyKeypadKey(state[field], key, { fresh: state.fresh, max: QUICK_ENTRY_MAX });
   return { ...state, [field]: next, fresh: false };
 }
+
+/** Money leaves the wallet as spending: plain spend, or a split I paid. */
+export const showsGroupField = (state: QuickEntryState) =>
+  state.mode === "out" || (state.mode === "debt" && state.iPaid);
 
 /** Sign shown before the amount; undefined when the wallet does not change. */
 export function amountSign(state: QuickEntryState, ctx: QuickEntryContext): "+" | "-" | undefined {
@@ -145,9 +152,10 @@ export function buildQuickEntryRequest(
 ): QuickEntryApiRequest {
   const { mode, walletId, partnerId, amount } = state;
   const note = state.memo.trim() || undefined;
+  const spendingGroupId = (showsGroupField(state) && state.groupId) || undefined;
   if (mode === "out" || mode === "in") {
     const direction = mode === "out" ? AdjustmentDirection.Debit : AdjustmentDirection.Credit;
-    return { kind: "adjustment", body: { walletId, direction, amount, note } };
+    return { kind: "adjustment", body: { walletId, direction, amount, note, spendingGroupId } };
   }
   if (mode === "move") {
     return {
@@ -159,7 +167,7 @@ export function buildQuickEntryRequest(
     const payerMode = state.iPaid ? PayerMode.ToiTra : PayerMode.PartnerTra;
     return {
       kind: "quickDeduct",
-      body: { walletId, partnerId, payerMode, total: amount, debtAmount: debtOf(state), note },
+      body: { walletId, partnerId, payerMode, total: amount, debtAmount: debtOf(state), note, spendingGroupId },
     };
   }
   // repay: same payload as the desktop PartnerRepaymentDialog

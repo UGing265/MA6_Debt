@@ -3,7 +3,7 @@
 import React from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, Plus, WalletIcon, Star, Pencil, Trash2 } from "lucide-react";
+import { Users, Plus, WalletIcon, Star, Pencil, Trash2, Scale } from "lucide-react";
 import type { Wallet } from "@/features/wallet/types/wallet";
 import { formatVnd } from "@/lib/utils";
 import { useLanguage } from "@/context/LanguageContext";
@@ -14,6 +14,7 @@ interface ChildWalletListProps {
   onCreate: () => void;
   onEdit: (wallet: Wallet) => void;
   onDelete: (wallet: Wallet) => void;
+  onAdjust: (wallet: Wallet) => void;
   onSetDefault: (walletId: string) => void;
   onClearDefault: () => void;
 }
@@ -24,6 +25,7 @@ export const ChildWalletList: React.FC<ChildWalletListProps> = ({
   onCreate,
   onEdit,
   onDelete,
+  onAdjust,
   onSetDefault,
   onClearDefault,
 }) => {
@@ -105,6 +107,17 @@ export const ChildWalletList: React.FC<ChildWalletListProps> = ({
                         }
                       >
                         <Star className="h-4 w-4" fill={isDefault ? "currentColor" : "none"} />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-ink-black hover:bg-note-yellow/10"
+                        data-testid={`detail-child-adjust-${child.id}`}
+                        onClick={() => onAdjust(child)}
+                        aria-label={t.spendingGroups.walletAdjust.action}
+                        title={t.spendingGroups.walletAdjust.action}
+                      >
+                        <Scale className="h-4 w-4" />
                       </Button>
                       <Button
                         variant="ghost"

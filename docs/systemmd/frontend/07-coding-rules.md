@@ -87,7 +87,7 @@ These are the rules the current frontend follows. Tokens, palette, typography, c
 
 ## Known gaps
 
-- Large legacy files do not follow the size guidance: `frontend/src/lib/i18n.ts` (about 3070 lines), `frontend/src/app/(dashboard)/layout.tsx` (about 390), and `frontend/src/app/(dashboard)/profile/page.tsx` (about 455).
+- Large legacy files do not follow the size guidance: `frontend/src/lib/i18n.ts` (about 3500 lines), `frontend/src/app/(dashboard)/layout.tsx` (about 390), and `frontend/src/app/(dashboard)/profile/page.tsx` (about 455).
 - Hard-coded copy still appears in `frontend/src/app/(dashboard)/workspace/page.tsx` (`tabMap`), `frontend/src/features/history/components/TransactionDetail/NoteCard.tsx` (`Note`), `frontend/src/features/history/components/TransactionDetail/EditTransactionDialog.tsx` (`Cancel`), validation messages in `frontend/src/features/wallet/components/WalletForm.tsx`, and validation messages in `frontend/src/features/transaction/model/quickDeduct.ts`.
 - `frontend/src/features/home/components/ContactForm.tsx` is a stub that prevents submission and logs `Form submitted`; it has no API, loading, or error handling.
 - `frontend/src/features/transactions` and `frontend/src/features/auth/hooks` are empty, and `frontend/src/features/workspace`, `DebtPartnerList.tsx`, `AttachWalletModal.tsx`, and `MonthlyChart.tsx` are not imported by active routes.

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lịch sử trên web</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #B45309;outline-offset:2px}
+a{color:#1F2937}a:hover{color:#B45309}
+</style>
+</helmet>
+<div style="min-height: 920px; display: flex; flex-wrap: wrap; background: #FFFBEB; color: #1F2937; font-family: Quicksand, sans-serif; font-weight: 600">
+<nav aria-label="Menu chính" style="flex: 1 0 225px; max-width: 100%; box-sizing: border-box; padding: 20px 10px; background: #FFFFFF; display: flex; flex-direction: column; gap: 4px">
+<div style="padding: 0 10px 16px; font-size: 24px; font-weight: 700">MA6 Debt</div>
+<div style="width: 100%; text-align: left; min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #1F2937; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"></path></svg>Dashboard</div>
+<button type="button" onClick="{{ goEntry }}" style="width: 100%; text-align: left; min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #1F2937; background: {{ navEntry }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Trừ nhanh</button>
+<div style="min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #1F2937; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 6h16v14H3zM3 6l12-3v3M15 13h4"></path></svg>Ví</div>
+<button type="button" onClick="{{ goHist }}" style="width: 100%; text-align: left; min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #1F2937; background: {{ navHist }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Lịch sử</button>
+<div style="min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #1F2937; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 1 4 3 4 6"></path></svg>Đối tác</div>
+<div style="min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #1F2937; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 8h16l-4-4M20 16H4l4 4"></path></svg>Chuyển tiền</div>
+<div style="min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #1F2937; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M9.500 9.500a2.500 2.500 0 1 1 2.500 3v1M12 17v.1"></path></svg>Hướng dẫn</div>
+<div style="min-height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: #1F2937; background: transparent"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"></path></svg>Hồ sơ</div>
+</nav>
+<sc-if value="{{ isEntry }}" hint-placeholder-val="{{ false }}"><div style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="width: 100%; max-width: 576px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: 32px; line-height: 40px">Trừ nhanh</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: #F3EBD0"><sc-for list="{{ entryTabs }}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; color: {{ v.fg }}; background: {{ v.bg }}">{{ v.label }}</button></sc-for></div>
+<div style="border-radius: 20px; background: #FFFFFF; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: #F3EBD0"><sc-for list="{{ sides }}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; color: {{ v.fg }}; background: {{ v.bg }}">{{ v.label }}</button></sc-for></div>
+<label for="wamt" style="font-size: 14px; color: #4B5563">Số tiền<input id="wamt" inputmode="numeric" value="{{ amtText }}" onChange="{{ typeAmount }}" placeholder="0" style="margin-top: 4px; width: 100%; height: 48px; box-sizing: border-box; border: 1.5px solid #E5DCC0; border-radius: 14px; padding: 0 14px; font-size: 16px; font-weight: 600; color: #1F2937; background: #FFFFFF; height: 60px; font-size: 28px; font-weight: 700; color: {{ tone }}"></label>
+<sc-if value="{{ debt }}" hint-placeholder-val="{{ false }}"><div style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-size: 16px"><span style="color: #4B5563">Đối tác</span><span style="font-weight: 700">Nam, chia đôi</span></div></sc-if>
+<sc-if value="{{ spending }}" hint-placeholder-val="{{ true }}"><div style="display: flex; justify-content: space-between; font-size: 14px; color: #4B5563"><span>Chi cho gì?</span><span>{{ selBig }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); row-gap: 12px"><sc-for list="{{ webTiles }}" as="g" hint-placeholder-count="5"><button type="button" onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="padding: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; line-height: 17px; font-weight: 700"><span style="width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; background: {{ g.bg }}; color: {{ g.fg }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ g.d }}"></path></svg></span>{{ g.name }}</button></sc-for><button type="button" onClick="{{ webMore }}" style="padding: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; line-height: 17px; font-weight: 700"><span style="width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; background: #F3EBD0"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ webMoreIcon }}"></path></svg></span>{{ webMoreText }}</button></div></sc-if>
+<label for="wwal" style="font-size: 14px; color: #4B5563">Ví<select id="wwal" style="margin-top: 4px; font-family: inherit; width: 100%; height: 48px; box-sizing: border-box; border: 1.5px solid #E5DCC0; border-radius: 14px; padding: 0 14px; font-size: 16px; font-weight: 600; color: #1F2937; background: #FFFFFF"><option>Tiền mặt</option><option>Ngân hàng</option></select></label>
+<label for="wmemo" style="font-size: 14px; color: #4B5563">Ghi chú<input id="wmemo" value="{{ memo }}" onChange="{{ typeMemo }}" placeholder="Ví dụ: ăn trưa" style="margin-top: 4px; width: 100%; height: 48px; box-sizing: border-box; border: 1.5px solid #E5DCC0; border-radius: 14px; padding: 0 14px; font-size: 16px; font-weight: 600; color: #1F2937; background: #FFFFFF"></label>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; color: #15803D">{{ toast }}</div></sc-if>
+<button type="button" onClick="{{ save }}" disabled="{{ empty }}" style="height: 50px; border-radius: 16px; font-size: 17px; font-weight: 700; background: #FCD34D; opacity: {{ saveOpacity }}">Lưu</button>
+</div></div></div></sc-if>
+<sc-if value="{{ isHist }}" hint-placeholder-val="{{ true }}"><div style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px"><div><h1 style="margin: 0; font-family: 'Patrick Hand', cursive; font-weight: 400; font-size: 28px; line-height: 40px; font-size: 32px">Lịch sử</h1></div><div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" onClick="{{ addHere }}" style="height: 44px; padding: 0 18px 0 14px; border-radius: 14px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; background: #FCD34D"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg>Tạo</button></div></div>
+<div style="flex: none; width: 100%; max-width: 380px; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: #F3EBD0"><sc-for list="{{ tabs }}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; background: {{ v.bg }}">{{ v.label }}</button></sc-for></div>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size: 15px; color: #15803D">{{ toast }}</div></sc-if>
+<sc-if value="{{ byDay }}" hint-placeholder-val="{{ false }}"><div style="border-radius: 20px; background: #FFFFFF; padding: 0 14px"><sc-for list="{{ days }}" as="t" hint-placeholder-count="8"><div style="min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #F1EAD2"><div><div style="font-size: 16px; font-weight: 700">{{ t.note }}</div><div style="font-size: 14px; color: #4B5563">{{ t.date }}, {{ t.group }}</div></div><div style="font-size: 16px; font-weight: 700; white-space: nowrap; color: {{ t.tone }}">{{ t.text }}</div></div></sc-for></div>
+</sc-if>
+<sc-if value="{{ byGroup }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px">
+<div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="flex: none; display: flex; justify-content: center"><svg role="img" aria-label="{{ donutLabel }}" width="320" height="176" viewBox="0 0 320 176" style="font-family: Quicksand, sans-serif"><sc-for list="{{ slices }}" as="c" hint-placeholder-count="4"><path d="M30 160A130 130 0 0 1 290 160" fill="none" stroke="{{ c.color }}" stroke-width="{{ c.w }}" pathLength="100" stroke-dasharray="{{ c.dash }}" stroke-dashoffset="{{ c.shift }}" onClick="{{ c.pick }}" style="cursor: pointer; opacity: {{ c.fade }}; transition: opacity 180ms ease-out, stroke-width 180ms ease-out"><title>{{ c.tip }}</title></path><text x="{{ c.x }}" y="{{ c.y }}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#FFFFFF" style="pointer-events: none">{{ c.label }}</text></sc-for><text x="160" y="118" text-anchor="middle" font-size="14" font-weight="600" fill="#4B5563">{{ midName }}</text><text x="160" y="150" text-anchor="middle" font-size="28" font-weight="700" fill="#1F2937">{{ midSum }}</text></svg></div>
+<sc-for list="{{ bigs }}" as="b" hint-placeholder-count="4">
+<div style="box-shadow: inset 0 0 0 2px {{ b.ring }}; border-radius: 20px; background: #FFFFFF; padding: 4px 14px">
+<button type="button" onClick="{{ b.toggle }}" aria-expanded="{{ b.open }}" style="width: 100%; min-height: 52px; padding: 0; display: flex; align-items: center"><span style="width: 100%; display: flex; justify-content: space-between; font-size: 17px; font-weight: 700"><span style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 14px; height: 14px; border-radius: 5px; background: {{ b.color }}"></span>{{ b.name }}<span style=" font-size: 14px; font-weight: 600; color: #4B5563">{{ b.pct }}%</span></span><span style="font-variant-numeric: tabular-nums">{{ b.text }}</span></span></button>
+<sc-if value="{{ b.open }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ b.kids }}" as="k" hint-placeholder-count="3">
+<button type="button" onClick="{{ k.look }}" aria-pressed="{{ k.open }}" style="width: 100%; min-height: 46px; padding: 0; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; border-radius: 12px; background: {{ k.bg }}"><span style="width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: {{ b.soft }}; color: {{ b.color }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ k.d }}"></path></svg></span><span style="flex: 1; text-align: left">{{ k.name }}</span><span style="font-weight: 700; padding-right: 4px; font-variant-numeric: tabular-nums">{{ k.text }}</span></button>
+</sc-for>
+</sc-if>
+</div>
+</sc-for>
+<div style="padding: 0 14px; display: flex; justify-content: space-between; font-size: 14px; color: #4B5563"><span>Điều chỉnh ví, không tính</span><span>200.000 ₫</span></div>
+<sc-if value="{{ hasHidden }}" hint-placeholder-val="{{ false }}"><div style="border-radius: 20px; background: #FFFFFF; padding: 8px 16px"><div style="font-size: 14px; color: #4B5563">Đã ẩn</div><sc-for list="{{ hidden }}" as="h" hint-placeholder-count="1"><div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; font-size: 16px">{{ h.name }}<button type="button" onClick="{{ h.back }}" style="height: 44px; padding: 0 4px; font-size: 15px; font-weight: 700; color: #B45309">Hiện lại</button></div></sc-for></div></sc-if>
+
+</div>
+<div style="flex: 1 1 340px; min-width: 0; box-sizing: border-box; border-radius: 20px; background: #FFFFFF; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{ notEdit }}" hint-placeholder-val="{{ true }}">
+<div style="min-height: 44px; display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ listTitle }}</h2><sc-if value="{{ canEditLook }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ editLook }}" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 15px; font-weight: 700; background: #F3EBD0">Sửa</button></sc-if></div>
+<sc-for list="{{ list }}" as="t" hint-placeholder-count="3"><div style="min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; border-top: 1px solid #F1EAD2"><div><div style="font-weight: 700">{{ t.note }}</div><div style="font-size: 14px; color: #4B5563">{{ t.group }}, {{ t.date }}</div></div><div style="font-weight: 700; color: #DC2626; white-space: nowrap">-{{ t.text }}</div></div></sc-for>
+</sc-if>
+<sc-if value="{{ isBig }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ bTitle }}</h2>
+<sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: #F3EBD0"><sc-for list="{{ kinds }}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; background: {{ v.bg }}">{{ v.label }}</button></sc-for></div></sc-if>
+<label for="bname" style="font-size: 14px; color: #4B5563">Tên nhóm lớn<input id="bname" value="{{ bName }}" onChange="{{ typeBig }}" maxlength="18" placeholder="Ví dụ: Xe cộ" style="margin-top: 4px; width: 100%; height: 46px; box-sizing: border-box; border: 1.5px solid #D97706; border-radius: 14px; padding: 0 14px; font-size: 17px; font-weight: 700; color: #1F2937; background: #FFFFFF"></label>
+<div style="font-size: 14px; color: #4B5563">Màu</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ bHues }}" as="h" hint-placeholder-count="6"><button type="button" onClick="{{ h.pick }}" aria-pressed="{{ h.on }}" aria-label="{{ h.label }}" style="width: 48px; height: 48px; padding: 4px; box-sizing: border-box; border-radius: 16px; border: 3px solid {{ h.ring }}"><span style="display: block; width: 100%; height: 100%; border-radius: 9px; background: {{ h.c1 }}"></span></button></sc-for></div>
+<button type="button" role="switch" aria-checked="{{ bLimit }}" onClick="{{ flipLimit }}" style="width: 100%; min-height: 48px; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left"><span><span style="display: block; font-size: 16px; font-weight: 700">Tính vào hạn mức ngày</span><span style="display: block; font-size: 14px; line-height: 19px; font-weight: 600; color: #4B5563">Tiền ăn, đi lại thì bật</span></span><span style="flex: none; width: 48px; height: 28px; border-radius: 14px; position: relative; background: {{ bLimitBg }}"><span style="position: absolute; top: 2px; left: {{ bLimitX }}px; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></span></button>
+<sc-if value="{{ bCanStop }}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; color: #4B5563"><span>Ẩn khỏi Trừ nhanh, khoản cũ vẫn giữ</span><button type="button" onClick="{{ stopBig }}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 14px; font-size: 15px; font-weight: 700; color: #B91C1C; background: #FEE2E2">Ẩn</button></div></sc-if>
+<div style="display: flex; gap: 10px"><button type="button" onClick="{{ saveBig }}" disabled="{{ bEmpty }}" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 15px; font-weight: 700; background: #FCD34D; opacity: {{ bOpacity }}">{{ bSave }}</button><button type="button" onClick="{{ cancel }}" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 15px; font-weight: 700">Hủy</button></div></sc-if>
+<sc-if value="{{ isEdit }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">{{ dTitle }}</h2>
+<sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}"><div style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; border-radius: 16px; background: #F3EBD0"><sc-for list="{{ kinds }}" as="v" hint-placeholder-count="2"><button type="button" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="height: 44px; border-radius: 12px; font-size: 16px; font-weight: 700; background: {{ v.bg }}">{{ v.label }}</button></sc-for></div></sc-if>
+<div style="display: flex; align-items: center; gap: 14px"><span style="flex: none; width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: {{ dColor }}; color: #FFFFFF"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ dPath }}"></path></svg></span>
+<label for="gname" style="flex: 1; min-width: 0; font-size: 14px; color: #4B5563">Tên nhóm<input id="gname" value="{{ dName }}" onChange="{{ typeName }}" maxlength="18" placeholder="Ví dụ: Gửi xe" style="margin-top: 4px; width: 100%; height: 46px; box-sizing: border-box; border: 1.5px solid #D97706; border-radius: 14px; padding: 0 14px; font-size: 17px; font-weight: 700; color: #1F2937; background: #FFFFFF"></label></div>
+<div style="font-size: 14px; color: #4B5563">Tính vào</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ dBigs }}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.on }}" style="height: 46px; border-radius: 14px; font-size: 15px; font-weight: 700; background: {{ b.bg }}; color: {{ b.fg }}">{{ b.name }}</button></sc-for>
+</div>
+<div style="font-size: 14px; color: #4B5563">Biểu tượng</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px">
+<sc-for list="{{ dIcons }}" as="i" hint-placeholder-count="13"><button type="button" onClick="{{ i.pick }}" aria-pressed="{{ i.on }}" aria-label="{{ i.label }}" style="height: 46px; padding: 0; border-radius: 14px; display: grid; place-items: center; background: {{ i.bg }}; color: {{ i.fg }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ i.d }}"></path></svg></button></sc-for>
+</div>
+<sc-if value="{{ dOld }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 20px; color: #4B5563"><span>Ẩn khỏi Trừ nhanh, khoản cũ vẫn giữ</span><button type="button" onClick="{{ archive }}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 14px; font-size: 15px; font-weight: 700; color: #B91C1C; background: #FEE2E2">Ẩn</button></div></sc-if>
+<div style="display: flex; gap: 10px"><button type="button" onClick="{{ saveGroup }}" disabled="{{ dEmpty }}" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 15px; font-weight: 700; background: #FCD34D; opacity: {{ dOpacity }}">{{ dSave }}</button><button type="button" onClick="{{ cancel }}" style="height: 44px; padding: 0 18px; border-radius: 14px; font-size: 15px; font-weight: 700">Hủy</button></div>
+</sc-if>
+</div></div></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["entry","spend"],"default":"spend"},"view":{"editor":"enum","options":["ngay","nhom"],"default":"nhom"},"$preview":{"width":1280,"height":920}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const screen = props.screen ?? 'spend';
+    this.state = {
+      screen, view: props.view ?? 'nhom', mode: 'out', iPaid: true, amount: 85000, memo: '', sel: 'an', editing: false, toast: '',
+      openBig: null, look: null, back: 'pick',
+      draft: { id: null, name: screen === 'edit' ? 'Gửi xe' : '', icon: screen === 'edit' ? 'car' : 'tag', big: 'nha' },
+      groups: [['an', 'Ăn uống', 'bowl', 'song'], ['cho', 'Đi chợ', 'cart', 'song'], ['xang', 'Xăng xe', 'car', 'song'],
+        ['thue', 'Tiền thuê', 'home', 'nha'], ['dien', 'Điện', 'bolt', 'nha'], ['nuoc', 'Nước', 'drop', 'nha'], ['mang', 'Internet', 'wifi', 'nha'],
+        ['sua', 'Sửa chữa', 'wrench', 'phat'], ['qua', 'Quà tặng', 'gift', 'phat'], ['kham', 'Khám bệnh', 'heart', 'phat'],
+        ['gpt', 'ChatGPT', 'chat', 'sub'], ['claude', 'Claude', 'chat', 'sub'], ['phim', 'Xem phim', 'play', 'sub']].map(([id, name, icon, big]) => ({ id, name, icon, big })),
+      bigGroups: [['song', 'Sinh hoạt', 0, true], ['nha', 'Nhà ở', 1], ['phat', 'Phát sinh', 2], ['sub', 'Subscription', 3]].map(([id, name, hue, limit]) => ({ id, name, hue, limit: !!limit })),
+      bd: { id: 'song', name: 'Sinh hoạt', hue: 0, limit: true }, allTiles: false, 
+      tx: [['Tiền điện tháng 12', 'dien', '26/12', 430000], ['ChatGPT tháng 12', 'gpt', '26/12', 500000], ['Ăn trưa', 'an', '26/12', 85000], ['Siêu thị', 'cho', '25/12', 420000], ['Đổ xăng', 'xang', '23/12', 90000], ['Sửa xe', 'sua', '18/12', 650000],
+        ['Gói tháng', 'phim', '10/12', 108000], ['Hóa đơn nước', 'nuoc', '08/12', 120000], ['Tiền thuê tháng 12', 'thue', '05/12', 3500000]]
+    };
+  }
+  renderVals() {
+    const s = this.state, set = (x) => this.setState(x);
+    const WEB = true;
+    const HUES = [['#B45309', '#FEF3C7', 'Nâu vàng'], ['#1D4ED8', '#DBEAFE', 'Xanh dương'], ['#DB2777', '#FCE7F3', 'Hồng'], ['#008573', '#CCFBF1', 'Xanh ngọc'], ['#7C3AED', '#EDE9FE', 'Tím'], ['#475569', '#E2E8F0', 'Xám']];
+    const BIG = s.bigGroups.map((b) => [b.id, b.name, HUES[b.hue][0], HUES[b.hue][1]]);
+    const bigOff = (id) => s.bigGroups.find((b) => b.id === id).off, LIVE = BIG.filter((b) => !bigOff(b[0]));
+    const ICON = {
+      bowl: ['Tô ăn', 'M3 11h18a9 9 0 0 1-18 0zM8 7V4M12 7V3M16 7V4'], cart: ['Xe đẩy', 'M3 4h2l3 11h10l2-8H6M9 20v.1M17 20v.1'],
+      car: ['Xe', 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v3M17 16v3'], home: ['Nhà', 'M3 11l9-8 9 8v10H3zM10 21v-6h4v6'],
+      bolt: ['Tia điện', 'M13 2L5 14h6l-1 8 9-12h-7z'], drop: ['Giọt nước', 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z'],
+      wifi: ['Sóng mạng', 'M3 9a13 13 0 0 1 18 0M6 13a8 8 0 0 1 12 0M9.500 16.500a4 4 0 0 1 5 0M12 20v.1'],
+      wrench: ['Cờ lê', 'M20 7a5 5 0 0 1-7 5l-7 8-3-3 8-7a5 5 0 0 1 6-7l-3 3 1 3 3 1z'],
+      gift: ['Hộp quà', 'M4 9h16v4H4zM6 13v8h12v-8M12 9v12M12 9C7 9 7 4 9.500 4S12 9 12 9s0-5 2.500-5S17 9 12 9'],
+      heart: ['Trái tim', 'M12 20C5 15 3 12 3 8.500a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1C21 12 19 15 12 20z'],
+      play: ['Màn hình', 'M3 5h18v14H3zM10 9l5 3-5 3z'], cloud: ['Đám mây', 'M7 19a5 5 0 0 1 0-10 6 6 0 0 1 11 2 4 4 0 0 1 0 8z'],
+      chat: ['Trò chuyện', 'M4 5h16v11H11l-5 4v-4H4zM8 10.500h8'],
+      tag: ['Thẻ', 'M3 3h9l9 9-9 9-9-9zM7.500 7.500v.1']
+    };
+    const big = (id) => BIG.find((b) => b[0] === id), grp = (id) => s.groups.find((g) => g.id === id);
+    const vnd = (n) => n.toLocaleString('vi-VN') + ' ₫';
+    const add = (list) => list.reduce((a, t) => a + t[3], 0);
+    const theyPaid = s.mode === 'debt' && !s.iPaid, spending = s.mode !== 'in' && !theyPaid;
+    const openEdit = (draft, back) => set({ screen: 'edit', view: 'nhom', draft, back });
+    const live = s.groups.filter((g) => !g.off && !bigOff(g.big)), d = s.draft;
+    const tile = (g, on, pick) => ({ name: g.name, d: ICON[g.icon][1], on, bg: on ? big(g.big)[2] : big(g.big)[3], fg: on ? '#FFFFFF' : big(g.big)[2], pick });
+    const usual = live.filter((g) => ['an', 'cho', 'xang', 'dien'].includes(g.id));
+    const sel = live.find((g) => g.id === s.sel);
+    const quick = [...usual, ...live.filter((g) => !usual.includes(g))].slice(0, 4);
+    if (sel && !quick.includes(sel)) quick[quick.length - 1] = sel;
+    const press = (k) => set((p) => {
+      if (k === 'del') return { amount: Math.floor(p.amount / 10), toast: '' };
+      const n = Number(String(p.amount) + k);
+      return n > 99999999999 ? null : { amount: n, toast: '' };
+    });
+    const total = add(s.tx);
+    const inBig = (id) => s.tx.filter((t) => grp(t[1]).big === id);
+    const row = (t) => ({ note: t[0], group: grp(t[1]).name, date: t[2], text: vnd(t[3]) });
+    const c = (on) => (on ? '#1F2937' : '#76766C');
+    const lit = s.openBig && inBig(s.openBig).length ? { id: s.openBig, name: big(s.openBig)[1], sum: add(inBig(s.openBig)) } : null;
+    let from = 0;
+    const slices = BIG.map(([id, name, color]) => ({ id, name, color, sum: add(inBig(id)) })).filter((b) => b.sum).map((b) => {
+      const share = (b.sum / total) * 100, mid = ((from + share / 2) / 100) * Math.PI, start = from;
+      from += share;
+      return {
+        color: b.color, w: s.openBig === b.id ? 36 : 26, fade: !lit || lit.id === b.id ? 1 : 0.22, dash: Math.max(share - 0.6, 0.5) + ' 200', shift: -start,
+        x: 160 - 130 * Math.cos(mid), y: 160 - 130 * Math.sin(mid), label: share >= 8 && (!lit || lit.id === b.id) ? Math.round(share) + '%' : '', tip: b.name + ': ' + vnd(b.sum) + ', ' + Math.round(share) + '%',
+        pick: () => set({ openBig: s.openBig === b.id ? null : b.id, look: null })
+      };
+    });
+    const openBig = (id) => set({ screen: 'big', view: 'nhom', back: WEB || s.screen === 'spend' ? 'spend' : 'pick', bd: id ? { ...s.bigGroups.find((b) => b.id === id) } : { id: null, name: '', hue: s.bigGroups.length % HUES.length, limit: false } });
+    const num = (e) => Math.min(Number(e.target.value.replace(/\D/g, '')) || 0, 99999999999);
+    const bd = s.bd;
+    return {
+      slices, midName: lit ? lit.name + ', ' + Math.round((lit.sum / total) * 100) + '%' : 'Đã chi tháng 12', midSum: vnd(lit ? lit.sum : total), donutLabel: 'Tỷ lệ chi tiêu theo nhóm. ' + slices.map((c) => c.tip).join('. '),
+      isNew: s.screen === 'edit' ? !d.id : !bd.id,
+      kinds: [['edit', 'Nhóm con'], ['big', 'Nhóm lớn']].map(([id, label]) => ({
+        label, on: s.screen === id, bg: s.screen === id ? '#FFFFFF' : 'transparent',
+        pick: () => s.screen !== id && set(id === 'big' ? { screen: 'big', bd: { id: null, name: d.name, hue: s.bigGroups.length % HUES.length, limit: false } } : { screen: 'edit', draft: { id: null, name: bd.name, icon: 'tag', big: LIVE[0][0] } })
+      })),
+      isHist: s.screen !== 'entry', navEntry: s.screen === 'entry' ? '#FCD34D' : 'transparent', navHist: s.screen !== 'entry' ? '#FCD34D' : 'transparent',
+      entryTabs: [['debt', 'Nợ nhanh'], ['out', 'Thu chi ví']].map(([id, label]) => { const on = (s.mode === 'debt') === (id === 'debt'); return { label, on, fg: '#1F2937', bg: on ? '#FFFFFF' : 'transparent', pick: () => on || set({ mode: id, iPaid: true, toast: '' }) }; }),
+      sides: (s.mode === 'debt' ? [['Tôi trả', s.iPaid, { iPaid: true }], ['Họ trả', !s.iPaid, { iPaid: false }]] : [['Chi', s.mode === 'out', { mode: 'out' }], ['Thu', s.mode === 'in', { mode: 'in' }]]).map(([label, on, next]) => ({ label, on, bg: on ? '#FFFFFF' : 'transparent', fg: !on || s.mode === 'debt' ? '#1F2937' : label === 'Chi' ? '#DC2626' : '#15803D', pick: () => set(next) })),
+      amtText: s.amount ? s.amount.toLocaleString('vi-VN') : '', typeAmount: (e) => set({ amount: num(e), toast: '' }),
+      webTiles: (s.allTiles ? LIVE.flatMap((b) => live.filter((g) => g.big === b[0])) : quick).map((g) => tile(g, g.id === s.sel, () => set({ sel: g.id }))),
+      webMoreIcon: s.allTiles ? 'M12 5v14M5 12h14' : 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
+      webMoreText: s.allTiles ? 'Tạo' : 'Tất cả', webMore: () => (s.allTiles ? openEdit({ id: null, name: '', icon: 'tag', big: sel ? sel.big : LIVE[0][0] }, 'entry') : set({ allTiles: true })),
+      goHist: () => set({ screen: 'spend', toast: '' }),
+      editing: s.editing, addBig: () => openBig(null),
+      hidden: [...s.bigGroups.filter((b) => b.off).map((b) => ({ name: b.name, back: () => set({ bigGroups: s.bigGroups.map((x) => (x.id === b.id ? { ...x, off: false } : x)) }) })),
+        ...s.groups.filter((g) => g.off).map((g) => ({ name: g.name, back: () => set({ groups: s.groups.map((x) => (x.id === g.id ? { ...x, off: false } : x)) }) }))],
+      hasHidden: (WEB || s.editing) && (s.bigGroups.some((b) => b.off) || s.groups.some((g) => g.off)),
+      bTitle: bd.id ? 'Sửa nhóm lớn' : 'Tạo nhóm', bName: bd.name, typeBig: (e) => set({ bd: { ...bd, name: e.target.value } }),
+      bHues: HUES.map(([c1, , label], i) => ({ label, c1, ring: bd.hue === i ? '#1F2937' : 'transparent', on: bd.hue === i, pick: () => set({ bd: { ...bd, hue: i } }) })),
+      bLimit: bd.limit, bLimitBg: bd.limit ? '#1F2937' : '#A8A29E', bLimitX: bd.limit ? 22 : 2, flipLimit: () => set({ bd: { ...bd, limit: !bd.limit } }),
+      bCanStop: !!bd.id && LIVE.length > 1, bEmpty: !bd.name.trim(), bOpacity: bd.name.trim() ? 1 : 0.45, bSave: bd.id ? 'Lưu' : 'Tạo',
+      saveBig: () => {
+        const name = bd.name.trim();
+        if (!name) return;
+        const id = bd.id || 'b' + s.bigGroups.length;
+        set({ bigGroups: bd.id ? s.bigGroups.map((b) => (b.id === id ? { ...bd, name } : b)) : [...s.bigGroups, { ...bd, id, name }], openBig: id, look: null, screen: s.back });
+      },
+      stopBig: () => set({ bigGroups: s.bigGroups.map((b) => (b.id === bd.id ? { ...b, off: true } : b)), openBig: null, look: null, screen: s.back }),
+      isEntry: s.screen === 'entry', isPick: s.screen === 'pick', isEdit: s.screen === 'edit', isSpend: s.screen === 'spend', notEdit: s.screen !== 'edit' && s.screen !== 'big', isBig: s.screen === 'big',
+      modes: [
+        s.mode === 'debt' ? { a: 'Chi / Thu', duo: false, on: false, bg: 'transparent', c1: '#4B5563', pick: () => set({ mode: 'out' }) }
+          : { a: 'Chi', b: 'Thu', duo: true, on: true, bg: '#FFFFFF', c1: s.mode === 'out' ? '#DC2626' : '#76766C', c2: s.mode === 'in' ? '#15803D' : '#76766C', pick: () => set({ mode: s.mode === 'out' ? 'in' : 'out' }) },
+        s.mode === 'debt' ? { a: 'Tôi trả', b: 'Họ trả', duo: true, on: true, bg: '#FFFFFF', c1: c(s.iPaid), c2: c(!s.iPaid), pick: () => set({ iPaid: !s.iPaid }) }
+          : { a: 'Có nợ', duo: false, on: false, bg: 'transparent', c1: '#4B5563', pick: () => set({ mode: 'debt', iPaid: true }) }
+      ],
+      spending, debt: s.mode === 'debt', tone: theyPaid ? '#1F2937' : spending ? '#DC2626' : '#15803D',
+      amountText: (s.amount && !theyPaid ? (spending ? '-' : '+') : '') + vnd(s.amount),
+      toast: s.toast, selBig: sel ? 'Tính vào ' + big(sel.big)[1] : 'Chưa chọn',
+      quick: quick.map((g) => tile(g, g.id === s.sel, () => set({ sel: g.id }))),
+      memo: s.memo, typeMemo: (e) => set({ memo: e.target.value }),
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'].map((k) => ({ label: k === 'del' ? '⌫' : k, aria: k === 'del' ? 'Xóa một số' : k, press: () => press(k) })),
+      empty: !s.amount || (spending && (!sel)), saveOpacity: !s.amount || (spending && (!sel)) ? 0.45 : 1,
+      save: () => set(spending
+        ? { screen: 'spend', view: 'nhom', tx: [[s.memo.trim() || sel.name, sel.id, '27/12', s.amount], ...s.tx], openBig: sel.big, look: sel.id, amount: 0, memo: '', toast: 'Đã lưu ' + vnd(s.amount) + ' vào ' + sel.name }
+        : { amount: 0, memo: '', toast: 'Đã lưu' }),
+      goEntry: () => set({ screen: 'entry', editing: false, toast: '' }), goPick: () => set({ screen: 'pick', editing: false }),
+      goManage: () => set({ screen: 'pick', editing: true, toast: '' }),
+      pickTitle: s.editing ? 'Chạm nhóm để sửa' : 'Chi cho gì?', flipEdit: () => set({ editing: !s.editing }),
+      editLabel: s.editing ? 'Xong' : 'Sửa', editBg: s.editing ? '#FCD34D' : '#F3EBD0',
+      sections: LIVE.map(([id, name, color]) => ({
+        name, color, editing: s.editing, change: () => openBig(id), changeLabel: 'Sửa nhóm lớn ' + name, addLabel: 'Thêm nhóm vào ' + name, add: () => openEdit({ id: null, name: '', icon: 'tag', big: id }, 'pick'),
+        kids: live.filter((g) => g.big === id).map((g) => tile(g, !s.editing && g.id === s.sel, () => (s.editing ? openEdit({ ...g }, 'pick') : set({ sel: g.id, screen: 'entry' }))))
+      })),
+      dTitle: d.id ? 'Sửa nhóm' : 'Tạo nhóm', dOld: !!d.id, dName: d.name, dColor: big(d.big)[2], dPath: ICON[d.icon][1],
+      dSave: d.id ? 'Lưu' : 'Tạo', dEmpty: !d.name.trim(), dOpacity: d.name.trim() ? 1 : 0.45,
+      typeName: (e) => set({ draft: { ...d, name: e.target.value } }),
+      dBigs: LIVE.map(([id, name, color, soft]) => ({ name, on: d.big === id, bg: d.big === id ? color : soft, fg: d.big === id ? '#FFFFFF' : '#1F2937', pick: () => set({ draft: { ...d, big: id } }) })),
+      dIcons: Object.keys(ICON).map((k) => ({ label: ICON[k][0], d: ICON[k][1], on: d.icon === k, bg: d.icon === k ? big(d.big)[2] : '#F3EBD0', fg: d.icon === k ? '#FFFFFF' : '#1F2937', pick: () => set({ draft: { ...d, icon: k } }) })),
+      cancel: () => set({ screen: s.back }),
+      saveGroup: () => {
+        const name = d.name.trim();
+        if (!name) return;
+        if (d.id) { set({ groups: s.groups.map((g) => (g.id === d.id ? { ...d, name } : g)), screen: s.back }); return; }
+        const same = live.find((g) => g.name.toLowerCase() === name.toLowerCase()), id = same ? same.id : 'g' + s.groups.length;
+        set({ groups: same ? s.groups : [...s.groups, { ...d, id, name }], sel: id, openBig: same ? same.big : d.big, screen: s.back === 'spend' ? 'spend' : s.editing ? 'pick' : 'entry' });
+      },
+      archive: () => set({ groups: s.groups.map((g) => (g.id === d.id ? { ...g, off: true } : g)), screen: s.back }),
+      byGroup: s.view === 'nhom', byDay: s.view === 'ngay',
+      tabs: [['ngay', 'Theo ngày'], ['nhom', 'Theo nhóm']].map(([id, label]) => ({ label, on: s.view === id, bg: s.view === id ? '#FFFFFF' : 'transparent', pick: () => set({ view: id }) })),
+      days: [...s.tx.map((t) => ({ ...row(t), text: '-' + vnd(t[3]), tone: '#DC2626' })),
+        { note: 'Bù số dư ví Tiền mặt', date: '20/12', group: 'Điều chỉnh ví', text: '-' + vnd(200000), tone: '#4B5563' },
+        { note: 'Chuyển sang Ngân hàng', date: '12/12', group: 'Chuyển ví', text: vnd(500000), tone: '#4B5563' },
+        { note: 'Lương', date: '01/12', group: 'Thu', text: '+' + vnd(15000000), tone: '#15803D' }].sort((a, b) => b.date.localeCompare(a.date)),
+      total: vnd(total),
+      bigs: BIG.filter((b) => !bigOff(b[0]) || inBig(b[0]).length).map(([id, name, color, soft]) => ({
+        name, color, soft, text: vnd(add(inBig(id))), pct: Math.round((add(inBig(id)) / total) * 100), open: s.openBig === id, ring: s.openBig === id ? color : 'transparent',
+        toggle: () => set({ openBig: s.openBig === id ? null : id, look: null }),
+        kids: s.groups.filter((g) => g.big === id).map((g) => ({ g, tx: s.tx.filter((t) => t[1] === g.id) })).filter((x) => !x.g.off || x.tx.length).map(({ g, tx }) => ({
+          name: g.name, d: ICON[g.icon][1], text: vnd(add(tx)), open: s.look === g.id, tx: tx.map(row), bg: s.look === g.id ? '#FFFBEB' : 'transparent',
+          look: () => set({ look: s.look === g.id ? null : g.id })
+        }))
+      })),
+      listTitle: s.look ? grp(s.look).name : s.openBig ? big(s.openBig)[1] : 'Tất cả khoản chi',
+      list: s.tx.filter((t) => (s.look ? t[1] === s.look : !s.openBig || grp(t[1]).big === s.openBig)).map(row),
+      canEditLook: s.look ? !grp(s.look).off : !!s.openBig && !bigOff(s.openBig), editLook: () => (s.look ? openEdit({ ...grp(s.look) }, 'spend') : openBig(s.openBig)),
+      addHere: () => openEdit({ id: null, name: '', icon: 'tag', big: LIVE.some((b) => b[0] === s.openBig) ? s.openBig : LIVE[0][0] }, 'spend')
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -56,5 +56,10 @@ namespace Application.Features.Transactions.QuickDeduct
         /// Optional transaction date (defaults to UtcNow).
         /// </summary>
         public DateTime? TransactionDate { get; set; }
+
+        /// <summary>
+        /// Optional spending group. Only stored when the row takes money out of the wallet.
+        /// </summary>
+        public Guid? SpendingGroupId { get; set; }
     }
 }

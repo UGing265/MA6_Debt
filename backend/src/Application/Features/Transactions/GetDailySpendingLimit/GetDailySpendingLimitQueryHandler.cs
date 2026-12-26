@@ -24,14 +24,24 @@ namespace Application.Features.Transactions.GetDailySpendingLimit
                 .AsNoTracking()
                 .FirstOrDefaultAsync(u => u.Id == request.UserId, cancellationToken);
 
-            var spentAmount = await _context.Transactions
+            var today = await _context.Transactions
                 .AsNoTracking()
-                .Include(t => t.Wallet)
                 .Where(t => t.Wallet.UserId == request.UserId)
                 .Where(t => t.TransactionDate >= startUtc && t.TransactionDate < endUtc)
                 .Where(t => t.Amount < 0)
-                .Where(t => t.Note == null || !t.Note.StartsWith("Transfer to "))
-                .SumAsync(t => Math.Abs(t.Amount), cancellationToken);
+                .ToListAsync(cancellationToken);
+
+            // Spending in a big group that does not count toward the limit is left out. Ungrouped spending counts.
+            var excludedGroupIds = await _context.SpendingGroups
+                .AsNoTracking()
+                .Where(g => g.UserId == request.UserId && !g.BigGroup.CountsTowardDailyLimit)
+                .Select(g => g.Id)
+                .ToListAsync(cancellationToken);
+
+            var spentAmount = today
+                .Where(IsCountedSpending)
+                .Where(t => t.SpendingGroupId == null || !excludedGroupIds.Contains(t.SpendingGroupId.Value))
+                .Sum(t => Math.Abs(t.Amount));
 
             var enabled = user?.DailySpendingLimitEnabled ?? false;
             var limitAmount = enabled ? user?.DailySpendingLimitAmount : null;
@@ -47,5 +57,13 @@ namespace Application.Features.Transactions.GetDailySpendingLimit
                 OverAmount = remaining.HasValue && remaining.Value < 0 ? Math.Abs(remaining.Value) : null
             };
         }
+
+        /// <summary>
+        /// Same rule as before spending groups: the note "Transfer to " is matched case-sensitively, so old numbers cannot change.
+        /// Balance adjustments are the only new exclusion.
+        /// </summary>
+        private static bool IsCountedSpending(Domain.Entities.Transaction t) =>
+            t.Amount < 0 && !t.IsBalanceAdjustment
+            && (t.Note == null || !t.Note.StartsWith("Transfer to ", StringComparison.Ordinal));
     }
 }

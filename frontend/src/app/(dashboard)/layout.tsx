@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 import { logout } from "@/features/auth/api/auth";
 import { getProfile } from "@/features/user/api/userApi";
 import {
@@ -24,6 +24,7 @@ import {
 import { PrivacyProvider, usePrivacy } from "@/context/PrivacyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { MobileChromeProvider } from "@/context/MobileChromeContext";
+import { usePresence } from "@/features/presence/hooks/usePresence";
 import { MobileTopBar } from "./_mobile/MobileTopBar";
 import { MobileBottomNav } from "./_mobile/MobileBottomNav";
 import { MobileMoreSheet } from "./_mobile/MobileMoreSheet";
@@ -334,7 +335,7 @@ const DashboardLayoutContent = ({
       <QuickEntrySheet />
 
       {/* On phones, keep toasts above the fixed bottom nav (64px + border + home bar). */}
-      <Toaster mobileOffset={{ bottom: "calc(76px + env(safe-area-inset-bottom, 0px))" }} />
+      <Toaster />
     </div>
   );
 };
@@ -349,6 +350,7 @@ export default function DashboardLayout({
   const [displayName, setDisplayName] = React.useState("User");
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
   const { t } = useLanguage();
+  usePresence();
   const handleSignOut = React.useCallback(() => {
     logout()
       .catch(() => undefined)
@@ -359,6 +361,10 @@ export default function DashboardLayout({
 
   React.useEffect(() => {
     getProfile().then(data => {
+      if (data.isAdmin) {
+        router.replace("/admin");
+        return;
+      }
       setDisplayName(data.name || data.username || "User");
     }).catch(() => {
       setDisplayName("User");
@@ -373,7 +379,7 @@ export default function DashboardLayout({
 
     window.addEventListener('profileUpdated', handleProfileUpdate);
     return () => window.removeEventListener('profileUpdated', handleProfileUpdate);
-  }, []);
+  }, [router]);
 
   React.useEffect(() => {
     let isMounted = true;
@@ -398,6 +404,11 @@ export default function DashboardLayout({
 
       isRefreshing = true;
       getProfile()
+        .then(data => {
+          if (data.isAdmin) {
+            router.replace("/admin");
+          }
+        })
         .catch(() => {
           handleExpiredSession();
         })

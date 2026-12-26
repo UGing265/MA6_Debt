@@ -30,7 +30,8 @@ namespace Application.Features.Users.GetProfile
                 Username = user.Username,
                 Email = user.Email,
                 Name = user.Name,
-                CreatedAt = user.CreatedAt
+                CreatedAt = user.CreatedAt,
+                IsAdmin = user.IsAdmin
             };
         }
     }

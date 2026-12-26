@@ -7,12 +7,33 @@ namespace API
     /// <summary>
     /// Creates one ready-to-use account for manual testing on a developer machine.
     /// The password is public in the source, so this must only ever be called in Development.
-    /// It is an ordinary account: the app has no admin role.
+    /// It is an ordinary account. The admin account is created by EnsureAdminCreated.
     /// </summary>
     public static class DevelopmentTestAccount
     {
         public const string Username = "admin";
         public const string Password = "Admin123";
+
+        /// <summary>Local admin account. It owns no wallets: admins have no money data.</summary>
+        public const string AdminUsername = "sysadmin";
+
+        public static bool EnsureAdminCreated(ApplicationDbContext db, IPasswordHasher passwordHasher)
+        {
+            if (db.Users.Any(u => u.Username == AdminUsername))
+            {
+                return false;
+            }
+
+            db.Users.Add(new User
+            {
+                Username = AdminUsername,
+                PasswordHash = passwordHasher.HashPassword(Password),
+                Name = "Quản trị viên",
+                IsAdmin = true
+            });
+            db.SaveChanges();
+            return true;
+        }
 
         /// <summary>Returns true when the account was created, false when it already existed.</summary>
         public static bool EnsureCreated(ApplicationDbContext db, IPasswordHasher passwordHasher)
