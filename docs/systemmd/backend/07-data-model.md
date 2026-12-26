@@ -1,12 +1,12 @@
 # Data Model
 
-Source of truth: `backend/src/Domain/Entities/*.cs` (8 entities), the relations in `OnModelCreating` of `backend/src/Persistence/Data/ApplicationDbContext.cs`, and table and column names in `backend/src/Persistence/Migrations/ApplicationDbContextModelSnapshot.cs`. Naming comes from `UseSnakeCaseNamingConvention()`: tables are snake_case plurals, columns are snake_case. Ledger meaning of the money fields: [04-ledger-rules.md](04-ledger-rules.md). Migration workflow and rules: [02-persistence-and-migrations.md](02-persistence-and-migrations.md).
+Source of truth: `backend/src/Domain/Entities/*.cs` (11 entity classes plus the `ActivityType` enum), the relations in `OnModelCreating` of `backend/src/Persistence/Data/ApplicationDbContext.cs`, and table and column names in `backend/src/Persistence/Migrations/ApplicationDbContextModelSnapshot.cs`. Naming comes from `UseSnakeCaseNamingConvention()`: tables are snake_case plurals, columns are snake_case. Ledger meaning of the money fields: [04-ledger-rules.md](04-ledger-rules.md). Migration workflow and rules: [02-persistence-and-migrations.md](02-persistence-and-migrations.md).
 
 Common facts:
 
 - Every primary key is `id`, type `uuid`.
 - Every money column is `numeric` (balance, amount, total, debt amount, daily limit). Dates are `timestamp with time zone`, except the reminder fields (`date`, `time without time zone`).
-- Every row is owned by a user, directly (`user_id`) or through its wallet. API access is always filtered by the JWT user, see [03-api-and-errors.md](03-api-and-errors.md).
+- Every row is owned by a user, directly (`user_id`) or through its wallet. User endpoints filter by the JWT user. Admin endpoints are restricted to `is_admin` accounts and may read across users, see [03-api-and-errors.md](03-api-and-errors.md).
 
 ## Diagram
 
@@ -18,11 +18,16 @@ erDiagram
     users ||--o{ push_subscriptions : "has (cascade)"
     users ||--o{ refresh_tokens : "has (cascade)"
     users ||--o{ password_reset_tokens : "has (cascade)"
+    users ||--o{ spending_big_groups : "owns (cascade)"
+    users ||--o{ spending_groups : "owns (cascade)"
+    users ||--o{ activity_logs : "has (cascade)"
+    spending_big_groups ||--o{ spending_groups : "has (cascade)"
     wallets ||--o{ wallets : "parent of (restrict)"
     wallets ||--o{ transactions : "holds (cascade)"
     wallets ||--o{ transfers : "from wallet (restrict)"
     wallets ||--o{ transfers : "to wallet (restrict)"
     debt_partners |o--o{ transactions : "tagged on (set null)"
+    spending_groups |o--o{ transactions : "grouped on (set null)"
 ```
 
 `users.default_wallet_id` and `users.default_partner_id` are plain `uuid` columns with no foreign key, so they are not drawn. `transfers.source_transaction_id` and `transfers.destination_transaction_id` are also plain `uuid` columns with no foreign key.
@@ -36,7 +41,12 @@ Table `users`. Entity `User`.
 - `daily_spending_limit_enabled`, `daily_spending_limit_amount`: the daily spending limit, amount is nullable.
 - `log_reminder_enabled`, `log_reminder_time`, `log_reminder_last_sent_on`: daily "log your spending" reminder. Defaults: off, 21:00.
 - `debt_reminder_enabled`, `debt_reminder_day`, `debt_reminder_time`, `debt_reminder_last_sent_on`: weekly debt reminder. Defaults: off, Sunday (0), 09:00. See [05-push-and-reminders.md](05-push-and-reminders.md).
-- Relations: owns wallets, debt partners, push subscriptions and transfers, all with Cascade. Refresh tokens and password reset tokens also cascade from the user.
+- `is_admin`: boolean, default false. Adds the Admin policy and keeps the account out of the admin user list and counts. Admin accounts are meant to own no wallets; `AdminBootstrap` only marks an account with no wallets. See [03-api-and-errors.md](03-api-and-errors.md).
+- `locked_at`: nullable timestamp. Set while an admin has locked the account. A locked account gets 401 on every authenticated request, cannot log in or refresh and is skipped by reminders.
+- `last_seen_at`: nullable timestamp, written on authenticated requests at most once per minute and on every presence call.
+- `last_seen_page`: nullable `varchar(20)`, one of the page keys from `POST /api/presence`.
+- `last_seen_device`: nullable `varchar(20)`, `mobile`, `tablet` or `desktop`.
+- Relations: owns wallets, debt partners, push subscriptions, transfers, spending big groups and spending groups, all with Cascade. Refresh tokens, password reset tokens and activity logs also cascade from the user.
 - Indexes: none besides the primary key.
 - Concurrency tokens: `log_reminder_last_sent_on` and `debt_reminder_last_sent_on` (`IsConcurrencyToken()`). They let two API instances claim the same reminder day without sending twice.
 
@@ -69,8 +79,43 @@ Table `transactions`. Entity `Transaction`. No `user_id`: the owner is the walle
 - `payer_mode` (integer, nullable): 0 ToiTra, 1 PartnerTra. Null on rows from before the field existed.
 - `total_amount`: original bill, always positive. `debt_amount`: the part that moves the partner balance.
 - `partner_balance_before`, `partner_balance_after`: snapshot of the partner balance around this row, for audit.
-- Relations: wallet (Cascade), partner (SetNull).
-- Indexes: `ix_transactions_wallet_id`, `ix_transactions_partner_id`.
+- `spending_group_id`: nullable foreign key to `spending_groups`. `SetNull` on delete. Only spending rows keep a value. The API response adds the group name, icon and the color index of its big group through `TransactionGroupInfo.FillAsync`.
+- `is_balance_adjustment`: boolean, default false. Marks a wallet balance correction. The row still counts in the wallet balance and is left out of spending and income. See [04-ledger-rules.md](04-ledger-rules.md).
+- Relations: wallet (Cascade), partner (SetNull), spending group (SetNull).
+- Indexes: `ix_transactions_wallet_id`, `ix_transactions_partner_id`, `ix_transactions_spending_group_id`.
+
+## spending_big_groups
+
+Table `spending_big_groups`. Entity `SpendingBigGroup`.
+
+- `user_id`: owner. `name`: `varchar(40)`. `color`: integer palette index 0 to 5, the web app maps it to a color.
+- `counts_toward_daily_limit`: boolean. A false value leaves the spending in this big group out of the daily limit.
+- `is_archived`: boolean. Archive replaces delete, so old transactions keep their group.
+- `sort_order`, `created_at`: display order fallback and creation time.
+- Relations: user (Cascade), groups (Cascade through `spending_groups.big_group_id`).
+- Indexes: unique `ix_spending_big_groups_user_id_name` on (`user_id`, `name`).
+- Rows are created by `SpendingGroupRules.EnsureDefaultsAsync` on the first `GET /api/spendinggroups`, not by the migration. The code allows archiving every big group, including the last active one.
+
+## spending_groups
+
+Table `spending_groups`. Entity `SpendingGroup`.
+
+- `user_id`: owner. `big_group_id`: parent big group. `name`: `varchar(40)`. `icon`: `varchar(20)`, an icon key the web app maps to a glyph.
+- `is_archived`: boolean. Archive replaces delete.
+- `sort_order`, `created_at`: display order fallback and creation time.
+- Relations: user (Cascade), big group (Cascade). Transactions (SetNull through `transactions.spending_group_id`).
+- Indexes: unique `ix_spending_groups_user_id_name` on (`user_id`, `name`), `ix_spending_groups_big_group_id`.
+
+## activity_logs
+
+Table `activity_logs`. Entity `ActivityLog`.
+
+- `user_id`: the user who did the thing. `type`: `varchar(20)`, stored as the `ActivityType` enum name: `Login`, `Logout`, `Write`, `View`, `Locked`, `Unlocked`.
+- `device`: nullable `varchar(20)`, `mobile`, `tablet` or `desktop`. `page`: nullable `varchar(20)`, page key on `view` rows only. `created_at`: timestamp.
+- No money, amount, note, wallet name or partner name is stored. Admin reads join the user name from `users`.
+- Relations: user (Cascade).
+- Indexes: `ix_activity_logs_created_at`, `ix_activity_logs_user_id_created_at` on (`user_id`, `created_at`).
+- Rows older than 30 days are deleted by `ActivityLogCleanup.DeleteOldAsync`, called by the reminder background loop. See [01-architecture-layers.md](01-architecture-layers.md), `ActivityLogging.KeepDays`.
 
 ## transfers
 
@@ -110,15 +155,17 @@ Table `push_subscriptions`. Entity `PushSubscription`.
 
 | Parent | Child | On delete |
 | --- | --- | --- |
-| users | wallets, debt_partners, transfers, push_subscriptions, refresh_tokens, password_reset_tokens | Cascade |
+| users | wallets, debt_partners, transfers, push_subscriptions, refresh_tokens, password_reset_tokens, spending_big_groups, spending_groups, activity_logs | Cascade |
 | wallets | transactions | Cascade |
 | wallets | wallets (parent to child) | Restrict |
 | wallets | transfers (from and to) | Restrict |
 | debt_partners | transactions | SetNull |
+| spending_big_groups | spending_groups | Cascade |
+| spending_groups | transactions | SetNull |
 
 ## Migrations in order
 
-Folder: `backend/src/Persistence/Migrations`. Each migration also has a `.Designer.cs` file, not listed. Eleven migrations in total.
+Folder: `backend/src/Persistence/Migrations`. Each migration also has a `.Designer.cs` file, not listed. Twelve migrations in total.
 
 | # | File | What it changed |
 | --- | --- | --- |
@@ -133,12 +180,13 @@ Folder: `backend/src/Persistence/Migrations`. Each migration also has a `.Design
 | 9 | `20260806205335_AddPasswordResetTokensTable.cs` | Created `password_reset_tokens` with the unique token index. |
 | 10 | `20260807023217_AddPushSubscriptions.cs` | Created `push_subscriptions` with the unique endpoint index. |
 | 11 | `20261215175508_AddReminderSettings.cs` | Added the reminder columns (enabled, time, day, last sent on) to users and `language` to push_subscriptions. |
+| 12 | `20261226203753_AddSpendingGroupsAndAdmin.cs` | Created `spending_big_groups`, `spending_groups` and `activity_logs` with their indexes and foreign keys. Added `is_admin`, `locked_at`, `last_seen_at`, `last_seen_page` and `last_seen_device` to users. Added `spending_group_id` (indexed, foreign key SetNull) and `is_balance_adjustment` to transactions. |
 
 `ApplicationDbContextModelSnapshot.cs` is the current model and is generated, never edited by hand.
 
 ## How to recount
 
 ```bash
-ls backend/src/Domain/Entities/*.cs | wc -l
+ls backend/src/Domain/Entities/*.cs | grep -v ActivityType.cs | wc -l
 ls backend/src/Persistence/Migrations/*.cs | grep -v Designer | grep -v Snapshot | wc -l
 ```

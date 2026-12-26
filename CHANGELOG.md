@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added two-level spending groups with default groups, archive, suggestions, a group picker, group tags on history rows, group controls on transaction detail, and spending by group stats with day and group history tabs.
+- Added wallet balance adjustment from the web wallet detail page and the mobile wallet sheet, supported by a flagged correction transaction and adjustment totals.
+- Added a separate admin area for accounts and activity, with status counts, search, filters, expandable rows, lock and unlock actions, and admin access guards.
+- Added presence heartbeats, last seen tracking, an activity log kept 30 days, shared Member and Admin authorization policies, and locked account handling across login, refresh, live requests and reminders.
+
+### Changed
+- Hiding a spending group or big group now explains the switch ("Hide from the picker", past entries stay) and shows a toast with an Undo action; wallet detail has a visible adjust button; a wrong password on login shows a translated message.
+- Unified toasts in one shared white pill with an icon badge, shown at the top below the notch on phones and top right on desktop, in the auth, dashboard and admin layouts.
+- Moved spending and income classification into shared `SpendingRules` across the daily limit, spending stats, monthly stats and by-group stats, with balance adjustments and transfer legs excluded.
+- Allowed spending group and balance adjustment flag changes in locked months, and extended quick deduct, cash adjustment and mobile quick entry with optional spending groups.
+- Extended login, refresh and profile responses with `isAdmin`, sent admin sessions to `/admin`, and updated admin account startup bootstrap.
+
 ## [1.1.0] - 2026-08-07
 
 ### Added

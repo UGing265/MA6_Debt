@@ -19,7 +19,7 @@
   Source: `frontend/components.json`
 - Class merging helper is `cn` in `frontend/src/lib/utils.ts`.
 - Money always uses a comma as thousands separator in both languages. On desktop, displayed amounts use `formatVnd` in `frontend/src/lib/utils.ts`; mobile follows the exception above and is consumed through `useMobileAmount`.
-- Toasts use `sonner` (`Toaster` is mounted in the dashboard and auth layouts). On phones the dashboard toaster sits `76px + safe area` above the bottom so it never covers the bottom nav.
+- Toasts use `sonner` through the shared `Toaster` in `frontend/src/components/ui/sonner.tsx`, mounted once in the auth, dashboard and admin layouts with no props. It is always light: a white pill with a 28px icon badge, at the top below the safe area on phones and top right below the top bar on desktop. NEVER mount the raw `sonner` Toaster.
   Source: `frontend/src/components/ui/sonner.tsx`, `frontend/src/app/(auth)/layout.tsx`
 - Fonts (Patrick Hand, Quicksand) are loaded as CSS variables in the root layout.
   Source: `frontend/src/app/layout.tsx`
